@@ -9,7 +9,7 @@ Item {
   property var series: []        // 0..1, oldest first
   property var series2: []       // optional second series (dimmer)
   property int rev: 0            // bump to repaint (the arrays are replaced anyway)
-  property real pitch: 6
+  property real pitch: Math.round(6 * Theme.geo)
   property real dot: 4
   property real hot: 0.9
   readonly property int rows: Math.max(1, Math.floor(height / pitch))

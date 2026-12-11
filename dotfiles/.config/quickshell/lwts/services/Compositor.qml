@@ -18,6 +18,9 @@ Singleton {
   property bool overviewOpen: false
   property var outputs: ({})        // name -> {name, make, model, modes, current_mode, vrr_*, logical:{x,y,width,height,scale,transform}}
   property bool connected: false
+  property var snapPreview: null    // fork niri: while a floating window is dragged to an edge {output, zone, rect:[x,y,w,h]}, else null
+  property var dragWindow: null     // fork niri: the window being dragged {id, output, rect:[x,y,w,h] of its tile on the output}, else null
+  property var snapDrawer: null     // fork niri: layouts drawer while a window is dragged to the top edge {output, rect, cells:[{zone, group, rect}], hovered}, else null
   property var casts: ({})          // stream_id -> {stream_id, session_id, target: "Nothing" | {Output:{name}} | {Window:{id}}, is_dynamic_target, is_active, pid, pw_node_id}
 
   // ---- derived ----
@@ -43,6 +46,7 @@ Singleton {
   // ---- notifications (the Hyprland rawEvent / onFocusedWorkspaceChanged replacements) ----
   signal windowOpened(var window)
   signal windowClosed(int id)
+  signal windowResized(int id)     // the focused window changed its tile size (user resize / column width key); never for neighbours of an open or close
   signal outputFocused(string output)
   onFocusedOutputChanged: if (focusedOutput !== "") outputFocused(focusedOutput)
 
@@ -51,8 +55,20 @@ Singleton {
 
   // ---- actions ----
   function act(args) { Quickshell.execDetached(["niri", "msg", "action"].concat(args)) }
+  // several actions in this order: one shell runs them one by one (each `niri msg` waits for niri's answer);
+  // separate act() calls are separate processes and can reach niri in any order; a number in the list = a pause in s
+  function actSeq(list) {
+    const sq = s => "'" + String(s).replace(/'/g, "'\\''") + "'"
+    Quickshell.execDetached(["sh", "-c", list.map(a => typeof a === "number" ? "sleep " + Math.max(0, a).toFixed(3)
+                                                                          : "niri msg action " + a.map(sq).join(" ")).join("; ")])
+  }
+  // true once the event stream gave the full window list (right after a shell reload windowList is still empty)
+  property bool synced: false
   function focusWorkspace(idx) { act(["focus-workspace", String(idx)]) }                 // idx on the focused output
   function focusWindow(id) { act(["focus-window", "--id", String(id)]) }
+  // angel-niri only: its windows carry is_minimized (vanilla niri has no minimize at all)
+  readonly property bool canMinimize: windowList.some(w => w.is_minimized !== undefined)
+  function minimizeWindow(id) { act(id === undefined ? ["minimize-window"] : ["minimize-window", "--id", String(id)]) }
   function closeWindow(id) { act(id === undefined ? ["close-window"] : ["close-window", "--id", String(id)]) }
   function switchLayout() { act(["switch-layout", "next"]) }
   function powerOffMonitors() { act(["power-off-monitors"]) }
@@ -88,7 +104,7 @@ Singleton {
     case "WindowsChanged": {
       const m = {}; let f = -1;
       for (const w of v.windows) { m[w.id] = w; if (w.is_focused) f = w.id }
-      root.windows = m; root.focusedWindowId = f; break;
+      root.windows = m; root.focusedWindowId = f; root.synced = true; break;
     }
     case "WindowOpenedOrChanged": {
       const isNew = !(v.window.id in root.windows);
@@ -104,10 +120,21 @@ Singleton {
       break;
     }
     case "WindowLayoutsChanged": {   // sizes / positions change without WindowOpenedOrChanged (fullscreen detection in OsdState needs them)
-      const m = Object.assign({}, root.windows);
-      for (const c of v.changes) if (m[c[0]]) m[c[0]] = Object.assign({}, m[c[0]], { layout: c[1] });
-      root.windows = m; break;
+      const m = Object.assign({}, root.windows); let resized = false;
+      for (const c of v.changes) {
+        const old = m[c[0]];
+        if (!old) continue;
+        const a = old.layout && old.layout.tile_size, b = c[1] && c[1].tile_size;
+        if (c[0] === root.focusedWindowId && a && b && (a[0] !== b[0] || a[1] !== b[1])) resized = true;
+        m[c[0]] = Object.assign({}, old, { layout: c[1] });
+      }
+      root.windows = m;
+      if (resized) root.windowResized(root.focusedWindowId);
+      break;
     }
+    case "WindowDragChanged": root.dragWindow = v.drag; break;
+    case "SnapDrawerChanged": root.snapDrawer = v.drawer; break;
+    case "SnapPreviewChanged": root.snapPreview = v.preview; break;
     case "WindowFocusChanged": root.focusedWindowId = v.id === null ? -1 : v.id; break;
     case "KeyboardLayoutsChanged": root.layoutNames = v.keyboard_layouts.names; root.layoutIndex = v.keyboard_layouts.current_idx; break;
     case "KeyboardLayoutSwitched": root.layoutIndex = v.idx; break;
@@ -115,6 +142,8 @@ Singleton {
     case "CastStartedOrChanged": { const m = Object.assign({}, root.casts); m[v.cast.stream_id] = v.cast; root.casts = m; break }
     case "CastStopped": { const m = Object.assign({}, root.casts); delete m[v.stream_id]; root.casts = m; break }
     case "OverviewOpenedOrClosed": root.overviewOpen = v.is_open; break;
+    // angel-niri hands a minimize to the shell and waits 600 ms for a dock animation; we have none, take it at once
+    case "WindowMinimizeRequested": act(["minimize-window", "--id", String(v.id), "--now"]); break;
     case "ConfigLoaded": refreshOutputs(); break;   // outputs have no event of their own; a reload is the usual reason they change
     }
   }

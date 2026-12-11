@@ -124,27 +124,27 @@ Scope {
         Rectangle {
           id: plate
           anchors.centerIn: parent
-          width: 400; height: col.implicitHeight + 32
+          width: Math.round(400 * Theme.geo); height: col.implicitHeight + Math.round(32 * Theme.geo)
           radius: Theme.radius
-          color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opacityL0)
-          border.width: 1; border.color: Theme.line
+          color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opWindow)
+          border.width: 1; border.color: Theme.glassLine   // glass plate: frame as opaque as the fill (Theme.glassLine)
           MouseArea { anchors.fill: parent }   // clicks on the plate do not cancel
 
           ColumnLayout {
             id: col
-            anchors { fill: parent; margins: 16 }
-            spacing: 8
+            anchors { fill: parent; margins: Math.round(16 * Theme.geo) }
+            spacing: Math.round(8 * Theme.geo)
 
             RowLayout {   // header like the launcher's: caption lines on the left, the one dot-matrix hero (the current target) on the right
-              Layout.fillWidth: true; Layout.leftMargin: 8; Layout.rightMargin: 8; Layout.bottomMargin: 2
-              spacing: 10
+              Layout.fillWidth: true; Layout.leftMargin: Math.round(8 * Theme.geo); Layout.rightMargin: Math.round(8 * Theme.geo); Layout.bottomMargin: 2
+              spacing: Math.round(10 * Theme.geo)
               ColumnLayout {
-                spacing: 3
-                UiCaption { text: "Screen share"; color: Theme.text; font.pixelSize: Math.round(12 * Theme.scale) }
+                spacing: Math.round(3 * Theme.geo)
+                UiCaption { text: "Screen share"; color: Theme.text; font.pixelSize: Theme.tBody }
                 UiCaption { text: root.req && root.req.app ? root.req.app + " asks" : "An app asks" }
               }
               Item { Layout.fillWidth: true }
-              Rectangle { Layout.alignment: Qt.AlignTop; Layout.topMargin: 3; width: 4; height: 4; radius: 2; color: Theme.red }   // the red signal dot, as by the clock
+              Rectangle { Layout.alignment: Qt.AlignTop; Layout.topMargin: Math.round(3 * Theme.geo); width: Math.round(4 * Theme.geo); height: Math.round(4 * Theme.geo); radius: 2; color: Theme.red }   // the red signal dot, as by the clock
               UiNum {
                 readonly property var it: root.items[root.cur] || null
                 text: !it ? "--" : it.kind === "monitor" ? it.name : (it.label || "WIN").replace(/[^A-Za-z0-9]+/g, " ").trim().split(" ")[0].slice(0, 8).toUpperCase()
@@ -154,8 +154,8 @@ Scope {
             UiDotLine { Layout.fillWidth: true; Layout.topMargin: 2 }
 
             Flow {   // every screen and window is one dot glyph (the launcher's kind icons); the name lives in the hero and the line below
-              Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4
-              spacing: 6
+              Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo)
+              spacing: Math.round(6 * Theme.geo)
               Repeater {
                 model: root.items
                 MouseArea {
@@ -164,7 +164,7 @@ Scope {
                   required property int index
                   readonly property bool hot: root.cur === index
                   readonly property bool on: root.picked.indexOf(index) >= 0
-                  width: modelData.kind === "monitor" ? root.screenW : 116; height: 34
+                  width: modelData.kind === "monitor" ? root.screenW : 116; height: Math.round(34 * Theme.geo)
                   hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                   onContainsMouseChanged: if (containsMouse) root.cur = index
                   onClicked: root.mark(index)
@@ -176,19 +176,19 @@ Scope {
                   }
                   Item {   // the app's own icon as a dot matrix; no icon (or a screen): the kind glyph
                     id: gl
-                    width: 20; height: 20
-                    anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                    width: Math.round(20 * Theme.geo); height: Math.round(20 * Theme.geo)
+                    anchors { left: parent.left; leftMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter }
                     AppIcon { visible: !!cell.modelData.icon; source: cell.modelData.icon || ""; size: 20; ink: cell.hot || cell.on ? Theme.text : Theme.dim }
                     UiKindIcon { visible: !cell.modelData.icon; kind: cell.modelData.glyph; dot: 2; gap: 1
                                  color: cell.hot || cell.on ? Theme.text : Theme.dim }
                   }
                   Text {   // the short name: the app (windows) or the connector (screens); the full title is in the line below
-                    anchors { left: gl.right; right: mark.left; leftMargin: 8; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                    anchors { left: gl.right; right: mark.left; leftMargin: Math.round(8 * Theme.geo); rightMargin: Math.round(4 * Theme.geo); verticalCenter: parent.verticalCenter }
                     text: cell.modelData.label; elide: Text.ElideRight
                     color: cell.hot || cell.on ? Theme.text : Theme.dim
-                    font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+                    font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond
                   }
-                  Rectangle { id: mark; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } width: 4; height: 4; radius: 2; color: Theme.red; opacity: cell.on ? 1 : 0 }
+                  Rectangle { id: mark; anchors { right: parent.right; rightMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter } width: Math.round(4 * Theme.geo); height: Math.round(4 * Theme.geo); radius: 2; color: Theme.red; opacity: cell.on ? 1 : 0 }
                 }
               }
             }
@@ -202,7 +202,7 @@ Scope {
             }
             UiDotLine { Layout.fillWidth: true; Layout.topMargin: 2 }
             RowLayout {
-              Layout.fillWidth: true; spacing: 4
+              Layout.fillWidth: true; spacing: Math.round(4 * Theme.geo)
               UiChip { text: "Cursor"; visible: !root.req || root.req.cursor !== 4; on: root.cursorOn; onAct: root.cursorOn = !root.cursorOn }
               Item { Layout.fillWidth: true }
               UiButton { text: "Cancel"; onClicked: root.answer(false) }

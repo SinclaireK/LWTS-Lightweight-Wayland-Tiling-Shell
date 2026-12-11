@@ -33,7 +33,7 @@ Item {
   property string filter: ""
   signal pick(string kind)   // a picker row asks the launcher for the preview strip
   signal refocus()           // an input row is done: the keys go back to the launcher input
-  implicitHeight: 400
+  implicitHeight: Math.round(400 * Theme.geo)
   // the launcher sizes the drop to this (capped at its max, longer pages scroll): no empty space under short pages
   readonly property int wantedHeight: filter !== "" ? (rows.length ? card.height + 4 : 36) : Math.max(sideCol.implicitHeight + 10, card.height + 4)
 
@@ -42,6 +42,7 @@ Item {
     return { type: options.length > 3 || options.some(o => String(o[1]).length > 18) ? "cycle" : "choice", label, desc, options, get, set } }
   function cycle(label, desc, options, get, set) { return { type: "cycle", label, desc, options, get, set } }
   function multi(label, desc, options, isOn, toggle) { return { type: "multi", label, desc, options, isOn, toggle } }
+  function rng(a, b, st) { const r = []; for (let i = 0; a + i * st <= b + 1e-9; i++) r.push(Math.round((a + i * st) * 1000) / 1000); return r }   // fine slider grid (user 2026-11-29: finer steps everywhere)
   function slider(label, desc, steps, unit, get, set) { return { type: "slider", label, desc, steps, unit, get, set } }   // settings_spec 1.3
   readonly property var opacitySteps: Array.from({ length: 11 }, (_, i) => Math.round((0.5 + i * 0.05) * 100) / 100)
   function timeOptions() {   // every 30 min, "HH:MM" (settings_spec 2.5 own-time fields)
@@ -76,7 +77,7 @@ Item {
   FileView { path: "/sys/class/drm/card1/device/vendor"; printErrors: false; onLoaded: if (text().trim() === "0x1002") st.hasAmdGpu = true }
   property int chargeLimit: 100
   readonly property bool hasChargeCtl: Session.bat && Session.bat.isLaptopBattery
-  // the stop level is read from the TLP drop-in lwts-powerd writes: on some ThinkPads the sysfs start / end files read back swapped
+  // the stop level is read from the TLP drop-in lwts-powerd writes: on this ThinkPad the sysfs start / end files read back swapped
   FileView { id: chargeConf; path: "/etc/tlp.d/20-lwts-charge.conf"; printErrors: false; watchChanges: true; onFileChanged: reload()
              onLoaded: { const m = text().match(/STOP_CHARGE_THRESH_BAT0=(\d+)/); st.chargeLimit = m ? parseInt(m[1]) : 100 } }
   FileView { id: chargeReq; path: Quickshell.env("XDG_RUNTIME_DIR") + "/lwts-charge-limit"; printErrors: false }
@@ -92,18 +93,21 @@ Item {
   }
   readonly property bool laptop: !!UPower.displayDevice && UPower.displayDevice.isLaptopBattery
 
-  // ---- hotkeys: the `binds { }` block of ~/.config/niri/config.kdl; re-recording rewrites the key text of that line (validated, rolled back on error) ----
+  // ---- hotkeys: the `binds { }` block of ~/.config/niri/binds.kdl; re-recording rewrites the key text of that line (validated, rolled back on error) ----
   property var binds: []
   property var defaultKeys: ({})   // what a bind does -> its factory keys (~/.config/niri/binds-default.kdl); an action bound twice is left out
   function parseBinds(t) {
     // a removed bind is its own line behind the marker `//off` (written by rebindScript): listed so it can be restored
-    return t.split("\n").map(l => { const m = l.replace(/^\/\/off/, "").match(/^\s+((?:Mod|Ctrl|Alt|Shift|Super|XF86|Print|Escape|Home|End|[A-Z0-9_])[\w+]*)\b[^{]*\{\s*(.*?);?\s*\}\s*$/);
-                                   return m && { keys: m[1], what: m[2], removed: l.startsWith("//off") } })
+    // a shortcut added in Settings carries its name (hotkey-overlay-title) and its group (trailing "// group: X")
+    return t.split("\n").map(l => { const m = l.replace(/^\/\/off/, "").match(/^\s+((?:Mod|Ctrl|Alt|Shift|Super|XF86|Print|Escape|Home|End|[A-Z0-9_])[\w+]*)\b([^{]*)\{\s*(.*?);?\s*\}\s*(?:\/\/\s*(.*))?$/);
+                                   if (!m) return null;
+                                   const ti = m[2].match(/hotkey-overlay-title="((?:[^"\\]|\\.)*)"/), gr = (m[4] || "").match(/^group:\s*(.+?)\s*$/);
+                                   return { keys: m[1], what: m[3], removed: l.startsWith("//off"), title: ti ? ti[1].replace(/\\(.)/g, "$1") : "", group: gr ? gr[1] : "" } })
             .filter(m => m)
             .filter(b => !b.keys.startsWith("XF86") && !b.keys.includes("mouse:"))
   }
   FileView {
-    path: Quickshell.env("HOME") + "/.config/niri/config.kdl"
+    path: Quickshell.env("HOME") + "/.config/niri/binds.kdl"
     watchChanges: true
     onFileChanged: reload()
     onLoaded: st.binds = st.parseBinds(text())
@@ -119,37 +123,27 @@ Item {
     return m;
   }
   function restoreBind(keys) {   // a removed bind comes back under its own keys
-    rebindProc.command = ["sh", "-c", rebindScript, "sh", Quickshell.env("HOME") + "/.config/niri/config.kdl", keys, keys];
+    rebindProc.command = ["sh", "-c", rebindScript, "sh", Quickshell.env("HOME") + "/.config/niri/binds.kdl", keys, keys];
     rebindProc.running = true;
   }
   function setRebind(keys, to) {   // to: new keys, "" = removed (the line is kept behind //off), null = default (not kept: the file is the only source)
     if (to === null || to === keys) return;
-    rebindProc.command = ["sh", "-c", rebindScript, "sh", Quickshell.env("HOME") + "/.config/niri/config.kdl", keys, to];
+    if (keys.startsWith("fam:")) { famRebind(keys.slice(4).split(","), to); return }
+    if (keys === "new:") { newKeys = to; return }   // the keys of a shortcut being added (MacShortcuts form)   // a numbered family (MacShortcuts): new modifiers for all
+    rebindProc.command = ["sh", "-c", rebindScript, "sh", Quickshell.env("HOME") + "/.config/niri/binds.kdl", keys, to];
     rebindProc.running = true;
   }
   // $1 file, $2 old keys, $3 new keys ("" = comment the line out): the edited copy must pass `niri validate` (duplicates fail) before it replaces the file
-  readonly property string rebindScript: 'f=$1; b=$HOME/.local/state/lwts/backups/niri; mkdir -p "$b"; cp "$f" "$b/config.kdl.before-rebind"; '
+  readonly property string rebindScript: 'f=$1; b=$HOME/Projects/LWTS/backup/files/niri; mkdir -p "$b"; cp "$f" "$b/binds.kdl.before-rebind"; '
     + 'awk -v old="$2" -v new="$3" \'!d && ($1 == old || ($1 == "//off" && $2 == old)) { d = 1; sub(/^[/][/]off/, ""); if (new == "") { print "//off" $0; next } i = index($0, old); $0 = substr($0, 1, i - 1) new substr($0, i + length(old)) } { print }\' "$f" > "$f.tmp" '
     + '&& ! cmp -s "$f" "$f.tmp" && niri validate -c "$f.tmp" >/dev/null 2>&1 && mv "$f.tmp" "$f" || { rm -f "$f.tmp"; exit 1; }'
+  // $1 file, then old / new key pairs: applied one after another on a copy, validated once
+  readonly property string rebindAllScript: 'f=$1; shift; b=$HOME/Projects/LWTS/backup/files/niri; mkdir -p "$b"; cp "$f" "$b/binds.kdl.before-rebind"; cp "$f" "$f.tmp"; '
+    + 'while [ $# -ge 2 ]; do awk -v old="$1" -v new="$2" \'!d && ($1 == old || ($1 == "//off" && $2 == old)) { d = 1; sub(/^[/][/]off/, ""); if (new == "") { print "//off" $0; next } i = index($0, old); $0 = substr($0, 1, i - 1) new substr($0, i + length(old)) } { print }\' "$f.tmp" > "$f.tmp2" && mv "$f.tmp2" "$f.tmp"; shift 2; done; '
+    + 'niri validate -c "$f.tmp" >/dev/null 2>&1 && mv "$f.tmp" "$f" || { rm -f "$f.tmp"; exit 1; }'
   Process {
     id: rebindProc
     onExited: code => { if (code !== 0) Quickshell.execDetached(["notify-send", "-t", "3500", "Hotkeys", "Not changed: these keys are already in use, or the config became invalid"]) }
-  }
-  // ---- mouse DPI: a supported mouse (lwts-mousedpi: Hator Stellar PRO 04d9:a09f) gets the DPI written into it, then the pointer speed
-  // is compensated (NiriConf, reference 800); other mice: manual mode, only the compensation. Runs on change only, never in the input path ----
-  Process { id: mouseDpiDetect; running: true; command: ["lwts-mousedpi", "detect"]; property bool found: false; onExited: code => found = code === 0 }
-  Process {
-    id: mouseDpiSet
-    property int want: 0
-    onExited: code => {
-      if (code === 0) Look.setInput({ mouse_dpi: want });
-      else Quickshell.execDetached(["notify-send", "-t", "3500", "Mouse DPI", "Not changed: the mouse did not accept the command"]);
-    }
-  }
-  function setMouseDpi(v) {
-    if (!mouseDpiDetect.found) { Look.setInput({ mouse_dpi: v }); return }
-    if (mouseDpiSet.running) return;
-    mouseDpiSet.want = v; mouseDpiSet.command = ["lwts-mousedpi", "set", String(v)]; mouseDpiSet.running = true;
   }
   ShortcutInhibitor { window: QsWindow.window; enabled: st.capturing !== "" }   // niri must not swallow Super+… while keys are being recorded
   function nice(what, keys) {   // a readable name for what a bind does (keys: "SUPER + 3" -> the workspace number)
@@ -163,12 +157,19 @@ Item {
                [/special:magic/, "Send to scratchpad"], [/toggle_special/, "Scratchpad"],
                [/window\.move\(\{ workspace/, "Send to workspace " + n], [/focus\(\{ workspace/, "Go to workspace " + n],
                [/hl\.dsp\.exit|\bexit\b|quit/, "Log out"],
+               [/set-column-width "-/, "Narrower column"], [/set-column-width "\+/, "Wider column"],
+               [/switch-preset-column-width-back/, "Previous width preset"], [/switch-preset-column-width/, "Next width preset"],
+               [/move-window-to-monitor-next/, "Window to next monitor"], [/focus-monitor-next/, "Next monitor"],
+               [/move-window-to-monitor-previous/, "Window to previous monitor"], [/focus-monitor-previous/, "Previous monitor"],
+               [/focus-workspace-down/, "Next workspace"], [/focus-workspace-up/, "Previous workspace"],
+               [/screens picker/, "Display mode"], [/tasks toggle/, "Task manager"], [/shot area/, "Screenshot tool"],
                [/close-window/, "Close window"], [/fullscreen-window/, "Fullscreen"], [/maximize-column/, "Maximize column"],
                [/toggle-window-floating/, "Float window"], [/toggle-overview/, "Overview"],
                [/focus-workspace /, "Go to workspace " + n], [/move-column-to-workspace /, "Send to workspace " + n],
                [/set-volume.*\+/, "Volume up"], [/set-volume/, "Volume down"], [/SOURCE@ toggle/, "Mute microphone"], [/SINK@ toggle/, "Mute sound"],
                [/play-pause/, "Play / pause"], [/playerctl stop/, "Stop"], [/previous/, "Previous track"], [/playerctl next/, "Next track"],
                [/brightness\.sh up/, "Brightness up"], [/brightness\.sh down/, "Brightness down"],
+               [/ipc call ai toggle/, "AI chat"], [/ai\.sh/, "AI panel"],
                [/notifications dismiss/, "Dismiss notification"], [/notifications toggle/, "Notification centre"],
                [/zoom\.sh in/, "Zoom in"], [/zoom\.sh out/, "Zoom out"],
                [/next-wallpaper\.sh prev/, "Previous wallpaper"], [/next-wallpaper\.sh next/, "Next wallpaper"],
@@ -185,7 +186,9 @@ Item {
   }
   property string capturing: ""   // keys of the bind being re-recorded
   function startCapture(keys) { capturing = keys; captureTimeout.restart(); refocus() }   // a click on the chip may have taken the focus: the keys come through the launcher input
-  function endCapture() { capturing = "" }
+  function endCapture() { capturing = ""; capPreview = "" }
+  property string capPreview: ""   // MacSettings: the combo held so far while recording
+  function startCaptureTimer() { captureTimeout.restart() }
   Timer { id: captureTimeout; interval: 8000; onTriggered: st.endCapture() }
   readonly property var scanNames: ({ 2: "1", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "0", 12: "Minus", 13: "Equal",
     16: "Q", 17: "W", 18: "E", 19: "R", 20: "T", 21: "Y", 22: "U", 23: "I", 24: "O", 25: "P", 26: "bracketleft", 27: "bracketright",
@@ -222,13 +225,50 @@ Item {
   function kbOptions() {
     const parts = [Prefs.get("kb_switch", "grp:alt_shift_toggle")];
     const caps = Prefs.get("kb_caps", ""); if (caps) parts.push(caps);
-    if (Prefs.get("kb_compose", false)) parts.push("compose:ralt");
+    if (Prefs.get("kb_compose", true)) parts.push("compose:ralt");   // default on = the NiriConf default string (was false: any Switch/Caps change silently dropped compose)
     return parts.join(",");
   }
   function setKb(key, val) { Prefs.set(key, val); Look.setInput({ kb_options: kbOptions() }) }
+  // layout switch by recording keys (user 2026-11-29: the 40-item xkb list was unusable): held evdev codes -> one xkb grp toggle
+  readonly property var kbSwKeys: ({ 56: ["Alt", "L"], 100: ["Alt", "R"], 42: ["Shift", "L"], 54: ["Shift", "R"], 29: ["Ctrl", "L"], 97: ["Ctrl", "R"],
+                                     125: ["Win", "L"], 126: ["Win", "R"], 58: ["Caps", ""], 57: ["Space", ""], 127: ["Menu", ""], 70: ["Scroll", ""] })
+  readonly property var kbSwMap: ({ "Right Alt": "grp:toggle", "Left Alt": "grp:lalt_toggle", "Caps": "grp:caps_toggle", "Menu": "grp:menu_toggle",
+    "Left Win": "grp:lwin_toggle", "Right Win": "grp:rwin_toggle", "Left Shift": "grp:lshift_toggle", "Right Shift": "grp:rshift_toggle",
+    "Left Ctrl": "grp:lctrl_toggle", "Right Ctrl": "grp:rctrl_toggle", "Scroll": "grp:sclk_toggle",
+    "Both Shift": "grp:shifts_toggle", "Both Alt": "grp:alts_toggle", "Both Ctrl": "grp:ctrls_toggle",
+    "Shift+Caps": "grp:shift_caps_toggle", "Alt+Caps": "grp:alt_caps_toggle", "Ctrl+Shift": "grp:ctrl_shift_toggle", "Ctrl+Alt": "grp:ctrl_alt_toggle",
+    "Alt+Shift": "grp:alt_shift_toggle", "Alt+Space": "grp:alt_space_toggle", "Win+Space": "grp:win_space_toggle", "Ctrl+Space": "grp:ctrl_space_toggle",
+    "Ctrl+Win": "grp:lctrl_lwin_toggle" })
+  function kbSwName(codes) {   // "Alt+Shift", "Both Shift", "Right Alt"...; "" if a key is not one xkb can switch with
+    const ks = [...new Set(codes)].map(c => kbSwKeys[c]);
+    if (!ks.length || ks.some(k => !k)) return "";
+    if (ks.length === 1) return (ks[0][1] === "L" ? "Left " : ks[0][1] === "R" ? "Right " : "") + ks[0][0];
+    if (ks.length !== 2) return "";
+    if (ks[0][0] === ks[1][0]) return "Both " + ks[0][0];
+    const ord = ["Ctrl", "Alt", "Shift", "Win", "Caps", "Space"];
+    return ks.map(k => k[0]).sort((a, b) => ord.indexOf(a) - ord.indexOf(b)).join("+");
+  }
+  function kbSwCaps(name) {   // key caps for a combo name
+    return name.startsWith("Both ") ? [name.slice(5), name.slice(5)] : name.split("+").map(k => k === "Caps" ? "Caps Lock" : k === "Scroll" ? "Scroll Lock" : k === "Win" ? "Super" : k);
+  }
+  // Caps Lock by recording (user 2026-11-29): press the key Caps Lock should act as; Caps Lock itself = normal
+  readonly property var kbCapsOpts: [["", "Caps Lock", [58]], ["caps:escape", "Esc", [1]], ["caps:escape_shifted_capslock", "Esc|Shift+Caps = Caps", [1, 42]],
+    ["caps:super", "Super", [125]], ["caps:ctrl_modifier", "Ctrl", [29]], ["caps:backspace", "Backspace", [14]], ["caps:return", "Enter", [28]],
+    ["caps:menu", "Menu", [127]], ["caps:numlock", "Num Lock", [69]]]
+  function kbCapsFrom(codes) {   // held evdev codes -> caps option, null if none fits (right-hand twins count as left)
+    const norm = [...new Set(codes.map(c => ({ 54: 42, 126: 125, 97: 29 })[c] || c))].sort((a, b) => a - b).join(",");
+    const o = kbCapsOpts.find(x => x[2].slice().sort((a, b) => a - b).join(",") === norm);
+    return o ? o[0] : null;
+  }
+  function kbCapsCurrent() { const o = Prefs.get("kb_caps", ""), x = kbCapsOpts.find(k => k[0] === o); return x ? x[1].split("|") : [o] }
+  function kbSwUsesCaps(o) { return /^grp:(caps|shift_caps|alt_caps)_toggle$/.test(o || Prefs.get("kb_switch", "grp:alt_shift_toggle")) }
+  function kbSwCurrent() {   // caps of the saved option; a rare option set elsewhere shows its xkb description
+    const o = Prefs.get("kb_switch", "grp:alt_shift_toggle"), n = Object.keys(kbSwMap).find(k => kbSwMap[k] === o);
+    return n ? kbSwCaps(n) : [((kbGrp.find(g => g[0] === o) || [o, o])[1])];
+  }
 
   // ---- sound (settings_spec 4): device blacklist is a plain name list, same toggleIn() as everything else ----
-  function audioLabel(n) { return n.description || n.nickname || n.name }
+  function audioLabel(n) { return Audio.label(n) }
   function audioHidden(name) { return (Prefs.get("audio_hidden", []) || []).includes(name) }
   // settings_spec 4.4: EasyEffects' own virtual nodes are never a selectable "device" - physical audio is
   // proxied through them transparently, so they would just be a confusing duplicate in every list.
@@ -308,11 +348,12 @@ Item {
   property var disks: []
   Process {
     id: disksScan
-    command: ["bash", "-c", "lsblk -J -o NAME,SIZE,FSTYPE,MOUNTPOINT,LABEL,RM,FSUSED,FSUSE% 2>/dev/null"]
+    command: ["bash", "-c", "lsblk -J -o NAME,SIZE,FSTYPE,MOUNTPOINT,MOUNTPOINTS,LABEL,RM,FSUSED,FSUSE% 2>/dev/null"]
     stdout: StdioCollector { onStreamFinished: {
       try {
         const flat = [];
-        const walk = n => { if (n.fstype && n.fstype !== "swap") flat.push(n); for (const c of n.children || []) walk(c) };
+        // btrfs subvolumes: MOUNTPOINT shows one of them (/home), so "/" was never found (Storage hero stuck at "—"); root wins
+        const walk = n => { if ((n.mountpoints || []).includes("/")) n.mountpoint = "/"; if (n.fstype && n.fstype !== "swap") flat.push(n); for (const c of n.children || []) walk(c) };
         for (const d of JSON.parse(this.text).blockdevices) walk(d);
         st.disks = flat;
       } catch (e) {}
@@ -492,7 +533,7 @@ Item {
         tuneSlider("Anti-deadzone", "", sd + "ad", [0, 2, 4, 6, 8, 10, 12, 15, 20, 25]),
         { type: "action", label: "Centre  X " + pct(PadCal.offset(p, cs[0])) + " · Y " + pct(PadCal.offset(p, cs[1])), desc: "",
           buttons: [["X −", () => PadCal.nudge(p, cs[0], -1)], ["X +", () => PadCal.nudge(p, cs[0], 1)], ["Y −", () => PadCal.nudge(p, cs[1], -1)], ["Y +", () => PadCal.nudge(p, cs[1], 1)]] },
-        Object.assign(slider("Jitter filter · both sticks", "", [0, 0.5, 1, 1.5, 2, 3, 4], "%", () => t.jit, v => PadCal.setTune(p, "jit", v)), { format: v => v ? v + "%" : "Off" })]);
+        Object.assign(slider("Jitter filter · both sticks", "", rng(0, 4, 0.1), "%", () => t.jit, v => PadCal.setTune(p, "jit", v)), { format: v => v ? v + "%" : "Off" })]);
     } else {
       rows = off.concat(...[["LT", "l"], ["RT", "r"]].map(n => [
         tuneSlider(n[0] + " start", "", n[1] + "ts", [0, 2, 5, 8, 10, 15, 20, 30, 40, 50]),
@@ -545,20 +586,75 @@ Item {
 
   // Hotkeys, GNOME style: folded groups (a search shows everything); the rows are the same `hotkey` rows as before
   property var hkOpen: ({ "Apps and panels": true })
-  function hkGroup(name) {
-    return /window|Close|Kill|Maximize|Fullscreen|Float|Pseudo|Focus|Move|Resize/i.test(name) ? "Windows"
-         : /workspace|Scratchpad/i.test(name) ? "Workspaces"
+  // groups like the Mac Keyboard Shortcuts list (user 2026-11-29), decided by what the bind does
+  readonly property var hkOrder: ["Apps and panels", "Windows", "Focus and move", "Monitors", "Workspaces", "Screenshots", "Sound and screen", "Session"]
+  function hkGroup(name, what) {
+    const w = /^spawn/.test(what || "") ? (/screens picker|shot area|quit|lock lock/.exec(what) || [""])[0] : (what || "");   // app command lines ("--new-window") must not pick a group
+    return /screenshot|shot area/.test(w) ? "Screenshots"
+         : /workspace/.test(w) ? "Workspaces"
+         : /monitor|screens picker/.test(w) ? "Monitors"
+         : /^(focus|move)-|consume|expel/.test(w) ? "Focus and move"
          : /Volume|Mute|Play|Stop|track|Brightness/i.test(name) ? "Sound and screen"
-         : /Log out|Lock|Suspend|Power/i.test(name) ? "Session" : "Apps and panels";
+         : /\bquit\b|\bexit\b|lock lock|Suspend|Power/i.test(w + " " + name) ? "Session"
+         : /^spawn/.test(w) ? "Apps and panels"   // a program's own flags (--new-window) are not window actions
+         : /window|column|overview|Close|Kill|Maximize|Fullscreen|Float/i.test(w + " " + name) ? "Windows" : "Apps and panels";
+  }
+  // numbered families (Go to workspace 1-9...): one write for all members
+  function runPairs(pairs) {
+    if (!pairs.length) return;
+    rebindProc.command = ["sh", "-c", rebindAllScript, "sh", Quickshell.env("HOME") + "/.config/niri/binds.kdl"].concat(pairs);
+    rebindProc.running = true;
+  }
+  function famRebind(keys, to) {   // to = recorded combo; its modifiers go to every member, each keeps its own last key (the digit)
+    const mods = to.split("+").slice(0, -1).join("+");
+    if (!mods) { Quickshell.execDetached(["notify-send", "-t", "3500", "Hotkeys", "Not changed: hold a modifier (Super, Ctrl, Alt, Shift) with the key"]); return }
+    const pairs = [];
+    for (const k of keys) { const nk = mods + "+" + k.split("+").pop(); if (nk !== k) pairs.push(k, nk) }
+    runPairs(pairs);
+  }
+  function famSet(keys, on) { const p = []; for (const k of keys) p.push(k, on ? k : ""); runPairs(p) }   // all on (restore) / all off (//off)
+  function famReset(members) { const p = []; for (const m of members) if (m.def) p.push(m.keys, m.def); runPairs(p) }
+  // ---- add / delete a shortcut (MacShortcuts form). Actions: niri's own list without the ones that need an argument, spawn left out
+  property string newKeys: ""
+  property var niriActions: []   // [[name, description]]
+  Process {
+    id: niriActScan
+    command: ["bash", "-c", `niri msg action --help 2>&1 | awk '/^Actions:/{a=1;next} /^Options:/{a=0} a && /^  [a-z]/{n=$1; next} a && n && NF {sub(/^ +/, ""); print n "\\t" $0; n=""}' | while IFS=$'\\t' read -r a d; do niri msg action "$a" --help 2>&1 | grep -m1 '^Usage:' | grep -q '<' || printf '%s\\t%s\\n' "$a" "$d"; done`]
+    stdout: StdioCollector { onStreamFinished: st.niriActions = this.text.trim().split("\n").map(l => l.split("\t")).filter(p => p[0] && !/^spawn/.test(p[0])) }
+  }
+  function loadNiriActions() { if (!niriActions.length && !niriActScan.running) niriActScan.running = true }
+  function kdlStr(v) { return '"' + String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"' }
+  function addBind(keys, what, title, group) {   // one line before the closing } of binds { }, validated like a rebind
+    const line = "    " + keys + (title ? " hotkey-overlay-title=" + kdlStr(title) : "") + " { " + what + "; }   // group: " + group;
+    rebindProc.command = ["sh", "-c", addBindScript, "sh", Quickshell.env("HOME") + "/.config/niri/binds.kdl", line];
+    rebindProc.running = true;
+  }
+  function deleteBind(keys) {   // only shortcuts added here (they carry a group); the rest are switched off instead
+    rebindProc.command = ["sh", "-c", deleteBindScript, "sh", Quickshell.env("HOME") + "/.config/niri/binds.kdl", keys];
+    rebindProc.running = true;
+  }
+  readonly property string addBindScript: 'f=$1; b=$HOME/Projects/LWTS/backup/files/niri; mkdir -p "$b"; cp "$f" "$b/binds.kdl.before-add"; '
+    + 'L="$2" awk \'{ l[NR] = $0 } /^}/ { last = NR } END { for (i = 1; i <= NR; i++) { if (i == last) print ENVIRON["L"]; print l[i] } }\' "$f" > "$f.tmp" '
+    + '&& niri validate -c "$f.tmp" >/dev/null 2>&1 && mv "$f.tmp" "$f" || { rm -f "$f.tmp"; exit 1; }'
+  readonly property string deleteBindScript: 'f=$1; b=$HOME/Projects/LWTS/backup/files/niri; mkdir -p "$b"; cp "$f" "$b/binds.kdl.before-delete"; '
+    + 'awk -v old="$2" \'!d && ($1 == old || ($1 == "//off" && $2 == old)) { d = 1; next } { print }\' "$f" > "$f.tmp" '
+    + '&& ! cmp -s "$f" "$f.tmp" && niri validate -c "$f.tmp" >/dev/null 2>&1 && mv "$f.tmp" "$f" || { rm -f "$f.tmp"; exit 1; }'
+  // Restore defaults: every moved or removed bind back to its factory keys, in one validated write
+  function restoreAllBinds() {
+    const pairs = [];
+    for (const b of binds) { const d = defaultKeys[b.what]; if (b.removed) pairs.push(b.keys, d || b.keys); else if (d && d !== b.keys) pairs.push(b.keys, d) }
+    if (!pairs.length) return;
+    rebindProc.command = ["sh", "-c", rebindAllScript, "sh", Quickshell.env("HOME") + "/.config/niri/binds.kdl"].concat(pairs);
+    rebindProc.running = true;
   }
   readonly property var hkBy: {   // parsed once per binds change: rebuilding it on every search keystroke cost ~15 ms
     const by = {};
-    for (const b of binds) { const nm = nice(b.what, b.keys), g = hkGroup(nm); (by[g] = by[g] || []).push({ type: "hotkey", label: nm,
-        desc: /hl\.dsp|^mod |^"/.test(b.what) ? "" : b.what.length > 60 ? b.what.slice(0, 60) + "…" : b.what, keys: b.keys, removed: !!b.removed, def: (!b.removed && defaultKeys[b.what] && defaultKeys[b.what] !== b.keys) ? defaultKeys[b.what] : "" }) }
+    for (const b of binds) { const nm = b.title || nice(b.what, b.keys), g = b.group && hkOrder.indexOf(b.group) >= 0 ? b.group : hkGroup(nm, b.what); (by[g] = by[g] || []).push({ type: "hotkey", label: nm,
+        desc: /hl\.dsp|^mod |^"/.test(b.what) ? "" : b.what.length > 60 ? b.what.slice(0, 60) + "…" : b.what, keys: b.keys, removed: !!b.removed, custom: !!b.group, def: (!b.removed && defaultKeys[b.what] && defaultKeys[b.what] !== b.keys) ? defaultKeys[b.what] : "" }) }
     return by;
   }
   function hotkeyRows() {
-    const order = ["Apps and panels", "Windows", "Workspaces", "Sound and screen", "Session"], by = hkBy;
+    const order = hkOrder, by = hkBy;
     const out = [];
     for (const g of order) {
       const l = by[g]; if (!l) continue;
@@ -689,6 +785,7 @@ Item {
       if (JSON.stringify(g) !== JSON.stringify(st.gpu)) st.gpu = g;   // a new object rebuilds every section
     } }
   }
+  function gpuPoll() { gpuScan.running = true }   // the Mac window (Games page) polls through this; its own timer follows the old tab
   Timer { id: gpuTimer; interval: 2000; running: sysOpen && (groups[group] || {}).label === "GPU"; repeat: true; onTriggered: gpuScan.running = true }
 
   readonly property string openId: filter === "" ? sections[section].id : ""
@@ -705,6 +802,7 @@ Item {
       st.netRemote = { sshActive: l[0] === "active", sshEnabled: l[1] === "enabled", fwEnabled: l[2] === "enabled", dns: l[3] || "", share: l[4] || "" };
     } }
   }
+  function refreshRemote() { netRemoteScan.running = true }   // the Mac window (overlays/MacSettings.qml) shows the firewall row outside System
   function toggleSsh(on) { Quickshell.execDetached(["pkexec", "systemctl", on ? "enable" : "disable", "--now", "sshd"]); netRemoteTimer.restart() }
   Timer { id: netRemoteTimer; interval: 1200; onTriggered: netRemoteScan.running = true }
 
@@ -972,8 +1070,10 @@ Item {
   function isPinned(id) { return pinned.indexOf(id) >= 0 }
   function togglePin(id) { toggleIn("pinned", id, defaultPins) }
   readonly property var pinnedRows: pinned.map(id => registry[id]).filter(r => !!r)
-  readonly property var sections: [{ id: "pinned", icon: "push-pin", label: "Pinned",
-                                     rows: pinnedRows.length ? pinnedRows : [header("Nothing pinned yet")] }].concat(body)
+  // `only` = one section shown alone (Personalization from the desktop menu); the normal Settings leave Appearance out (it lives there, for now)
+  property string only: ""
+  readonly property var sections: only !== "" ? body.filter(s => s.id === only)
+    : [{ id: "pinned", icon: "push-pin", label: "Pinned", rows: pinnedRows.length ? pinnedRows : [header("Nothing pinned yet")] }].concat(body.filter(s => s.id !== "appearance"))
 
   // every real setting gets a pin id (settings_spec 1.1: a pin on each card); explicit `pin:` ids (the defaults) are kept
   function expandMulti(r, afterHeader) {   // a chip wall -> one switch row per option (Windows / macOS lists)
@@ -997,7 +1097,7 @@ Item {
   }
   readonly property var body: withPins(Modules.extend(rawBody))
   // one binding per section: a scan result rebuilds only its own section, not all of them (each full rebuild cost 13-22 ms = dropped frames at 60 Hz)
-  // ==== Settings v4 tree: one binding per section, as before ====
+  // ==== Settings v4 tree (~/Projects/LWTS/ai/settings-debloat.md): one binding per section, as before ====
   // hardware visibility (spec principle 4): touchpad / TrackPoint rows only when the kernel lists one
   property bool hasTouchpad: false
   property bool hasTrackpoint: false
@@ -1035,8 +1135,8 @@ Item {
   readonly property bool storageOpen: !!sections[section] && sections[section].id === "storage" && filter === ""
   onStorageOpenChanged: if (storageOpen && !Object.keys(appSizes).length) appSizeScan.running = true
   // Appearance -> Shell: one Materials row instead of transparency + blur knobs (spec: Off / Acrylic / Glass)
-  function setMaterial(v) { const t = ({ off: "solid", acrylic: "soft", glass: "glass" })[v]; Look.setHypr({ transparency: t, opacity: ({ glass: 0.75, soft: 0.88, solid: 1 })[t] }) }
-  readonly property string material: ({ solid: "off", soft: "acrylic", glass: "glass" })[Prefs.transparency] || "acrylic"
+  // transparency preset (spec 3): solid | glass | clear. Picking one also writes the old L0 / L1 / L2 layers, so a preset is never hidden by an older slider value.
+  function setTransparency(t) { const w = ({ solid: [1, 1, 1], glass: [0.88, 0.50, 0.70], clear: [0.78, 0.45, 0.65] })[t]; Look.setHypr({ transparency: t, opacity: w[0], opacity_l0: w[0], opacity_l1: w[1], opacity_l2: w[2] }) }
 
   readonly property var sec_wifi: wifiDev ? (
     { id: "wifi", icon: "wifi-high", label: "Wi-Fi", rows: [
@@ -1092,35 +1192,38 @@ Item {
   readonly property var sec_sound: (
     { id: "sound", icon: "speaker-high", label: "Sound", rows: [
       tab("Output"),
-      ...deviceRows(true),
-      header("Volume"),
-      slider("Volume", "", Prefs.get("audio_overdrive", false) ? [0, 25, 50, 75, 100, 125, 150] : [0, 25, 50, 75, 100], "%",
-             () => Math.round(Audio.volume * 100), v => Audio.setVolume(v / 100)),
+      { type: "soundview", label: "", desc: "" },   // MacSettings: live picture (settings/components/SoundView.qml)
+      slider("Volume", "", rng(0, 100, 1), "%",
+             () => Audio.pct(Audio.volume), v => Audio.setVolume(v / 100 * Audio.maxVolume)),
       choice("Mute", "", [["off", "Off"], ["on", "On"]], () => Audio.muted ? "on" : "off", v => { if ((v === "on") !== Audio.muted) Audio.toggleMute() }),
-      slider("Balance", "", [-50, -25, 0, 25, 50], "%", audioBalance, setAudioBalance),
+      slider("Balance", "", rng(-50, 50, 1), "%", audioBalance, setAudioBalance),
       choice("Overdrive", "Up to 150%", [["off", "Off"], ["on", "On"]],
              () => Prefs.get("audio_overdrive", false) ? "on" : "off", v => Prefs.set("audio_overdrive", v === "on")),
+      slider("Boost limit", "Used when Overdrive is on; the shown % stops at 100", rng(100, 150, 1), "%",
+             () => Math.round(Audio.boostLimit * 100), v => Prefs.set("audio_boost_limit", v)),
       { type: "action", label: "Test sound", desc: "Plays a short tone through the current output", buttons:
         [["Test", () => Quickshell.execDetached(["pw-play", "--target", Audio.sink ? Audio.sink.name : "@DEFAULT_SINK@",
                                                   Sounds.lib + "/test-tone.oga"])]] },
+      header("Output devices"),
+      { type: "devout", label: "", desc: "" },   // Windows-style list + drawer (settings/components/DevicesView.qml)
       tab("Input"),
-      ...deviceRows(false),
-      header("Microphone"),
+      { type: "micview", label: "", desc: "" },   // MacSettings: live picture (settings/components/MicView.qml)
       { type: "meter", label: "Mic level", desc: "Live while this page is open" },
-      slider("Sensitivity", "", [0, 25, 50, 75, 100], "%",
+      slider("Sensitivity", "", rng(0, 100, 1), "%",
              () => Audio.source && Audio.source.audio ? Math.round(Audio.source.audio.volume * 100) : 0,
              v => { if (Audio.source && Audio.source.audio) Audio.source.audio.volume = v / 100 }),
       choice("Listen to this device", "Mic through the speakers; use headphones", [["off", "Off"], ["on", "On"]],
              () => listenId ? "on" : "off", v => listenSet(v === "on")),
       choice("Mute mic", "", [["off", "Off"], ["on", "On"]], () => Audio.micMuted ? "on" : "off", v => { if ((v === "on") !== Audio.micMuted) Audio.toggleMic() }),
+      header("Input devices"),
+      { type: "devin", label: "", desc: "" },
       tab("System sounds"),
       header("Sounds"),
       choice("Event sounds", "", [["on", "On"], ["off", "Off"]],
              () => Sounds.on ? "on" : "off", v => { Prefs.set("sound_theme", v === "on" ? "lwts" : "off"); Qt.callLater(() => Sounds.play("message-new-instant", true)) }),
-      choice("Pack", "", [["keys", "Keys"], ["glass", "Glass"], ["retro", "Retro"]],
-             () => Sounds.pack, v => { Prefs.set("sound_pack", v); Qt.callLater(() => Sounds.play("message-new-instant", true)) }),
-      slider("Volume", "", [20, 40, 60, 80, 100], "%",
+      slider("Volume", "", rng(20, 100, 1), "%",
              () => Sounds.volume, v => { Prefs.set("sound_volume", v); Sounds.play("message-new-instant", true) }),
+      { type: "soundgroups", label: "", desc: "" },   // folded drawer, one switch per group (settings/components/SoundGroups.qml)
     ] }
   )
   readonly property var sec_notifications: (
@@ -1143,18 +1246,12 @@ Item {
     ] }
   )
   readonly property var sec_appearance: (
-    { id: "appearance", icon: "palette", label: "Appearance", rows: [
+    { id: "appearance", icon: "palette", label: "Personalization", rows: [
       tab("Look"),
-      header("Wallpaper"),
-      { type: "picker", kind: "wallpaper", label: "Wallpaper", desc: "", pin: "appearance.global.wallpaper",
-        value: () => Look.currentWall.split("/").pop() },
-      choice("Wallpaper tint", "", [["off", "Off"], ["soft", "Soft"], ["full", "Full"]],
-             () => Prefs.get("recolor", "off"), v => Look.setRecolor(v)),
-      choice("Wallpaper dimming", "", [["off", "Off"], ["light", "Low"], ["strong", "High"]],
-             () => Prefs.get("wall_dim", "off"), v => Look.setDim(v)),
-      header("Theme"),
-      { type: "picker", kind: "palette", label: "Palette", desc: "", pin: "appearance.global.palette",
-        value: () => (Look.palettes.find(p => p.id === Look.currentPalette) || { label: Look.currentPalette }).label },
+      header("Wallpaper & theme"),   // ONE picker for both: Tab switches Wallpaper <-> Theme inside it
+      { type: "picker", kind: "wallpaper", label: "Wallpaper & theme", desc: "", pin: "appearance.global.wallpaper",
+        value: () => Look.currentWall.split("/").pop() + " · " + (Look.palettes.find(p => p.id === Look.currentPalette) || { label: Look.currentPalette }).label },
+      header("Theme"),   // wallpaper + theme are picked in ONE picker, opened only from the desktop menu (right click -> Wallpaper)
       choice("Mode", "", [["dark", "Dark"], ["light", "Light"]],
              () => Session.dark ? "dark" : "light", v => { if ((v === "dark") !== Session.dark) Session.toggleDark() }),
       choice("Schedule", "", [["manual", "Manual"], ["sun", "Sunset"], ["time", "Own time"]],
@@ -1162,11 +1259,22 @@ Item {
       header("Windows"),
       choice("Gaps", "Space between windows", [["none", "None"], ["compact", "Compact"], ["spacious", "Spacious"]],
              () => Prefs.gapPreset, v => { Prefs.set("gap_preset", v); NiriConf.apply() }),
-      choice("Corners", "Window and panel corners", [["square", "Square"], ["soft", "Soft"]],
-             () => Prefs.roundingPreset === "square" ? "square" : "soft", v => { Prefs.set("rounding_preset", v); NiriConf.apply() }),
+      choice("Corners", "Radius preset for every control, card and window", [["none", "None"], ["plasma", "Plasma"], ["adwaita", "Adwaita"]],
+             () => Prefs.radiusPreset, v => { Prefs.set("rounding_preset", v); NiriConf.apply() }),
       header("Materials"),
-      choice("Materials", "", [["off", "Off"], ["acrylic", "Acrylic"], ["glass", "Glass"]], () => material, v => setMaterial(v)),
+      choice("Transparency", "Opacity of bar, dock, popups, notifications, windows", [["solid", "Solid"], ["glass", "Glass"], ["clear", "Clear"]], () => Prefs.transPreset, v => setTransparency(v)),
+      header("Scale"),   // appearance.* keys: read by core/Theme.qml only, every screen follows at once
+      slider("Spacing", "All gaps between elements", rng(70, 150, 5), "%", () => Math.round(Prefs.spacingScale * 100), v => Prefs.set("appearance.spacing_scale", v / 100)),
+      slider("Padding", "Inside cards, rows, popups and the bar", rng(70, 150, 5), "%", () => Math.round(Prefs.paddingScale * 100), v => Prefs.set("appearance.padding_scale", v / 100)),
+      slider("Text size", "All text; never below 10 px", rng(80, 140, 5), "%", () => Math.round(Prefs.fontScale * 100), v => Prefs.set("appearance.font_scale", v / 100)),
+      Object.assign(slider("Animation speed", "Duration of every animation", rng(0, 200, 25), "%", () => Math.round(Prefs.animScale * 100), v => Prefs.set("appearance.anim_scale", v / 100)), { format: v => v ? v + "%" : "Off" }),
+      choice("Window shadows", "Soft shadow under windows (off in Lite)", [["off", "Off"], ["on", "On"]],
+             () => Prefs.get("win_shadow", "on"), v => { Prefs.set("win_shadow", v); NiriConf.apply() }),
       header("Cursor"),
+      choice("Cursor", "LWTS follows the palette", [["lwts-auto", "LWTS"], ["breeze_cursors", "Breeze"]],
+             () => Prefs.get("cursor_theme", "breeze_cursors") === "lwts-auto" ? "lwts-auto" : "breeze_cursors", v => Look.oldSet("cursor_theme", v)),
+      ...(Prefs.get("cursor_theme", "") === "lwts-auto" ? [choice("Cursor tone", "Palette's own tinted dark or light", [["dark", "Dark"], ["light", "Light"]],
+             () => Prefs.get("cursor_tone", "dark") === "light" ? "light" : "dark", v => Look.oldSet("cursor_tone", v))] : []),
       choice("Cursor size", "", [["20", "Small"], ["24", "Normal"], ["32", "Large"]],
              () => String(Prefs.get("cursor_size", 24)), v => Look.oldSet("cursor_size", Number(v))),
       tab("Displays"), { type: "monmap", label: "Arrangement", desc: "" },
@@ -1214,36 +1322,42 @@ Item {
   readonly property var sec_devices: (
     { id: "devices", icon: "keyboard", label: "Devices", rows: [].concat([
       tab("Keyboard"),
-      header("Layouts"),
+      { type: "kbview", label: "", desc: "" },   // own card above Layouts (user): live keyboard + layout / chord / rollover / repeat (settings/components/KeyboardView.qml)
+      header("Layouts"),   // card 1 (user): current layout, the list, add, a field to type in
+      { type: "info", label: "Current layout", live: true, value: () => Compositor.layoutName || "—" },   // live from niri (track-layout "window": the focused window's)
       ...kbLayoutRows(),
-      ...(String(Prefs.get("kb_layout", "us,ua,ru")).split(",").length > 1 ? [cycle("Switch layout", "", kbSwitchOptions(),
-             () => Prefs.get("kb_switch", "grp:alt_shift_toggle"), v => setKb("kb_switch", v))] : []),
-      choice("Caps Lock", "", [["", "Normal"], ["caps:escape", "Escape"], ["caps:escape_shifted_capslock", "Escape (Shift+Caps = Caps)"], ["caps:super", "Super"], ["caps:ctrl_modifier", "Ctrl"]],
-             () => Prefs.get("kb_caps", ""), v => setKb("kb_caps", v)),
+      header(""),   // card 2 (user): the keys that act on layouts
+      ...(String(Prefs.get("kb_layout", "us,ua,ru")).split(",").length > 1 ? [{ type: "kbswitch", label: "Switch layout", desc: "Click the keys, then press the new combination" }] : []),
+      { type: "kbcaps", label: "Caps Lock", desc: "Click the key, then press what Caps Lock should act as" },
       choice("Num Lock at start", "", [["off", "Off"], ["on", "On"]],
              () => Prefs.get("kb_numlock", false) ? "on" : "off", v => Look.setInput({ kb_numlock: v === "on" })),
       header("Typing"),
-      slider("Repeat delay", "", [150, 200, 250, 300, 400, 600], "ms",
+      slider("Repeat delay", "", rng(100, 1000, 10), "ms",
              () => Number(Prefs.get("kb_repeat_delay", 250)), v => Look.setInput({ kb_repeat_delay: v })),
-      slider("Repeat rate", "", [10, 25, 50, 75, 100], "/s",
+      slider("Repeat rate", "", rng(5, 100, 1), "/s",
              () => Number(Prefs.get("kb_repeat_rate", 50)), v => Look.setInput({ kb_repeat_rate: v })),
 ],
       [tab("Mouse"),
       header("Pointer"),
-      Object.assign(slider("Sensitivity", "−1 slow · 0 default · +1 fast", Array.from({ length: 21 }, (_, i) => Math.round((-1 + i * 0.1) * 10) / 10), "",
-             () => Number(Prefs.get("mouse_speed", 0)), v => Look.setInput({ mouse_speed: v })), { format: v => (v > 0 ? "+" : "") + Number(v).toFixed(1) }),
+      { type: "mouseview", label: "", desc: "" },   // MacSettings: live picture (settings/components/MouseView.qml)
+      Object.assign(slider("Sensitivity", "−1 slow · 0 default · +1 fast", rng(-1, 1, 0.01), "",
+             () => Number(Prefs.get("mouse_speed", 0)), v => Look.setInput({ mouse_speed: v })), { format: v => (v > 0 ? "+" : "") + Number(v).toFixed(2) }),
       choice("Acceleration", "", [["flat", "Flat"], ["adaptive", "Adaptive"]],
              () => Prefs.get("mouse_accel", "flat"), v => Look.setInput({ mouse_accel: v })),
+      choice("DPI compensation", "Desktop pointer only, games keep the mouse DPI", [["default", "Default"], ["400", "400"], ["1000", "1000"], ["1200", "1200"], ["1600", "1600"], ["2400", "2400"], ["3200", "3200"]],
+             () => String(Prefs.get("mouse_dpi", "default")), v => Look.setInput({ mouse_dpi: v === "default" ? "default" : Number(v) })),
       header("Scroll & buttons"),
       choice("Natural scroll", "", [["off", "Off"], ["on", "On"]],
              () => Prefs.get("natural_scroll", false) ? "on" : "off", v => Look.setInput({ natural_scroll: v === "on" })),
-      slider("Scroll speed", "", [0.5, 0.75, 1, 1.5, 2, 3], "×",
-             () => Number(Prefs.get("scroll_factor", 1)), v => Look.setInput({ scroll_factor: v })),
+      Object.assign(slider("Scroll speed", "", rng(0.1, 3, 0.05), "×",
+             () => Number(Prefs.get("scroll_factor", 1)), v => Look.setInput({ scroll_factor: v })), { format: v => Number(v).toFixed(2) + "×" }),
+      choice("Scroll by holding", "Hold the button and move the mouse to scroll", [["off", "Off"], ["middle", "Middle"], ["back", "Back"], ["forward", "Forward"]],
+             () => ({ extra: "forward", side: "back" })[Prefs.get("scroll_btn", "off")] || Prefs.get("scroll_btn", "off"), v => Look.setInput({ scroll_btn: v })),
       choice("Left-handed", "", [["off", "Off"], ["on", "On"]],
              () => Prefs.get("left_handed", false) ? "on" : "off", v => Look.setInput({ left_handed: v === "on" }))],
       hasTouchpad ? [tab("Touchpad"), header("Pointer"),
-        Object.assign(slider("Sensitivity", "−1 slow · 0 default · +1 fast", Array.from({ length: 21 }, (_, i) => Math.round((-1 + i * 0.1) * 10) / 10), "",
-               () => Number(Prefs.get("tp_speed", 0)), v => Look.setInput({ tp_speed: v })), { format: v => (v > 0 ? "+" : "") + Number(v).toFixed(1) }),
+        Object.assign(slider("Sensitivity", "−1 slow · 0 default · +1 fast", rng(-1, 1, 0.01), "",
+               () => Number(Prefs.get("tp_speed", 0)), v => Look.setInput({ tp_speed: v })), { format: v => (v > 0 ? "+" : "") + Number(v).toFixed(2) }),
         choice("Acceleration", "", [["adaptive", "Adaptive"], ["flat", "Flat"]],
                () => Prefs.get("tp_accel", "adaptive"), v => Look.setInput({ tp_accel: v })),
         header("Gestures"),
@@ -1259,12 +1373,12 @@ Item {
         choice("Off with an external mouse", "", [["off", "Off"], ["on", "On"]],
                () => Prefs.get("tp_off_with_mouse", false) ? "on" : "off", v => Look.setInput({ tp_off_with_mouse: v === "on" }))] : [],
       hasTrackpoint ? [tab("TrackPoint"), header("Pointer"),
-        Object.assign(slider("Sensitivity", "−1 slow · 0 default · +1 fast", Array.from({ length: 21 }, (_, i) => Math.round((-1 + i * 0.1) * 10) / 10), "",
-               () => Number(Prefs.get("pt_speed", 0)), v => Look.setInput({ pt_speed: v })), { format: v => (v > 0 ? "+" : "") + Number(v).toFixed(1) }),
+        Object.assign(slider("Sensitivity", "−1 slow · 0 default · +1 fast", rng(-1, 1, 0.01), "",
+               () => Number(Prefs.get("pt_speed", 0)), v => Look.setInput({ pt_speed: v })), { format: v => (v > 0 ? "+" : "") + Number(v).toFixed(2) }),
         choice("Scroll with the middle button", "Hold the middle button and push the stick", [["off", "Off"], ["on", "On"]],
                () => Prefs.get("pt_middle_scroll", true) ? "on" : "off", v => Look.setInput({ pt_middle_scroll: v === "on" }))] : [],
       padRows(),
-      [tab("Hotkeys"), info("Change a shortcut", "Open a group, click a combination and press the new keys (saved to ~/.config/niri/config.kdl)")],
+      [tab("Hotkeys"), info("Change a shortcut", "Open a group, click a combination and press the new keys (saved to ~/.config/niri/binds.kdl)")],
       hotkeyRows()) }
   )
   readonly property var sec_preferences: (
@@ -1430,7 +1544,7 @@ Item {
   property bool ddJump: false   // the card snaps to the button before unfolding (no flight from the last place)
   property real ddX: 0
   property real ddY: 0
-  property real ddW: 160
+  property real ddW: Math.round(160 * Theme.geo)
   property bool ddUp: false
   property var ddOpts: []         // kept after closing, so the list can fade out
   property real ddOriginY: 0      // the button's centre inside the list: it grows out of there
@@ -1608,7 +1722,7 @@ Item {
   }
 
   // ---- look -------------------------------------------------------------------------------
-  component Label: Text { color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale); verticalAlignment: Text.AlignVCenter }
+  component Label: Text { color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody; verticalAlignment: Text.AlignVCenter }
   // The look of these lives in widgets/Ui*.qml (one definition each); the names stay so the call sites below need no edits.
   component Switch: UiToggle {}
   component Seg: UiSeg {}
@@ -1616,20 +1730,20 @@ Item {
 
   RowLayout {
     anchors.fill: parent
-    spacing: 8
+    spacing: Math.round(8 * Theme.geo)
 
     Rectangle {   // sidebar-box: icons only while a category is open, full again on hover or back in the list
       id: sideBox
       visible: st.filter === ""
       readonly property bool collapsed: false   // v5: always icon + label (Android-like list); was icons-only while a page is open //   // keys: full while the cursor is in the list; mouse: always icons (no hover switching, the layout used to jump under the pointer)
-      Layout.preferredWidth: collapsed ? 40 : 176; Layout.fillHeight: true
+      Layout.preferredWidth: collapsed ? Math.round(40 * Theme.geo) : Math.round(176 * Theme.geo); Layout.fillHeight: true
       Behavior on Layout.preferredWidth { NumberAnimation { duration: Theme.game ? 0 : Motion.fit(Motion.normal); easing.type: Motion.type; easing.bezierCurve: Motion.emphasized } }
       clip: true
       radius: Theme.radiusInner
       color: "transparent"; border.width: 1; border.color: Theme.line   // Nothing: outlined sidebar
       Column {
         id: sideCol
-        anchors { fill: parent; margins: 4 }
+        anchors { fill: parent; margins: Math.round(4 * Theme.geo) }
         spacing: 2
         Repeater {
           model: st.sections
@@ -1637,7 +1751,7 @@ Item {
             required property var modelData
             required property int index
             readonly property bool current: st.section === index
-            width: parent.width; height: 32
+            width: parent.width; height: Math.round(32 * Theme.geo)
             cursorShape: Qt.PointingHandCursor
             onClicked: { st.section = index; st.pane = "side"; st.group = 0; st.row = 0 }
             Rectangle {   // Nothing: icons-only = round buttons; the open section = a solid accent plate
@@ -1645,10 +1759,10 @@ Item {
               color: parent.current ? Theme.accent : "transparent"   // Nothing: the open section = a solid accent plate
             }
             Row {
-              anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-              spacing: 7
+              anchors { left: parent.left; leftMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter }
+              spacing: Math.round(7 * Theme.geo)
               Icon { name: modelData.icon; color: current ? Theme.accentInk : Theme.text; anchors.verticalCenter: parent.verticalCenter }
-              Label { text: modelData.label; color: current ? Theme.accentInk : Theme.text; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale)
+              Label { text: modelData.label; color: current ? Theme.accentInk : Theme.text; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody
                       opacity: sideBox.collapsed ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Motion.fit(Motion.fast); easing.type: Motion.type; easing.bezierCurve: Motion.fadeCurve } } }
             }
           }
@@ -1665,7 +1779,7 @@ Item {
       function show(item) { if (item.y < contentY) contentY = item.y; else if (item.y + item.height > contentY + height) contentY = item.y + item.height - height }
 
       readonly property bool isQuick: st.onGrid && st.filter === ""
-      Label { visible: st.rows.length === 0 && !page.isQuick; text: "Nothing found"; color: Theme.dim; topPadding: 6 }
+      Label { visible: st.rows.length === 0 && !page.isQuick; text: "Nothing found"; color: Theme.dim; topPadding: Math.round(6 * Theme.geo) }
 
       Item {   // the page: title, then cards - a header row starts a new card (macOS / GNOME)
         id: card
@@ -1680,14 +1794,14 @@ Item {
             size: Math.round(32 * Theme.scale)
             visible: st.filter === ""
             text: st.sections[st.section].label
-            leftPadding: 4; bottomPadding: 4
+            leftPadding: Math.round(4 * Theme.geo); bottomPadding: Math.round(4 * Theme.geo)
           }
           Item {   // tabs = settings_spec subsections: a strip like niri's columns - tabs as wide as their text (+ the spare room when
                    // they all fit), the current one glides to the centre, the underline slides after it, the wheel scrolls the strip
             id: tabBar
             visible: st.filter === "" && st.groups.length > 1
-            width: parent.width; height: visible ? 34 : 0
-            FontMetrics { id: tabFm; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale) }   // tabs = mono caps
+            width: parent.width; height: visible ? Math.round(34 * Theme.geo) : 0
+            FontMetrics { id: tabFm; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody }   // tabs = mono caps
             readonly property var natural: st.groups.map(g => Math.ceil(tabFm.advanceWidth(g.label)) + 28)
             readonly property real naturalSum: natural.reduce((x, y) => x + y, 0)
             readonly property bool fits: naturalSum <= width
@@ -1702,7 +1816,7 @@ Item {
             Flickable {
               id: tabFlick
               anchors { left: parent.left; right: parent.right; top: parent.top }
-              height: 28; clip: true
+              height: Math.round(28 * Theme.geo); clip: true
               contentWidth: tabRow.width; contentHeight: height
               interactive: !tabBar.fits; boundsBehavior: Flickable.StopAtBounds; flickableDirection: Flickable.HorizontalFlick
               Behavior on contentX { enabled: !tabFlick.moving; NumberAnimation { duration: Motion.dropOpen; easing.type: Motion.type; easing.bezierCurve: Motion.curve } }
@@ -1727,35 +1841,35 @@ Item {
                     Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.radiusInner
                                 color: tabItem.cur && st.pane === "group" ? Theme.tint : tabItem.containsMouse ? Theme.fill : "transparent"
                                 Behavior on color { ColorAnimation { duration: Motion.duration } } }
-                    Label { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                    Label { anchors.centerIn: parent; width: parent.width - Math.round(8 * Theme.geo); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                             text: tabItem.modelData.label; color: tabItem.cur ? Theme.accent : Theme.dim
-                            font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale)
+                            font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody
                             Behavior on color { ColorAnimation { duration: Motion.duration } } }
                   }
                 }
               }
               Rectangle {   // one underline that slides to the current tab
                 y: parent.height - 2; height: 2; radius: 1; color: Theme.accent
-                x: tabBar.tabX(st.group) + 8; width: Math.max(0, tabBar.tabW(st.group) - 16)
+                x: tabBar.tabX(st.group) + 8; width: Math.max(0, tabBar.tabW(st.group) - Math.round(16 * Theme.geo))
                 Behavior on x { NumberAnimation { duration: Motion.dropOpen; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
                 Behavior on width { NumberAnimation { duration: Motion.dropOpen; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
               }
             }
-            Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 28 } height: 1; color: Theme.line }
+            Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: Math.round(28 * Theme.geo) } height: 1; color: Theme.line }
           }
           Row {   // pager of a long list: < dots n/N >  (click, PageUp / PageDown)
             visible: st.pageCount > 1
-            height: visible ? 26 : 0; spacing: 8; leftPadding: 4
-            Label { text: "‹"; color: st.pageCur > 0 ? Theme.text : Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(15 * Theme.scale); anchors.verticalCenter: parent.verticalCenter
+            height: visible ? Math.round(26 * Theme.geo) : 0; spacing: Math.round(8 * Theme.geo); leftPadding: Math.round(4 * Theme.geo)
+            Label { text: "‹"; color: st.pageCur > 0 ? Theme.text : Theme.dim; font.family: Theme.label; font.pixelSize: Theme.tTitle3; anchors.verticalCenter: parent.verticalCenter
               MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: st.setPage(st.pageCur - 1, false) } }
             Repeater {
               model: st.pageCount <= 8 ? st.pageCount : 0
-              Rectangle { required property int index; width: 6; height: 6; radius: 3; anchors.verticalCenter: parent.verticalCenter
+              Rectangle { required property int index; width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo); anchors.verticalCenter: parent.verticalCenter
                 color: index === st.pageCur ? Theme.accent : Theme.line
                 MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: st.setPage(parent.index, false) } }
             }
-            Label { text: (st.pageCur + 1) + " / " + st.pageCount; color: Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale); anchors.verticalCenter: parent.verticalCenter }
-            Label { text: "›"; color: st.pageCur < st.pageCount - 1 ? Theme.text : Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(15 * Theme.scale); anchors.verticalCenter: parent.verticalCenter
+            Label { text: (st.pageCur + 1) + " / " + st.pageCount; color: Theme.dim; font.family: Theme.label; font.pixelSize: Theme.tBody; anchors.verticalCenter: parent.verticalCenter }
+            Label { text: "›"; color: st.pageCur < st.pageCount - 1 ? Theme.text : Theme.dim; font.family: Theme.label; font.pixelSize: Theme.tTitle3; anchors.verticalCenter: parent.verticalCenter
               MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: st.setPage(st.pageCur + 1, false) } }
           }
           QsConstructor {
@@ -1796,28 +1910,28 @@ Item {
                 topLeftRadius: rowItem.groupStart ? Theme.radiusCard : 0; topRightRadius: rowItem.groupStart ? Theme.radiusCard : 0
                 bottomLeftRadius: rowItem.groupEnd ? Theme.radiusCard : 0; bottomRightRadius: rowItem.groupEnd ? Theme.radiusCard : 0
               }
-              Rectangle { anchors { fill: parent; margins: 3 } radius: Theme.radiusInner; color: rowItem.focused ? Theme.tint : "transparent" }
+              Rectangle { anchors { fill: parent; margins: Math.round(3 * Theme.geo) } radius: Theme.radiusInner; color: rowItem.focused ? Theme.tint : "transparent" }
 
               UiCaption {   // group header
                 visible: rowItem.r.type === "header"
-                anchors { left: parent.left; leftMargin: 4; bottom: parent.bottom; bottomMargin: 5 }
+                anchors { left: parent.left; leftMargin: Math.round(4 * Theme.geo); bottom: parent.bottom; bottomMargin: Math.round(5 * Theme.geo) }
                 text: rowItem.r.label
               }
               Column {   // label + description
                 visible: ["header", "monmap", "cursortest", "fontpreview", "mousetest", "keytest", "kbmap", "progress", "padview", "padwiz"].indexOf(rowItem.r.type) < 0
-                anchors { left: parent.left; leftMargin: 10; verticalCenter: rowItem.r.type === "multi" ? undefined : parent.verticalCenter
-                          top: rowItem.r.type === "multi" ? parent.top : undefined; topMargin: 7 }
+                anchors { left: parent.left; leftMargin: Math.round(10 * Theme.geo); verticalCenter: rowItem.r.type === "multi" ? undefined : parent.verticalCenter
+                          top: rowItem.r.type === "multi" ? parent.top : undefined; topMargin: Math.round(7 * Theme.geo) }
                 width: rowItem.r.type === "multi" ? parent.width - 20 : parent.width * 0.45
                 Label { text: rowItem.r.label; width: parent.width; elide: Text.ElideRight }
-                Label { visible: rowItem.tall; text: rowItem.r.desc || ""; color: Theme.dim; font.pixelSize: Math.round(10 * Theme.scale)
+                Label { visible: rowItem.tall; text: rowItem.r.desc || ""; color: Theme.dim; font.pixelSize: Theme.tSecond
                         width: parent.width; elide: Text.ElideRight }
               }
 
               Flow {   // multi: chips on their own line under the label (they do not fit beside it)
                 id: chips
                 visible: rowItem.r.type === "multi"
-                anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 8; bottom: parent.bottom; bottomMargin: 8 }
-                spacing: 3
+                anchors { left: parent.left; leftMargin: Math.round(10 * Theme.geo); right: parent.right; rightMargin: Math.round(8 * Theme.geo); bottom: parent.bottom; bottomMargin: Math.round(8 * Theme.geo) }
+                spacing: Math.round(3 * Theme.geo)
                   Repeater {   // multi: chips on / off
                     model: rowItem.r.type === "multi" ? rowItem.r.options : []
                     Chip {
@@ -1831,25 +1945,25 @@ Item {
               MouseArea {   // cursor tester (settings_spec 3.6): hover = the real pointer at its size, click = a ring where it hit
                 id: curTest
                 visible: rowItem.r.type === "cursortest"
-                anchors { fill: parent; margins: 6 }
+                anchors { fill: parent; margins: Math.round(6 * Theme.geo) }
                 hoverEnabled: visible; acceptedButtons: Qt.AllButtons
-                Label { anchors.centerIn: parent; color: Theme.dim; font.pixelSize: Math.round(11 * Theme.scale)
+                Label { anchors.centerIn: parent; color: Theme.dim; font.pixelSize: Theme.tBody
                         text: curTest.containsMouse ? "Click anywhere here" : "Hover here to see the pointer at this size" }
                 onClicked: m => { ring.x = m.x - ring.width / 2; ring.y = m.y - ring.height / 2; ring.opacity = 1; ringFade.restart() }
-                Rectangle { id: ring; width: 24; height: 24; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: 0
+                Rectangle { id: ring; width: Math.round(24 * Theme.geo); height: Math.round(24 * Theme.geo); radius: Math.round(12 * Theme.geo); color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: 0
                             NumberAnimation on opacity { id: ringFade; running: false; to: 0; duration: 500 } }
               }
               Column {   // font preview (settings_spec 3.6): the interface font as it is right now
                 visible: rowItem.r.type === "fontpreview"
-                anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 12 }
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: Math.round(12 * Theme.geo) }
                 spacing: 2
-                Text { text: "Aa Яя 0123 — " + Theme.font; color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(20 * Theme.scale) }
-                Text { text: "Швидка бура лисиця · The quick brown fox"; color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(13 * Theme.scale) }
-                Text { text: "Wi-Fi · 14:52 · 96%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale) }
+                Text { text: "Aa Яя 0123 — " + Theme.font; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle }
+                Text { text: "Швидка бура лисиця · The quick brown fox"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody }
+                Text { text: "Wi-Fi · 14:52 · 96%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tBody }
               }
               Item {   // keyboard map: the key you press lights up (only this row, only while it has the focus)
                 visible: rowItem.r.type === "kbmap"
-                anchors { fill: parent; margins: 8 }
+                anchors { fill: parent; margins: Math.round(8 * Theme.geo) }
                 readonly property real u: Math.min(width / 15.2, (height - 24) / 6.4)
                 Repeater {
                   model: rowItem.r.type === "kbmap" ? st.kbKeys : []
@@ -1857,7 +1971,7 @@ Item {
                     required property var modelData
                     readonly property bool lit: !!st.kbLit[modelData.code]
                     x: modelData.x * parent.u + (parent.width - 15.2 * parent.u) / 2; y: modelData.y * parent.u + (modelData.y > 0 ? parent.u * 0.4 : 0)
-                    width: modelData.w * parent.u - 3; height: parent.u - 3; radius: 3
+                    width: modelData.w * parent.u - Math.round(3 * Theme.geo); height: parent.u - Math.round(3 * Theme.geo); radius: Math.round(3 * Theme.geo)
                     color: lit ? Theme.accent : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.08)
                     Behavior on color { ColorAnimation { duration: Motion.fit(Motion.fast * 0.65) } }
                     Text { anchors.centerIn: parent; text: parent.modelData.label; color: parent.lit ? Theme.accentInk : Theme.dim
@@ -1866,17 +1980,17 @@ Item {
                 }
                 Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
                         text: !rowItem.focused ? "Select this row, then press keys" : st.lastKey ? st.lastKey : "Press any key"
-                        color: st.lastKey && rowItem.focused ? Theme.accent : Theme.dim; font.pixelSize: Math.round(11 * Theme.scale) }
+                        color: st.lastKey && rowItem.focused ? Theme.accent : Theme.dim; font.pixelSize: Theme.tBody }
               }
               Item {   // progress: a bar and the last line of the task (value -1 = no numbers yet)
                 visible: rowItem.r.type === "progress"
-                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                Label { id: pgl; anchors { left: parent.left; top: parent.top; topMargin: 4 } text: rowItem.r.type === "progress" ? rowItem.r.label : "" }
-                Label { anchors { right: parent.right; top: parent.top; topMargin: 4 } text: rowItem.r.type === "progress" ? rowItem.r.text : ""; color: Theme.dim; elide: Text.ElideLeft
-                        width: parent.width - pgl.implicitWidth - 16; horizontalAlignment: Text.AlignRight; font.pixelSize: Math.round(11 * Theme.scale) }
+                anchors { fill: parent; leftMargin: Math.round(10 * Theme.geo); rightMargin: Math.round(10 * Theme.geo) }
+                Label { id: pgl; anchors { left: parent.left; top: parent.top; topMargin: Math.round(4 * Theme.geo) } text: rowItem.r.type === "progress" ? rowItem.r.label : "" }
+                Label { anchors { right: parent.right; top: parent.top; topMargin: Math.round(4 * Theme.geo) } text: rowItem.r.type === "progress" ? rowItem.r.text : ""; color: Theme.dim; elide: Text.ElideLeft
+                        width: parent.width - pgl.implicitWidth - Math.round(16 * Theme.geo); horizontalAlignment: Text.AlignRight; font.pixelSize: Theme.tBody }
                 Rectangle {
-                  anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 6 }
-                  height: 4; radius: 2; color: Theme.line; clip: true
+                  anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: Math.round(6 * Theme.geo) }
+                  height: Math.round(4 * Theme.geo); radius: 2; color: Theme.line; clip: true
                   Rectangle { height: parent.height; radius: 2; color: Theme.accent
                               width: rowItem.r.type === "progress" && rowItem.r.value >= 0 ? parent.width * rowItem.r.value : parent.width * 0.25
                               Behavior on width { NumberAnimation { duration: Motion.fit(Motion.normal); easing.type: Motion.type; easing.bezierCurve: Motion.emphasized } }
@@ -1885,27 +1999,27 @@ Item {
               }
               Label {   // key tester (settings_spec 6.1): focus the row, press anything; ↑ ↓ Esc still navigate
                 visible: rowItem.r.type === "keytest"
-                anchors.centerIn: parent; color: st.lastKey ? Theme.accent : Theme.dim; font.pixelSize: Math.round((st.lastKey ? 14 : 11) * Theme.scale)
+                anchors.centerIn: parent; color: st.lastKey ? Theme.accent : Theme.dim; font.pixelSize: (st.lastKey ? Theme.tTitle3 : Theme.tSecond)
                 text: !rowItem.focused ? "Select this row, then press keys" : st.lastKey ? st.lastKey.replace(/ \+ /g, " + ") : "Press any key or combo…"
               }
               Loader {   // gamepad: the live picture of the part being tuned
                 id: padLoader
                 active: rowItem.r.type === "padview"
                 visible: active
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: Math.round(8 * Theme.geo) }
                 sourceComponent: GamepadView { pad: st.curPad; part: rowItem.r.part || "l" }
               }
               Loader {   // calibration wizard: the whole tab while PadCal.wiz is set
                 id: wizLoader
                 active: rowItem.r.type === "padwiz"
                 visible: active
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: Math.round(8 * Theme.geo) }
                 sourceComponent: PadWizard { pad: st.curPad }
               }
               MouseArea {   // mouse tester (settings_spec 6.1): buttons and wheel light up
                 id: mouseTest
                 visible: rowItem.r.type === "mousetest"
-                anchors { fill: parent; margins: 6 }
+                anchors { fill: parent; margins: Math.round(6 * Theme.geo) }
                 hoverEnabled: visible; acceptedButtons: Qt.AllButtons
                 property string last: ""
                 property int wheel: 0
@@ -1919,7 +2033,7 @@ Item {
               Item {   // monitor map (settings_spec 9.1): drag = attach to the nearest side, 1-9 select, Shift+arrows attach
                 id: monMap
                 visible: rowItem.r.type === "monmap"
-                anchors { fill: parent; margins: 10; topMargin: 24 }
+                anchors { fill: parent; margins: Math.round(10 * Theme.geo); topMargin: Math.round(24 * Theme.geo) }
                 readonly property var mons: rowItem.r.type === "monmap" ? st.monLogical() : []
                 readonly property real minX: mons.length ? Math.min(...mons.map(m => m.x)) : 0
                 readonly property real minY: mons.length ? Math.min(...mons.map(m => m.y)) : 0
@@ -1929,7 +2043,7 @@ Item {
                 readonly property real ox: (width - spanW * k) / 2
                 readonly property real oy: (height - spanH * k) / 2
                 Label { y: -18; text: "Arrangement · drag, or 1–9 select and Shift+arrows · reverts in 12 s unless kept"
-                        color: Theme.dim; font.pixelSize: Math.round(11 * Theme.scale) }
+                        color: Theme.dim; font.pixelSize: Theme.tBody }
                 Repeater {
                   model: monMap.mons
                   Rectangle {
@@ -1956,15 +2070,15 @@ Item {
               }
               Rectangle {   // the "i" bubble: under the row, over the rows below
                 visible: !!rowItem.r.hint && st.hintRow === rowItem.index && rowItem.focused
-                anchors { right: parent.right; rightMargin: 8; top: parent.bottom; topMargin: 2 }
-                width: Math.min(parent.width - 20, Math.round(380 * Theme.scale)); height: hintText.implicitHeight + 16
+                anchors { right: parent.right; rightMargin: Math.round(8 * Theme.geo); top: parent.bottom; topMargin: 2 }
+                width: Math.min(parent.width - 20, Math.round(380 * Theme.scale)); height: hintText.implicitHeight + Math.round(16 * Theme.geo)
                 radius: Theme.radiusInner; color: Theme.surface
                 border.width: 1; border.color: Theme.line
-                Label { id: hintText; anchors { fill: parent; margins: 8 } text: rowItem.r.hint || ""; textFormat: Text.StyledText; wrapMode: Text.WordWrap
-                        color: Theme.text; font.pixelSize: Math.round(11 * Theme.scale) }
+                Label { id: hintText; anchors { fill: parent; margins: Math.round(8 * Theme.geo) } text: rowItem.r.hint || ""; textFormat: Text.StyledText; wrapMode: Text.WordWrap
+                        color: Theme.text; font.pixelSize: Theme.tBody }
               }
               Row {   // controls on the right
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; rightMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter }
                 spacing: 2
                 Chip {   // "i": a short explanation of this setting (row field hint)
                   visible: !!rowItem.r.hint
@@ -1988,7 +2102,7 @@ Item {
                 Rectangle {   // choice: 2-3 values as one joined control
                   visible: rowItem.r.type === "choice" && !rowItem.r.preview && !st.isSwitch(rowItem.r)
                   anchors.verticalCenter: parent.verticalCenter
-                  width: segRow.implicitWidth; height: 24; radius: Theme.radiusCtl; color: "transparent"; border.width: 1; border.color: Theme.edge
+                  width: segRow.implicitWidth; height: Math.round(24 * Theme.geo); radius: Theme.radiusCtl; color: "transparent"; border.width: 1; border.color: Theme.edge
                   Rectangle {   // the selection: one accent pill that springs to the picked segment
                     id: segPill
                     readonly property int idx: rowItem.r.type === "choice" && rowItem.r.options ? rowItem.r.options.findIndex(o => String(rowItem.r.get()) === String(o[0])) : -1
@@ -1996,8 +2110,8 @@ Item {
                     property bool live: false   // no flight on first show
                     Component.onCompleted: Qt.callLater(() => live = true)
                     visible: !!seg
-                    x: seg ? seg.x + 2 : 0; y: 2; width: seg ? seg.width - 4 : 0; height: parent.height - 4
-                    radius: Theme.radiusCtl; color: Theme.accent
+                    x: seg ? seg.x + 2 : 0; y: 2; width: seg ? seg.width - Math.round(4 * Theme.geo) : 0; height: parent.height - Math.round(4 * Theme.geo)
+                    radius: Theme.radiusCtl; color: Theme.surface1
                     Behavior on x { enabled: segPill.live; NumberAnimation { duration: Motion.dropOpen; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
                     Behavior on width { enabled: segPill.live; NumberAnimation { duration: Motion.dropOpen; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
                   }
@@ -2023,12 +2137,12 @@ Item {
                     required property int index
                     readonly property bool on: String(rowItem.r.get()) === String(modelData[0])
                     readonly property bool hot: st.keyNav && rowItem.focused && st.cursor === index
-                    width: 120; height: 84; cursorShape: Qt.PointingHandCursor
+                    width: Math.round(120 * Theme.geo); height: Math.round(84 * Theme.geo); cursorShape: Qt.PointingHandCursor
                     onClicked: { st.keyNav = false; st.pane = "page"; st.row = rowItem.index; rowItem.r.set(modelData[0]) }
                     Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: pv.on ? Theme.tint : "transparent"   // Nothing: outlined preview card
                                 border.width: pv.on || pv.hot ? 2 : 1; border.color: pv.on ? Theme.accent : pv.hot ? Theme.ring : Theme.edge }
                     Item {
-                      anchors { fill: parent; margins: 8; bottomMargin: 22 }
+                      anchors { fill: parent; margins: Math.round(8 * Theme.geo); bottomMargin: Math.round(22 * Theme.geo) }
                       Repeater {
                         model: pv.modelData[0] === "tiling" ? [[0, 0, 0.56, 1], [0.6, 0, 0.4, 0.47], [0.6, 0.53, 0.4, 0.47]]
                                                             : [[0.02, 0.18, 0.55, 0.62], [0.4, 0.34, 0.58, 0.62], [0.2, 0, 0.42, 0.4]]
@@ -2036,13 +2150,13 @@ Item {
                           required property var modelData
                           x: modelData[0] * parent.width; y: modelData[1] * parent.height
                           width: modelData[2] * parent.width; height: modelData[3] * parent.height
-                          radius: 3; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.95)
+                          radius: Math.round(3 * Theme.geo); color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.95)
                           border.width: 1; border.color: pv.on ? Theme.accent : Theme.line
                         }
                       }
                     }
-                    Label { anchors { bottom: parent.bottom; bottomMargin: 4; horizontalCenter: parent.horizontalCenter }
-                            text: pv.modelData[1]; color: pv.on ? Theme.accent : Theme.text; font.pixelSize: Math.round(11 * Theme.scale) }
+                    Label { anchors { bottom: parent.bottom; bottomMargin: Math.round(4 * Theme.geo); horizontalCenter: parent.horizontalCenter }
+                            text: pv.modelData[1]; color: pv.on ? Theme.accent : Theme.text; font.pixelSize: Theme.tBody }
                   }
                 }
                 Repeater {   // action: buttons
@@ -2058,7 +2172,7 @@ Item {
                   id: ddBtn
                   visible: rowItem.r.type === "cycle"
                   anchors.verticalCenter: parent.verticalCenter
-                  width: Math.min(Math.round(300 * Theme.scale), Math.max(110, (rowItem.r.type === "cycle" ? Math.max(...rowItem.r.options.map(o => ddFm.advanceWidth(String(o[1])))) : ddText.implicitWidth) + 40)); height: 24   // capped: a long option text (xkb names) must not grow the button over the label
+                  width: Math.min(Math.round(300 * Theme.scale), Math.max(110, (rowItem.r.type === "cycle" ? Math.max(...rowItem.r.options.map(o => ddFm.advanceWidth(String(o[1])))) : ddText.implicitWidth) + 40)); height: Math.round(24 * Theme.geo)   // capped: a long option text (xkb names) must not grow the button over the label
                   FontMetrics { id: ddFm; font: ddText.font }
                   cursorShape: Qt.PointingHandCursor
                   hoverEnabled: true
@@ -2070,12 +2184,12 @@ Item {
                               Behavior on color { ColorAnimation { duration: Motion.duration } } }
                   Label {
                     id: ddText
-                    anchors { left: parent.left; leftMargin: 10; right: caret.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                    anchors { left: parent.left; leftMargin: Math.round(10 * Theme.geo); right: caret.left; rightMargin: Math.round(4 * Theme.geo); verticalCenter: parent.verticalCenter }
                     elide: Text.ElideRight
                     color: Theme.text
                     text: rowItem.r.type !== "cycle" ? "" : ((rowItem.r.options.find(o => String(o[0]) === String(rowItem.r.get())) || [0, String(rowItem.r.get())])[1])
                   }
-                  Icon { id: caret; name: "caret-up-down"; color: Theme.dim; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } }
+                  Icon { id: caret; name: "caret-up-down"; color: Theme.dim; anchors { right: parent.right; rightMargin: Math.round(6 * Theme.geo); verticalCenter: parent.verticalCenter } }
                 }
                 KnoblessSlider {   // slider: flat bar + value, no thumb
                   visible: rowItem.r.type === "slider"
@@ -2091,7 +2205,7 @@ Item {
                 InputField {   // input: one-line text, Enter applies, Esc cancels
                   id: fld
                   visible: rowItem.r.type === "input"
-                  width: Math.round(220 * Theme.scale); height: 24; anchors.verticalCenter: parent.verticalCenter
+                  width: Math.round(220 * Theme.scale); height: Math.round(24 * Theme.geo); anchors.verticalCenter: parent.verticalCenter
                   value: rowItem.r.type === "input" ? String(rowItem.r.get()) : ""
                   secret: !!rowItem.r.secret
                   placeholder: rowItem.r.placeholder || ""
@@ -2103,7 +2217,7 @@ Item {
                   MouseArea { anchors.fill: parent; enabled: !fld.editing; cursorShape: Qt.IBeamCursor; onClicked: { st.keyNav = false; st.pane = "page"; st.row = rowItem.index; fld.start() } }
                 }
                 Label { visible: rowItem.r.type === "picker"; text: rowItem.r.type === "picker" ? rowItem.r.value() : ""; color: Theme.dim
-                        font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale); rightPadding: 4 }   // Nothing: values in mono caps
+                        font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody; rightPadding: Math.round(4 * Theme.geo) }   // Nothing: values in mono caps
                 Icon { visible: rowItem.r.type === "picker"; name: "caret-right"; color: Theme.dim; anchors.verticalCenter: parent.verticalCenter }
                 Item {   // meter: live mic level (settings_spec 4.1) - PwNodePeakMonitor only runs while this page is open
                   visible: rowItem.r.type === "meter"
@@ -2116,10 +2230,10 @@ Item {
                   }
                 }
                 Label { visible: rowItem.r.type === "info"; text: rowItem.r.type === "info" ? (typeof rowItem.r.value === "function" ? rowItem.r.value() : rowItem.r.value) : ""; color: Theme.dim; font.family: Theme.label
-                       width: Math.min(implicitWidth, rowItem.width - 220); elide: Text.ElideRight }
+                       width: Math.min(implicitWidth, rowItem.width - Math.round(220 * Theme.geo)); elide: Text.ElideRight }
                 Item {   // pin toggle: shown on pinned rows always, on others while hovered / focused
                   visible: !!rowItem.r.pin
-                  width: pinIcon.width + 8; height: parent.height
+                  width: pinIcon.width + Math.round(8 * Theme.geo); height: parent.height
                   readonly property bool on: !!rowItem.r.pin && st.isPinned(rowItem.r.pin)
                   opacity: on || rowItem.focused || pinArea.containsMouse || rowHover.hovered ? 1 : 0
                   Icon { id: pinIcon; anchors.centerIn: parent; name: parent.on ? "push-pin" : "push-pin-simple"; color: parent.on ? Theme.accent : Theme.dim }
@@ -2130,18 +2244,18 @@ Item {
                   id: hkCaps
                   visible: rowItem.r.type === "hotkey"
                   readonly property bool capt: st.capturing === rowItem.r.keys
-                  width: capRow.width; height: 24
+                  width: capRow.width; height: Math.round(24 * Theme.geo)
                   cursorShape: Qt.PointingHandCursor
                   onClicked: { st.keyNav = false; st.pane = "page"; st.row = rowItem.index; if (rowItem.r.removed) st.restoreBind(rowItem.r.keys); else st.startCapture(rowItem.r.keys) }
                   Row {
-                    id: capRow; spacing: 4; anchors.verticalCenter: parent.verticalCenter
+                    id: capRow; spacing: Math.round(4 * Theme.geo); anchors.verticalCenter: parent.verticalCenter
                     Repeater {
                       model: hkCaps.capt ? ["Press keys…"] : rowItem.r.type !== "hotkey" ? [] : rowItem.r.removed ? ["Removed"] : (rowItem.r.keys || "").split(/\s*\+\s*/).filter(x => x)
                       Rectangle {
                         required property string modelData
-                        height: 22; width: capText.implicitWidth + 14; radius: Theme.radiusCtl
+                        height: Math.round(22 * Theme.geo); width: capText.implicitWidth + Math.round(14 * Theme.geo); radius: Theme.radiusCtl
                         color: hkCaps.capt ? Theme.accent : Theme.fill; border.width: 1; border.color: hkCaps.capt ? Theme.accent : Theme.edge
-                        Text { id: capText; anchors.centerIn: parent; text: parent.modelData; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale)
+                        Text { id: capText; anchors.centerIn: parent; text: parent.modelData; font.family: Theme.label; font.pixelSize: Theme.tBody
                                color: hkCaps.capt ? Theme.accentInk : rowItem.r.removed ? Theme.dim : Theme.text }
                       }
                     }
@@ -2196,7 +2310,7 @@ Item {
           required property int index
           opacity: st.ddUnfold ? 1 : 0
           Behavior on opacity { NumberAnimation { duration: Motion.dropOpen } }
-          anchors { fill: parent; margins: -(index + 1) * 2; topMargin: -(index + 1) * 2 + 3 }
+          anchors { fill: parent; margins: -(index + 1) * 2; topMargin: -(index + 1) * 2 + Math.round(3 * Theme.geo) }
           radius: Theme.radiusCard + (index + 1) * 2
           color: "transparent"; border.width: 2; border.color: Qt.rgba(0, 0, 0, 0.10 - index * 0.03)
         }
@@ -2220,7 +2334,7 @@ Item {
         onModelChanged: Qt.callLater(() => positionViewAtIndex(st.ddIndex, ListView.Center))   // opens on the current value
         highlightFollowsCurrentItem: false
         Rectangle {   // the hover / keys wash glides from item to item
-          z: -1; width: ddList.width; height: 24; radius: Theme.radiusInner; color: Theme.fillHover
+          z: -1; width: ddList.width; height: Math.round(24 * Theme.geo); radius: Theme.radiusInner; color: Theme.fillHover
           y: ddList.currentItem ? ddList.currentItem.y - ddList.contentY : 0
           visible: ddLayer.open && !!ddList.currentItem
           Behavior on y { NumberAnimation { duration: Motion.duration * 1.3; easing.type: Motion.type; easing.bezierCurve: Motion.curve } }
@@ -2230,14 +2344,14 @@ Item {
           required property var modelData
           required property int index
           readonly property bool chosen: (r => !!r && String(r.get()) === String(modelData[0]))(st.ddRow >= 0 ? st.rows[st.ddRow] : null)
-          width: ddList.width; height: 24; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+          width: ddList.width; height: Math.round(24 * Theme.geo); hoverEnabled: true; cursorShape: Qt.PointingHandCursor
           onEntered: if (ddLayer.open) st.ddIndex = index
           onClicked: { st.ddIndex = index; st.applyDd() }
-          Label { anchors { left: parent.left; leftMargin: 10; right: ddCheck.left; rightMargin: 4; verticalCenter: parent.verticalCenter }   // = the button's label
+          Label { anchors { left: parent.left; leftMargin: Math.round(10 * Theme.geo); right: ddCheck.left; rightMargin: Math.round(4 * Theme.geo); verticalCenter: parent.verticalCenter }   // = the button's label
                   elide: Text.ElideRight
                   text: ddItem.modelData[1]; color: Theme.text }
           Icon { id: ddCheck; name: "check"; color: Theme.accent; opacity: ddItem.chosen ? 1 : 0   // where the button's caret was
-                 anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } }
+                 anchors { right: parent.right; rightMargin: Math.round(6 * Theme.geo); verticalCenter: parent.verticalCenter } }
         }
       }
       }

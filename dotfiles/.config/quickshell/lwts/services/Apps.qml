@@ -47,10 +47,22 @@ Singleton {
               .map(x => x.a);
   }
   function pinned(a) { return usage.pinned.includes(a.id) }
-  function launch(a) {
-    const c = Object.assign({}, usage.counts); c[a.id] = (c[a.id] || 0) + 1;
-    usage = { counts: c, pinned: usage.pinned }; save();
-    a.execute();
+  // Open windows of an app, most recently used first. Matched by niri app_id against the entry id, StartupWMClass and the executable name.
+  function windowsOf(a) {
+    if (!a) return [];
+    const keys = [String(a.id || ""), String(a.id || "").replace(/\.desktop$/, ""), a.startupClass, a.command && a.command.length ? String(a.command[0]).split("/").pop() : ""]
+      .map(k => String(k || "").toLowerCase()).filter(k => k !== "");
+    if (!keys.length) return [];
+    const ts = w => w.focus_timestamp ? w.focus_timestamp.secs * 1e9 + w.focus_timestamp.nanos : 0;
+    return Compositor.windowList.filter(w => w.app_id && keys.includes(String(w.app_id).toLowerCase())).sort((x, y) => ts(y) - ts(x));
+  }
+  function count(a) { const c = Object.assign({}, usage.counts); c[a.id] = (c[a.id] || 0) + 1; usage = { counts: c, pinned: usage.pinned }; save() }
+  function launch(a) { count(a); a.execute() }   // always a new window
+  function open(a) {   // already running: jump to the window (the most recent one; if that one is focused, the next); else launch
+    const w = windowsOf(a);
+    if (!w.length) { launch(a); return }
+    count(a);
+    Compositor.focusWindow((w.length > 1 && w[0].id === Compositor.focusedWindowId ? w[1] : w[0]).id);
   }
   function togglePin(a) {
     const p = pinned(a) ? usage.pinned.filter(x => x !== a.id) : usage.pinned.concat([a.id]);

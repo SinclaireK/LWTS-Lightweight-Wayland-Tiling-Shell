@@ -30,7 +30,7 @@ MouseArea {
   readonly property var extra: n ? n.actions.filter(a => a.identifier !== "default") : []
   // pop-up x = hide the pop-up (stays in the centre); in the centre x = delete it
   function close() { timed ? Notifs.hide(n) : Notifs.dismiss(n) }
-  implicitHeight: col.implicitHeight + (timed ? 14 : 16)
+  implicitHeight: col.implicitHeight + (timed ? Math.round(14 * Theme.geo) : Math.round(16 * Theme.geo))
   hoverEnabled: true
   acceptedButtons: Qt.LeftButton | Qt.RightButton
   // a click on the text opens only where there is something to open; it never silently closes. Right click = close.
@@ -39,36 +39,30 @@ MouseArea {
   readonly property bool critical: n && n.urgency === NotificationUrgency.Critical
   readonly property bool hot: c.containsMouse || c.focused
   Rectangle {
-    anchors.fill: parent; radius: timed ? Theme.radiusCtl : Theme.radiusCard
-    color: c.hot ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.06) : timed ? "transparent" : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opacityL2 * 0.4)
-    border.width: c.focused ? 2 : timed ? 0 : 1; border.color: c.focused ? Theme.ring : c.critical ? Theme.red : Theme.line
+    anchors.fill: parent; radius: Theme.radiusCtl   // the bar's plate language: quiet fill, no frame (a critical one keeps its red frame, focus keeps the ring)
+    color: c.hot ? Theme.fillHover : timed ? "transparent" : Theme.fill
+    border.width: c.focused ? 2 : c.critical ? 1 : 0; border.color: c.focused ? Theme.ring : Theme.red
   }
   onContainsMouseChanged: if (timed) Notifs.hold(n, containsMouse)
   UiDotLine {   // the resting rule between pop-ups
     visible: c.timed; strength: 0.22
-    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 8; rightMargin: 8 }
+    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Math.round(8 * Theme.geo); rightMargin: Math.round(8 * Theme.geo) }
   }
   UiDotLine {   // time left: the rule drains to the left; hover holds it (restarts full on leave)
     id: bar
     readonly property int life: c.timed && c.n ? Notifs.lifeOf(c.n) : 0
     visible: life > 0 && Prefs.get("notif_bar", true) !== false
-    anchors { left: parent.left; bottom: parent.bottom; leftMargin: 8 }
+    anchors { left: parent.left; bottom: parent.bottom; leftMargin: Math.round(8 * Theme.geo) }
     color: c.critical ? Theme.red : Theme.accent; strength: 0.9
-    width: parent.width - 16
+    width: parent.width - Math.round(16 * Theme.geo)
     NumberAnimation on width { running: bar.visible && !c.containsMouse; from: bar.parent.width - 16; to: 0; duration: bar.life }
   }
   RowLayout {
-    anchors { fill: parent; margins: c.timed ? 7 : 8; bottomMargin: c.timed ? 8 : 8 }
-    spacing: 9
-    IconImage {   // image (avatar, preview): keeps its own colours
-      Layout.alignment: Qt.AlignTop
-      implicitSize: c.timed ? 30 : 36
-      source: c.photo
-      visible: source != "" && Prefs.get("notif_icon", true) !== false
-    }
-    AppIcon {   // the app icon: one ink, red only as a signal
-      Layout.alignment: Qt.AlignTop
-      size: c.timed ? 18 : 22
+    anchors { fill: parent; margins: c.timed ? Math.round(7 * Theme.geo) : Math.round(8 * Theme.geo); bottomMargin: c.timed ? Math.round(8 * Theme.geo) : Math.round(8 * Theme.geo) }
+    spacing: Math.round(9 * Theme.geo)
+    AppIcon {   // Mac banner: the app icon big on the left, over the whole height of the text (one ink, red only as a signal)
+      Layout.alignment: Qt.AlignTop; Layout.topMargin: 2
+      size: 26
       source: c.appPic
       visible: source !== "" && Prefs.get("notif_icon", true) !== false
     }
@@ -79,19 +73,20 @@ MouseArea {
       RowLayout {
         Layout.fillWidth: true
         spacing: 2
-        Rectangle { visible: c.timed; Layout.rightMargin: 6; implicitWidth: 4; implicitHeight: 4; color: c.critical ? Theme.red : Theme.text }   // a lit LED dot (red: critical)
+        Rectangle { visible: c.critical; Layout.rightMargin: Math.round(6 * Theme.geo); implicitWidth: Math.round(4 * Theme.geo); implicitHeight: Math.round(4 * Theme.geo); radius: 2; color: Theme.red }   // red dot: critical only
         UiCaption { Layout.fillWidth: true; elide: Text.ElideRight; color: c.critical ? Theme.red : Theme.dim
-                    text: c.n ? [Prefs.get("notif_appname", true) !== false ? c.n.appName : "", Notifs.timeOf(c.n)].filter(x => x !== "").join(" · ") : "" }   // Nothing: APP · HH:MM in mono caps
+                    text: c.n && Prefs.get("notif_appname", true) !== false ? c.n.appName : "" }   // Mac banner: APP NAME on the left ...
+        UiCaption { text: c.n ? Notifs.timeOf(c.n) : ""; visible: !(c.timed && c.hot) }   // ... the time on the right (the x takes its place on hover) caps
         UiIconButton { visible: !c.timed && c.n && !!c.n.appName; icon: "bell-slash"; size: 18; onClicked: Notifs.mute(c.n) }   // mute this app (centre only; a pop-up keeps just the x)
-        UiIconButton { icon: "x"; size: 18; onClicked: c.close() }
+        UiIconButton { visible: !c.timed || c.hot; icon: "x"; size: 18; onClicked: c.close() }   // a pop-up shows the x on hover (Mac)
       }
-      Text { Layout.fillWidth: true; elide: Text.ElideRight; text: c.n ? c.n.summary : ""; color: Theme.text; font.weight: Font.DemiBold
-             font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale) }
+      Text { Layout.fillWidth: true; elide: Text.ElideRight; text: c.n ? c.n.summary : ""; color: Theme.text   // title: Nothing mono caps
+             font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody }
       Text { Layout.fillWidth: true; visible: text !== "" && Number(Prefs.get("notif_lines", 3)) > 0; text: c.n ? c.n.body : ""; color: Theme.dim; wrapMode: Text.Wrap
              maximumLineCount: c.timed ? Math.min(2, Math.max(1, Number(Prefs.get("notif_lines", 3)))) : Math.max(1, Number(Prefs.get("notif_lines", 3)))
-             elide: Text.ElideRight; textFormat: Text.PlainText; font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale) }
+             elide: Text.ElideRight; textFormat: Text.PlainText; font.family: Theme.font; font.pixelSize: Theme.tBody }
       Flow {   // the sender's own actions (a pop-up shows two at most, the centre all); a click on the text itself opens
-        Layout.fillWidth: true; spacing: 4; Layout.topMargin: 4
+        Layout.fillWidth: true; spacing: Math.round(4 * Theme.geo); Layout.topMargin: Math.round(4 * Theme.geo)
         visible: c.extra.length > 0
         Repeater {
           model: c.timed ? c.extra.slice(0, 2) : c.extra
@@ -102,6 +97,12 @@ MouseArea {
           }
         }
       }
+    }
+    IconImage {   // image (avatar, preview) on the right, Mac style; keeps its own colours
+      Layout.alignment: Qt.AlignTop
+      implicitSize: 36
+      source: c.photo
+      visible: source != "" && Prefs.get("notif_icon", true) !== false
     }
   }
 }

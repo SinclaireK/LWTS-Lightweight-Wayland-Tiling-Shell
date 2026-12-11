@@ -8,6 +8,8 @@ var map = {
   "arrow-clockwise": 0xe5d5,
   "arrow-counter-clockwise": 0xe166,
   "arrow-down": 0xe5db,
+  "arrow-left": 0xe5c4,      // arrow_back
+  "arrow-right": 0xe5c8,     // arrow_forward
   "arrow-fat-line-up": 0xe318,
   "arrow-square-in": 0xea77,
   "arrow-square-out": 0xe89e,

@@ -46,20 +46,20 @@ Scope {
       }
       Rectangle {
         id: blurPlate
-        width: 520; height: Math.min(win.height * 0.6, 86 + Math.max(1, win.shownItems.length) * 34 + 16)
+        width: Math.round(520 * Theme.geo); height: Math.min(win.height * 0.6, Math.round(86 * Theme.geo) + Math.max(1, win.shownItems.length) * 34 + Math.round(16 * Theme.geo))
         x: (parent.width - width) / 2; y: parent.height / 4
         radius: Theme.radius
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Math.max(Theme.opacityL0, 0.92))
-        border.width: 1; border.color: Theme.line
+        border.width: 1; border.color: Theme.glassLine   // glass plate: frame as opaque as the fill (Theme.glassLine)
         MouseArea { anchors.fill: parent }   // clicks inside do not reach the closer behind
         ColumnLayout {
-          anchors { fill: parent; margins: 8 }
-          spacing: 8
+          anchors { fill: parent; margins: Math.round(8 * Theme.geo) }
+          spacing: Math.round(8 * Theme.geo)
           TextInput {
             id: search
-            Layout.fillWidth: true; Layout.preferredHeight: 40; Layout.leftMargin: 10
+            Layout.fillWidth: true; Layout.preferredHeight: Math.round(40 * Theme.geo); Layout.leftMargin: Math.round(10 * Theme.geo)
             verticalAlignment: TextInput.AlignVCenter
-            color: Theme.text; font.family: Theme.font; font.pixelSize: 16 * Theme.scale
+            color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle2
             focus: true
             onVisibleChanged: if (visible) forceActiveFocus()
             onTextChanged: win.sel = 0
@@ -73,15 +73,15 @@ Scope {
             Text { visible: search.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Clipboard history"; color: Theme.dim; font: search.font }
           }
           Row {
-            Layout.leftMargin: 10; spacing: 6
+            Layout.leftMargin: Math.round(10 * Theme.geo); spacing: Math.round(6 * Theme.geo)
             Repeater {
               model: win.kinds
               Rectangle {
                 required property var modelData
-                width: chip.implicitWidth + 16; height: 22; radius: Theme.radiusCtl
+                width: chip.implicitWidth + Math.round(16 * Theme.geo); height: Math.round(22 * Theme.geo); radius: Theme.radiusCtl
                 color: win.kind === modelData[0] ? Theme.accent : "transparent"; border.width: win.kind === modelData[0] ? 0 : 1; border.color: Theme.edge
                 Text { id: chip; anchors.centerIn: parent; text: modelData[0] === "fav" ? "★ " + Clip.favCount : modelData[1]; color: win.kind === modelData[0] ? Theme.accentInk : Theme.text
-                       font.family: Theme.font; font.pixelSize: 12 * Theme.scale }
+                       font.family: Theme.font; font.pixelSize: Theme.tCallout }
                 MouseArea { anchors.fill: parent; onClicked: { win.kind = modelData[0]; win.sel = 0; search.forceActiveFocus() } }
               }
             }
@@ -93,31 +93,31 @@ Scope {
             delegate: Rectangle {
               required property var modelData
               required property int index
-              width: ListView.view.width; height: 32; radius: Theme.radiusCtl
+              width: ListView.view.width; height: Math.round(32 * Theme.geo); radius: Theme.radiusCtl
               color: win.sel === index ? Theme.fillHover : "transparent"; border.width: win.sel === index ? 1 : 0; border.color: Theme.text   // Nothing: the pick = a white outline
               Row {
-                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                spacing: 10
+                anchors { fill: parent; leftMargin: Math.round(10 * Theme.geo); rightMargin: Math.round(10 * Theme.geo) }
+                spacing: Math.round(10 * Theme.geo)
                 Image {
-                  visible: modelData.x.t === "image"; width: visible ? 30 : 0; height: 30; anchors.verticalCenter: parent.verticalCenter
+                  visible: modelData.x.t === "image"; width: visible ? Math.round(30 * Theme.geo) : 0; height: Math.round(30 * Theme.geo); anchors.verticalCenter: parent.verticalCenter
                   source: visible ? "file://" + modelData.x.f : ""; sourceSize: Qt.size(60, 60); fillMode: Image.PreserveAspectCrop; asynchronous: true
                 }
                 Text {
-                  anchors.verticalCenter: parent.verticalCenter; width: parent.width - 52
+                  anchors.verticalCenter: parent.verticalCenter; width: parent.width - Math.round(52 * Theme.geo)
                   elide: Text.ElideRight; maximumLineCount: 1
                   text: modelData.x.t === "text" ? modelData.x.s.replace(/\s+/g, " ").trim() : "Image"
-                  color: Theme.text; font.family: Theme.font; font.pixelSize: 14 * Theme.scale
+                  color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle3
                 }
                 Text {
-                  anchors.verticalCenter: parent.verticalCenter; width: 22; horizontalAlignment: Text.AlignHCenter
+                  anchors.verticalCenter: parent.verticalCenter; width: Math.round(22 * Theme.geo); horizontalAlignment: Text.AlignHCenter
                   text: modelData.x.fav ? "★" : "☆"; visible: modelData.x.fav || win.sel === index
-                  color: modelData.x.fav ? Theme.accent : Theme.dim; font.pixelSize: 15 * Theme.scale
+                  color: modelData.x.fav ? Theme.accent : Theme.dim; font.pixelSize: Theme.tTitle3
                   MouseArea { anchors.fill: parent; onClicked: Clip.toggleFav(modelData.i) }
                 }
               }
               MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: win.sel = index; onClicked: { Clip.copy(modelData.i); root.shown = false } }
             }
-            Text { visible: parent.count === 0; anchors.centerIn: parent; text: Clip.ready ? "Nothing here yet" : "…"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 14 * Theme.scale }
+            Text { visible: parent.count === 0; anchors.centerIn: parent; text: Clip.ready ? "Nothing here yet" : "…"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
           }
         }
       }

@@ -14,7 +14,7 @@ Item {
   readonly property bool editing: input.activeFocus
   signal accepted(string text)
   signal done()                      // editing finished either way: give the keys back
-  implicitWidth: 220; implicitHeight: 24
+  implicitWidth: Math.round(220 * Theme.geo); implicitHeight: Math.round(24 * Theme.geo)
 
   function start() { input.text = f.value; f.error = ""; input.forceActiveFocus(); input.selectAll() }
   function cancel() { f.error = ""; input.text = f.value; f.done() }
@@ -30,11 +30,11 @@ Item {
   }
   TextInput {
     id: input
-    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+    anchors { fill: parent; leftMargin: Math.round(10 * Theme.geo); rightMargin: Math.round(10 * Theme.geo) }
     verticalAlignment: TextInput.AlignVCenter
     clip: true
     color: Theme.text; selectionColor: Theme.accent
-    font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale)
+    font.family: Theme.font; font.pixelSize: Theme.tBody
     echoMode: f.secret ? TextInput.Password : TextInput.Normal
     text: f.value
     onTextChanged: if (f.error) f.error = ""
@@ -55,6 +55,6 @@ Item {
     visible: !!f.error
     anchors { top: parent.bottom; right: parent.right; topMargin: 1 }
     text: f.error; color: Theme.red
-    font.family: Theme.font; font.pixelSize: Math.round(10 * Theme.scale)
+    font.family: Theme.font; font.pixelSize: Theme.tCaption
   }
 }

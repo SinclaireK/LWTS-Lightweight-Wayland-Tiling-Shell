@@ -1,6 +1,5 @@
-// Switch (Nothing): a 6 px rounded track with a square-ish knob; accent track + accentInk knob when on, the knob slides.
-// The one definition: Settings rows, pickers. API: `on`, `focusedChip` (keyboard highlight), `clicked` (MouseArea).
-// The hit area keeps the 24 px row height; the track is 16 px, centred. Square rounding preset -> square track.
+// Switch (spec 3, style sheet .ui-toggle): 32x18 pill, knob 12. Off: surface2 track + overlay1 border + subtext1 knob. On: accent track + accent-fg knob.
+// The one definition: Settings rows, pickers. API: `on`, `focusedChip` (keyboard focus ring), `clicked` (MouseArea). Radius follows the preset (None = square).
 import QtQuick
 import qs.core
 
@@ -8,25 +7,31 @@ MouseArea {
   id: sw
   property bool on: false
   property bool focusedChip: false
-  implicitWidth: Math.round(32 * Theme.scale); implicitHeight: 24
+  implicitWidth: Theme.toggleW; implicitHeight: Math.max(Theme.toggleH, Theme.hSm)   // the hit area keeps the row height; the track is centred
   cursorShape: Qt.PointingHandCursor
   hoverEnabled: true
+  opacity: enabled ? 1 : Theme.opDisabled
   Rectangle {
     id: track
     anchors.centerIn: parent
-    width: parent.width; height: Math.round(16 * Theme.scale)
-    radius: Math.min(Theme.radiusCtl, height / 2)
-    color: sw.containsMouse ? Theme.fillHover : "transparent"   // Nothing: always an outline; on = white outline + the red knob
-    border.width: sw.focusedChip ? 2 : 1; border.color: sw.focusedChip ? Theme.ring : sw.on ? Theme.text : Theme.edge
-    Behavior on color { ColorAnimation { duration: Motion.duration } }
+    width: Theme.toggleW; height: Theme.toggleH
+    radius: Math.min(Theme.radiusPill, height / 2)
+    color: sw.on ? Theme.mark : Theme.surface2
+    border.width: Theme.borderW; border.color: sw.on ? Theme.mark : sw.containsMouse ? Theme.subtext0 : Theme.overlay1
+    Behavior on color { ColorAnimation { duration: Motion.fast } }
+    Behavior on border.color { ColorAnimation { duration: Motion.fast } }
     Rectangle {
       id: knob
-      width: track.height - 6; height: width; y: 3
-      radius: Math.min(Theme.radiusCtl / 2, width / 2)   // a small rounded square knob, like the track
-      x: sw.on ? track.width - width - 3 : 3
-      color: sw.on ? Theme.red : Theme.dim
-      Behavior on x { NumberAnimation { duration: Motion.duration; easing.type: Motion.type; easing.bezierCurve: Motion.curve } }
-      Behavior on color { ColorAnimation { duration: Motion.duration } }
+      readonly property real pad: (Theme.toggleH - Theme.toggleKnob) / 2
+      width: Theme.toggleKnob; height: width; y: pad - Theme.borderW
+      radius: Math.min(Theme.radiusPill, width / 2)
+      x: (sw.on ? track.width - width - pad : pad) - Theme.borderW
+      color: sw.on ? Theme.accentFg : sw.containsMouse ? Theme.text : Theme.subtext1
+      scale: sw.pressed ? 0.9 : 1
+      Behavior on x { NumberAnimation { duration: Motion.normal; easing.type: Motion.type; easing.bezierCurve: Motion.curve } }
+      Behavior on color { ColorAnimation { duration: Motion.fast } }
+      Behavior on scale { NumberAnimation { duration: Motion.instant } }
     }
+    UiRing { shown: sw.focusedChip; r: track.radius }
   }
 }

@@ -1,6 +1,6 @@
-// Quiet key/value row (launcher v2, panel-style rows): dim mono-caps key in a fixed column, then ONE of: value text, a dot track
-// (`track` 0..1 + `trail` number on the right), or custom children (default property `extra`, e.g. tray icons). `led` = a live
-// LED dot on the right. Click / Enter = act, right click = details, drag on the track = moved(v). `hint` = Alt letter badge.
+// Quiet key/value row (launcher, panel rows): mono caption key in a fixed column, then ONE of: value text, a slider (`track` 0..1 + `trail` number on the right),
+// or custom children (default property `extra`, e.g. tray icons). `led` = an accent dot on the right (live). Click / Enter = act, right click = details,
+// drag on the track = moved(v). `hint` = Alt letter badge. Look: spec 3 row (hover surface1, key mono 10 subtext0, value Inter 12).
 import QtQuick
 import QtQuick.Layouts
 import qs.core
@@ -12,8 +12,8 @@ MouseArea {
   property real track: -1
   property string trail: ""
   property bool led: false
-  property bool off: false            // muted / disabled: the dot track dims and the number reads MUTE
-  property bool timed: false          // value shown as dot-matrix numerals (a running countdown)
+  property bool off: false            // muted / disabled: the slider dims and the number reads Muted
+  property bool timed: false          // value shown as hero-style numerals (a running countdown)
   property bool focusedRow: false
   property string hint: ""
   property bool custom: false
@@ -23,45 +23,41 @@ MouseArea {
   signal moved(real v)
   property bool keyClickable: false   // the key itself is a button (sound row: switch the output)
   signal keyClicked()
-  implicitHeight: Math.round(26 * Theme.scale)
+  implicitHeight: Theme.hMd
   hoverEnabled: true
   cursorShape: Qt.PointingHandCursor
   acceptedButtons: Qt.LeftButton | Qt.RightButton
   onClicked: m => { if (r.track < 0) m.button === Qt.RightButton ? details() : act() }
   Rectangle {
-    anchors.fill: parent; radius: Theme.radiusCtl
-    color: r.containsMouse ? Theme.fillHover : "transparent"
-    border.width: r.focusedRow ? 2 : 0; border.color: Theme.ring
-    Behavior on color { ColorAnimation { duration: Motion.duration } }
+    anchors.fill: parent; radius: Theme.radiusInner
+    color: r.containsMouse || r.focusedRow ? Theme.surface1 : "transparent"
+    Behavior on color { ColorAnimation { duration: Motion.fast } }
   }
   RowLayout {
-    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-    spacing: 10
-    Text {
+    anchors { fill: parent; leftMargin: Theme.sp8; rightMargin: Theme.sp8 }
+    spacing: Theme.sp10
+    UiCaption {
       visible: r.key !== ""   // no key = the content starts at the left edge
-      Layout.preferredWidth: Math.round(60 * Theme.scale)
-      text: r.key; color: keyMa.containsMouse ? Theme.accent : r.focusedRow ? Theme.text : Theme.dim; elide: Text.ElideRight
-      font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+      Layout.preferredWidth: Theme.px(60)
+      text: r.key; color: keyMa.containsMouse ? Theme.text : r.focusedRow ? Theme.text : Theme.subtext0; elide: Text.ElideRight
       MouseArea { id: keyMa; anchors.fill: parent; enabled: r.keyClickable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: r.keyClicked() }
     }
-    Slider { visible: r.track >= 0; opacity: r.off ? 0.3 : 1; Layout.fillWidth: true; dotSize: 4; gap: 4; value: Math.max(0, r.track); onMoved: v => r.moved(v) }
+    Slider { visible: r.track >= 0; opacity: r.off ? Theme.opDisabled : 1; Layout.fillWidth: true; value: Math.max(0, r.track); onMoved: v => r.moved(v) }
     Text {
       visible: r.track >= 0
-      text: r.off ? "MUTE" : r.trail; color: r.off ? Theme.red : Theme.text; Layout.preferredWidth: Math.max(30, implicitWidth); horizontalAlignment: Text.AlignRight
-      font.family: Theme.dot; font.pixelSize: Math.round(13 * Theme.scale)
+      text: r.off ? "Muted" : r.trail; color: r.off ? Theme.subtext0 : Theme.text; Layout.preferredWidth: Math.max(Theme.sp32, implicitWidth); horizontalAlignment: Text.AlignRight
+      font.family: Theme.fontMono; font.weight: Theme.wMono; font.variableAxes: Theme.ax(Theme.wMono); font.pixelSize: Theme.tSecond
     }
     Text {
       visible: r.track < 0 && !r.custom
       Layout.fillWidth: true; elide: Text.ElideRight
       text: r.value; color: Theme.text
-      font.family: r.timed ? Theme.dot : Theme.label; font.capitalization: r.timed ? Font.MixedCase : Font.AllUppercase
-      font.pixelSize: Math.round((r.timed ? 14 : 10) * Theme.scale)
+      font.family: r.timed ? Theme.numFont(Theme.tTitle3) : Theme.font; font.weight: r.timed ? Theme.wRegular : Theme.wUi; font.variableAxes: Theme.ax(r.timed ? Theme.wRegular : Theme.wUi)
+      font.pixelSize: r.timed ? Theme.numPx(Theme.tTitle3) : Theme.tCallout
     }
-    Item { id: holder; visible: r.custom; Layout.fillWidth: true; Layout.preferredHeight: 20; clip: true }
-    Rectangle { visible: r.led && r.hint === ""; width: 4; height: 4; radius: 2; color: Theme.accent }
-    Rectangle {
-      visible: r.hint !== ""; width: 14; height: 14; radius: 3; color: Theme.accent
-      Text { anchors.centerIn: parent; text: r.hint; color: Theme.surface; font.family: Theme.label; font.pixelSize: 9; font.weight: Font.Bold }
-    }
+    Item { id: holder; visible: r.custom; Layout.fillWidth: true; Layout.preferredHeight: Theme.hXs; clip: true }
+    Rectangle { visible: r.led && r.hint === ""; width: Theme.dotSm; height: width; radius: width / 2; color: Theme.mark }
+    UiHintBadge { visible: r.hint !== ""; letter: r.hint }
   }
+  UiRing { shown: r.focusedRow; inset: true; r: Theme.radiusInner }
 }

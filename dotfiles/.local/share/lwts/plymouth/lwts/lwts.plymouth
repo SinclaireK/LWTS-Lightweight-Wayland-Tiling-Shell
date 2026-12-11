@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=LWTS
+Description=LWTS: Nothing dot wordmark and a running red dot on black; fades in, fades out before the session
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/lwts
+ScriptFile=/usr/share/plymouth/themes/lwts/lwts.script
+ConsoleLogBackgroundColor=0x00000000

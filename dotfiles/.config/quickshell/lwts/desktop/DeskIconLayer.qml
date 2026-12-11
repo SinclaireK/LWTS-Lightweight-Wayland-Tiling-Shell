@@ -220,13 +220,13 @@ Item {
         AppIcon { anchors.fill: parent; visible: !Desk.iconColored; size: e.box; source: Desk.iconColored ? "" : lay.iconSource(lay.iconName(e.modelData)) }
         Rectangle {   // link badge (symbolic link)
           visible: !!lay.links[e.modelData.name]
-          x: -2; y: parent.height - 11; width: 13; height: 13; radius: 4; color: Theme.surface; border.color: Theme.edge; border.width: 1
-          Icon { anchors.centerIn: parent; name: "arrow-square-out"; font.pixelSize: 9; color: Theme.text }
+          x: -2; y: parent.height - 11; width: Math.round(13 * Theme.geo); height: Math.round(13 * Theme.geo); radius: Math.round(4 * Theme.geo); color: Theme.surface; border.color: Theme.edge; border.width: 1
+          Icon { anchors.centerIn: parent; name: "arrow-square-out"; font.pixelSize: Theme.tCaption; color: Theme.text }
         }
       }
       Text {
-        anchors.bottom: parent.bottom; anchors.bottomMargin: 3; anchors.horizontalCenter: parent.horizontalCenter
-        width: parent.width - 4; height: e.labelH
+        anchors.bottom: parent.bottom; anchors.bottomMargin: Math.round(3 * Theme.geo); anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - Math.round(4 * Theme.geo); height: e.labelH
         text: e.modelData.ext === "desktop" ? e.modelData.label.replace(/\.desktop$/, "") : e.modelData.label
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignBottom
         wrapMode: Text.WrapAnywhere; elide: Text.ElideRight; maximumLineCount: e.lines

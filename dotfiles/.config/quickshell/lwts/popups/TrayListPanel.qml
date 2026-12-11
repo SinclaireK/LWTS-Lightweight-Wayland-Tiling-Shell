@@ -39,7 +39,7 @@ ColumnLayout {
   Text {
     visible: p.list.length === 0
     text: "No tray icons"; color: Theme.dim; font.family: Theme.barFont; font.pixelSize: Theme.barPx
-    Layout.margins: 6
+    Layout.margins: Math.round(6 * Theme.geo)
   }
   Repeater {
     model: p.list
@@ -48,7 +48,7 @@ ColumnLayout {
       required property var modelData
       required property int index
       Layout.fillWidth: true; implicitHeight: p.rowH
-      implicitWidth: line.implicitWidth + 16
+      implicitWidth: line.implicitWidth + Math.round(16 * Theme.geo)
       hoverEnabled: true; cursorShape: Qt.PointingHandCursor
       acceptedButtons: Qt.LeftButton | Qt.RightButton
       onContainsMouseChanged: if (containsMouse) p.hot = index
@@ -56,7 +56,7 @@ ColumnLayout {
       Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: p.hot === row.index ? Theme.tint : "transparent" }
       Row {
         id: line
-        anchors.verticalCenter: parent.verticalCenter; x: 6; spacing: 8
+        anchors.verticalCenter: parent.verticalCenter; x: 6; spacing: Math.round(8 * Theme.geo)
         AppIcon { source: row.modelData.icon; tray: row.modelData; size: Theme.barPx; anchors.verticalCenter: parent.verticalCenter }   // same engine as the bar
         Text { text: row.modelData.tooltipTitle || row.modelData.title || row.modelData.id
                color: Theme.text; font.family: Theme.barFont; font.pixelSize: Theme.barPx; anchors.verticalCenter: parent.verticalCenter }

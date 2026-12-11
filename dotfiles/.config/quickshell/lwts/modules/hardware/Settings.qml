@@ -10,7 +10,7 @@ QtObject {
   function info(label, value) { return { type: "info", label, value } }
   function choice(label, desc, options, get, set) { return { type: "choice", label, desc, options, get, set } }
   function cycle(label, desc, options, get, set) { return { type: "cycle", label, desc, options, get, set } }
-  function slider(label, desc, get, set) { return { type: "slider", label, desc, steps: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], unit: "%", get, set } }
+  function slider(label, desc, get, set) { return { type: "slider", label, desc, steps: Array.from({ length: 101 }, (_, i) => i), unit: "%", get, set } }
   function action(label, desc, buttons) { return { type: "action", label, desc, buttons } }
   function input(label, desc, get, set, o) { return Object.assign({ type: "input", label, desc, get, set }, o || {}) }
 

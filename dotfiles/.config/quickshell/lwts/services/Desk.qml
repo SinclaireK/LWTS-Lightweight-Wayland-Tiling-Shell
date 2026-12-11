@@ -29,6 +29,9 @@ Singleton {
   property var moduleDefs: []             // widgets of installed modules (Modules.load)
   readonly property var defs: [
     { id: "clockweather", name: "Clock + weather", file: "file://" + Quickshell.shellDir + "/desktop/ClockWeather.qml", sizes: [[4, 2], [2, 2]], needs: ["weather"] },
+    { id: "sysstats", name: "System", file: "file://" + Quickshell.shellDir + "/desktop/SysStats.qml", sizes: [[4, 2], [3, 2]], needs: [] },
+    { id: "nowplaying", name: "Now playing", file: "file://" + Quickshell.shellDir + "/desktop/NowPlaying.qml", sizes: [[4, 2], [3, 2]], needs: [] },
+    { id: "calmonth", name: "Month", file: "file://" + Quickshell.shellDir + "/desktop/CalendarMonth.qml", sizes: [[4, 4], [3, 3]], needs: [] },
   ].concat(moduleDefs)
   function def(id) { return defs.find(d => d.id === id) || null }
 
@@ -72,7 +75,7 @@ Singleton {
   // the Trash icon (a special entry of the icon layer)
   readonly property string trashPath: "trash:///"
   property bool trashFull: false             // set by the layer (watches ~/.local/share/Trash/files)
-  function emptyTrash() { Quickshell.execDetached(["gio", "trash", "--empty"]) }
+  function emptyTrash() { Quickshell.execDetached(["gio", "trash", "--empty"]); Sounds.play("trash-empty") }
   function newLink(target) { Quickshell.execDetached(["luajit", Quickshell.shellDir + "/scripts/desk-link.lua", dir, target]) }
   function trashMenuItems() {
     return [
@@ -85,7 +88,7 @@ Singleton {
   function renameEntry(path, name) {
     Quickshell.execDetached(["sh", "-c", 'n=$(printf %s "$2" | tr / _); [ -n "$n" ] && mv -n -- "$1" "$(dirname "$1")/$n"', "sh", path, name]);
   }
-  function trashSelection() { const l = selection.filter(p => p !== trashPath); if (l.length) Quickshell.execDetached(["gio", "trash"].concat(l)); selection = [] }   // to the trash, restorable
+  function trashSelection() { const l = selection.filter(p => p !== trashPath); if (l.length) { Quickshell.execDetached(["gio", "trash"].concat(l)); Sounds.play("trash") } selection = [] }   // to the trash, restorable
   function clipSelection(mode) { const l = selection.filter(p => p !== trashPath); if (l.length) Quickshell.execDetached(["luajit", Quickshell.shellDir + "/scripts/desk-clip.lua", mode].concat(l)) }
   // what the menu knows about the first selected file (scripts/desk-info.lua): type, size, apps that open it
   property var info: ({ path: "", mime: "", size: 0, mtime: 0, items: -1, apps: [] })
@@ -172,9 +175,12 @@ Singleton {
   signal testMenu(string mon, int x, int y, bool onIcon)   // ipc `desk menu`: open the menu without a click
   function nameOf(p) { return (def(p.wid) || {}).name + (p.opts.folder ? " " + p.opts.folder.split("/").filter(x => x).pop() : p.id.includes("#") ? " " + p.id.split("#")[1] : "") }
   function cellAt(px, py) { return [Math.max(0, Math.round((px - ox) / (cell + gap))), Math.max(0, Math.round((py - oy) / (cell + gap)))] }
-  function menuItems(mon, px, py, done) {   // px py = the click, in surface pixels
+  function menuItems(mon, px, py) {   // px py = the click, in surface pixels
     const c = cellAt(px, py), here = on(mon), items = [];
     const ask = (title, kind) => ({ title, accept: t => create(kind, t) });
+    // Mac order, thin (user 2026-12-08: "optimize the RMB menu"): the Personalize tile and the Wallpaper row opened the same drawer -> one row on top
+    items.push({ label: "Change wallpaper…", icon: "image", act: () => Quickshell.execDetached(["qs", "-c", "lwts", "ipc", "call", "launcher", "pick", "wallpaper"]) });
+    items.push({ sep: true });
     // Work mode changes the menu: creating files / folders and opening the folder are work tools, the plain desktop menu has none of them
     if (work) {
       items.push({ label: "New", icon: "plus", sub: [
@@ -198,8 +204,6 @@ Singleton {
       ] });
       items.push({ sep: true });
     }
-    items.push({ label: "Work mode", on: work, act: toggleWork });
-    items.push({ sep: true });
     const w = [];
     w.push({ label: "Add here", icon: "plus", sub: defs.map(d => ({ label: d.name, act: () => add(d.id, mon, c[0], c[1]) })) });
     if (here.length) {
@@ -207,9 +211,9 @@ Singleton {
       w.push({ label: "Remove", icon: "x", sub: here.map(p => ({ label: nameOf(p), act: () => remove(p.id) })) });
     }
     items.push({ label: "Widgets", icon: "squares-four", sub: w });
+    items.push({ label: "Work mode", on: work, act: toggleWork });
     items.push({ sep: true });
-    items.push({ label: "Wallpaper", icon: "image", act: () => Quickshell.execDetached(["qs", "-c", "lwts", "ipc", "call", "launcher", "pick", "wallpaper"]) });
-    items.push({ label: "Settings", icon: "gear-six", act: () => Quickshell.execDetached(["qs", "-c", "lwts", "ipc", "call", "launcher", "settings", "0"]) });
+    items.push({ label: "Settings…", icon: "gear-six", act: () => Quickshell.execDetached(["qs", "-c", "lwts", "ipc", "call", "launcher", "settings", "0"]) });
     return items;
   }
 

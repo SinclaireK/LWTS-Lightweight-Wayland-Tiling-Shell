@@ -50,17 +50,34 @@ Variants {
         onLoaded: if (item) item.inst = modelData
       }
     }
+    // Closing: the plate content is gone at once, but the surface was destroyed in the same tick, so niri still drew the blur of the last
+    // committed region for a few frames (a blurred phantom rectangle). So the surface lives 150 ms longer with the region shrunk to 1 px.
+    property bool menuHold: false
+    onMenuChanged: { if (menu === null) { menuHold = true; holdT.restart() } else { holdT.stop(); menuHold = false } }
+    Timer { id: holdT; interval: 150; onTriggered: win.menuHold = false }
     LazyLoader {   // the desktop context menu: its own surface above the windows (Overlay, exclusive keys) while it is open
-      active: win.menu !== null
+      active: win.menu !== null || win.menuHold
       PanelWindow {
         screen: win.modelData
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "lwts-desk-menu"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        WlrLayershell.keyboardFocus: win.menu !== null ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true; bottom: true; left: true; right: true }
         color: "transparent"
+        mask: win.menu !== null ? null : noInput   // the closing hold must not eat clicks
+        Region { id: noInput }
+        BackgroundEffect.blurRegion: Prefs.blurOn ? blurRgn : null   // glass behind each open plate (fixed slots: the menu has at most 3 levels)
+        Region {
+          id: blurRgn
+          width: win.menu !== null ? 0 : 1; height: width   // an empty region = niri blurs the whole surface: 1 px while closing
+          Region { x: menuView.bx(0); y: menuView.by(0); width: menuView.bw(0); height: menuView.bh(0); radius: Theme.radiusCard }
+          Region { x: menuView.bx(1); y: menuView.by(1); width: menuView.bw(1); height: menuView.bh(1); radius: Theme.radiusCard }
+          Region { x: menuView.bx(2); y: menuView.by(2); width: menuView.bw(2); height: menuView.bh(2); radius: Theme.radiusCard }
+        }
         UiMenu {
+          id: menuView
+          title: ""   // no eyebrow (Mac desktop menu has none; user: thinner menu)
           anchors.fill: parent
           ax: win.menu ? win.menu.x : 0; ay: win.menu ? win.menu.y : 0
           items: !win.menu ? [] : win.menu.onIcon ? Desk.itemMenuItems() : Desk.menuItems(win.mon, win.menu.x, win.menu.y)

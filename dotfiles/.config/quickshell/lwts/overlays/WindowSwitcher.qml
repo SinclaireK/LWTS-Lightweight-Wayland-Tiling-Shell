@@ -81,7 +81,7 @@ Scope {
       Rectangle {
         id: plate
         anchors.centerIn: parent
-        width: cards.implicitWidth + 28; height: cards.implicitHeight + 28
+        width: cards.implicitWidth + Math.round(28 * Theme.geo); height: cards.implicitHeight + Math.round(28 * Theme.geo)
         radius: Theme.radiusCard
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.94)
         border.width: 1; border.color: Theme.line
@@ -95,7 +95,7 @@ Scope {
         Row {
           id: cards
           anchors.centerIn: parent
-          spacing: 8
+          spacing: Math.round(8 * Theme.geo)
           Repeater {
             model: win.shown
             Item {
@@ -104,7 +104,7 @@ Scope {
               required property int index
               readonly property bool on: win.first + index === root.idx
               readonly property var entry: DesktopEntries.heuristicLookup(modelData.app_id || "")
-              width: 132; height: 112
+              width: Math.round(132 * Theme.geo); height: Math.round(112 * Theme.geo)
               scale: on ? 1.04 : 1
               Behavior on scale { NumberAnimation { duration: Motion.duration; easing.type: Motion.type; easing.bezierCurve: Motion.curve } }
               Rectangle {
@@ -118,8 +118,8 @@ Scope {
                 Behavior on opacity { NumberAnimation { duration: Motion.duration } }
               }
               Column {
-                anchors { fill: parent; margins: 8 }
-                spacing: 6
+                anchors { fill: parent; margins: Math.round(8 * Theme.geo) }
+                spacing: Math.round(6 * Theme.geo)
                 AppIcon {
                   anchors.horizontalCenter: parent.horizontalCenter
                   size: 48
@@ -128,12 +128,12 @@ Scope {
                 Text {
                   width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                   text: card.entry ? card.entry.name : (card.modelData.app_id || "?")
-                  color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale)
+                  color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody
                 }
                 Text {
                   width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                   text: card.modelData.title || ""
-                  color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+                  color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond
                 }
               }
               MouseArea { anchors.fill: parent; onClicked: { root.idx = win.first + card.index; root.pick() } }

@@ -18,13 +18,13 @@ LazyLoader {
     id: win
     visible: true
     title: "LWTS Tasks"
-    implicitWidth: 1000; implicitHeight: 700
-    color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opacityL0)
+    implicitWidth: Math.round(1000 * Theme.geo); implicitHeight: Math.round(700 * Theme.geo)
+    color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opWindow)
     onVisibleChanged: if (!visible) Tasks.shown = false
 
     FocusScope {
       id: p
-      anchors { fill: parent; margins: width < 480 ? 12 : 18 }
+      anchors { fill: parent; margins: width < 480 ? Math.round(12 * Theme.geo) : Math.round(18 * Theme.geo) }
       focus: true
 
       // ---- size classes
@@ -190,24 +190,24 @@ LazyLoader {
       Keys.onReleased: e => { if (e.key === Qt.Key_Delete && !e.isAutoRepeat) holdStop() }
 
       RowLayout {
-        anchors.fill: parent; spacing: 18
+        anchors.fill: parent; spacing: Math.round(18 * Theme.geo)
         ColumnLayout {   // the rail
           visible: p.rail
-          Layout.preferredWidth: p.railW; Layout.maximumWidth: p.railW; Layout.fillHeight: true; spacing: 6
+          Layout.preferredWidth: p.railW; Layout.maximumWidth: p.railW; Layout.fillHeight: true; spacing: Math.round(6 * Theme.geo)
           UiNavItem { compact: p.slim; label: "Processes"; glyph: "list-bullets"; on: p.tab === "proc"; onClicked: p.go("proc") }
           UiNavItem { compact: p.slim; label: "Performance"; glyph: "gauge"; on: p.tab === "perf"; onClicked: p.go("perf") }
-          UiDotLine { Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 4 }
+          UiDotLine { Layout.fillWidth: true; Layout.topMargin: Math.round(4 * Theme.geo); Layout.bottomMargin: Math.round(4 * Theme.geo) }
           UiNavItem { compact: p.slim; label: "Startup apps"; glyph: "rocket-launch"; on: p.tab === "start"; onClicked: p.go("start") }
           UiNavItem { compact: p.slim; label: "Details"; glyph: "list-bullets"; on: p.tab === "det"; onClicked: p.go("det") }
           UiNavItem { compact: p.slim; label: "Services"; glyph: "gear"; on: p.tab === "svc"; onClicked: p.go("svc") }
           Item { Layout.fillHeight: true }
         }
         ColumnLayout {
-          Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
+          Layout.fillWidth: true; Layout.fillHeight: true; spacing: Math.round(12 * Theme.geo)
 
           RowLayout {   // top tabs (no rail)
             visible: !p.rail
-            Layout.fillWidth: true; spacing: 8
+            Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
             UiSegmented { options: p.cw >= 640 ? [["proc", "Processes"], ["perf", "Performance"], ["start", "Startup"], ["det", "Details"], ["svc", "Services"]] : [["proc", "Proc"], ["perf", "Perf"], ["start", "Start"], ["det", "Det"], ["svc", "Svc"]]
                           current: p.tab; onPicked: id => p.go(id) }
             Item { Layout.fillWidth: true }
@@ -219,16 +219,16 @@ LazyLoader {
             visible: p.tab !== "perf"
             Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
             RowLayout {   // filter + count
-              Layout.fillWidth: true; Layout.bottomMargin: 8; spacing: 10
+              Layout.fillWidth: true; Layout.bottomMargin: Math.round(8 * Theme.geo); spacing: Math.round(10 * Theme.geo)
               Rectangle {
-                Layout.fillWidth: p.tight; Layout.preferredWidth: p.tight ? -1 : 240; Layout.preferredHeight: 26
+                Layout.fillWidth: p.tight; Layout.preferredWidth: p.tight ? -1 : Math.round(240 * Theme.geo); Layout.preferredHeight: Math.round(26 * Theme.geo)
                 radius: Theme.radiusCtl; color: "transparent"
                 border.width: p.filtering ? 2 : 1; border.color: p.filtering ? Theme.ring : Theme.edge
                 TextInput {
                   id: filterIn
-                  anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                  anchors { fill: parent; leftMargin: Math.round(10 * Theme.geo); rightMargin: Math.round(10 * Theme.geo) }
                   verticalAlignment: TextInput.AlignVCenter; clip: true
-                  color: Theme.text; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale); font.capitalization: Font.AllUppercase
+                  color: Theme.text; font.family: Theme.label; font.pixelSize: Theme.tBody; font.capitalization: Font.AllUppercase
                   text: p.filter; onTextChanged: p.filter = text
                   onActiveFocusChanged: p.filtering = activeFocus
                   Keys.onReturnPressed: { p.filtering = false; p.forceActiveFocus() }
@@ -250,7 +250,7 @@ LazyLoader {
             UiDotLine { visible: p.killable; Layout.fillWidth: true }
             RowLayout {   // footer: the picked one + End (hold)
               visible: p.killable
-              Layout.fillWidth: true; Layout.topMargin: 8; spacing: 8
+              Layout.fillWidth: true; Layout.topMargin: Math.round(8 * Theme.geo); spacing: Math.round(8 * Theme.geo)
               Item { Layout.fillWidth: true }
               UiCaption { visible: !p.tight && !!p.selRow; text: p.selRow ? p.selRow.n : "" }
               DotMeter { visible: p.endK > 0; count: 10; dotSize: 5; gap: 3; value: p.endK; litColor: Theme.red }
@@ -274,11 +274,11 @@ LazyLoader {
       Component {
         id: perfPage
             RowLayout {
-              Layout.fillWidth: true; Layout.fillHeight: true; spacing: 18
+              Layout.fillWidth: true; Layout.fillHeight: true; spacing: Math.round(18 * Theme.geo)
 
               Flickable {   // the resources (a card per disk / interface, so it can grow: it scrolls)
                 visible: p.split || !p.detailOpen
-                Layout.preferredWidth: p.split ? Math.max(170, Math.min(210, p.cw * 0.22)) : -1; Layout.maximumWidth: p.split ? 210 : 100000
+                Layout.preferredWidth: p.split ? Math.max(Math.round(170 * Theme.geo), Math.min(Math.round(210 * Theme.geo), p.cw * 0.22)) : -1; Layout.maximumWidth: p.split ? Math.round(210 * Theme.geo) : Math.round(100000 * Theme.geo)
                 Layout.fillWidth: !p.split; Layout.fillHeight: true
                 contentHeight: cards.height; clip: true; boundsBehavior: Flickable.StopAtBounds
                 Column {
@@ -291,24 +291,24 @@ LazyLoader {
                       required property int index
                       readonly property var modelData: p.resources[index] || ({ id: "", name: "", icon: "cpu", v: 0, num: "", unit: "", sub: "" })
                       readonly property bool on: card.modelData.id === p.res
-                      width: cards.width; height: p.small ? 58 : 84
+                      width: cards.width; height: p.small ? Math.round(58 * Theme.geo) : Math.round(84 * Theme.geo)
                       Rectangle { anchors.fill: parent; anchors.margins: 2; radius: Theme.radiusInner; color: "transparent"; border.width: card.on && p.split ? 1 : 0; border.color: Theme.text }
                       Rectangle { anchors.fill: parent; anchors.margins: 2; radius: Theme.radiusInner; color: Theme.fillHover; visible: !(card.on && p.split) && cardMa.containsMouse }
                       MouseArea { id: cardMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                   onClicked: { p.res = card.modelData.id; p.detailOpen = !p.split; p.forceActiveFocus() } }
                       ColumnLayout {
-                        anchors { fill: parent; leftMargin: 12; rightMargin: 12; topMargin: 6; bottomMargin: 6 }
-                        spacing: 3
+                        anchors { fill: parent; leftMargin: Math.round(12 * Theme.geo); rightMargin: Math.round(12 * Theme.geo); topMargin: Math.round(6 * Theme.geo); bottomMargin: Math.round(6 * Theme.geo) }
+                        spacing: Math.round(3 * Theme.geo)
                         Item { Layout.fillHeight: true }
                         RowLayout {
-                          Layout.fillWidth: true; spacing: 8
-                          Icon { name: card.modelData.icon; color: card.on ? Theme.text : Theme.dim; font.pixelSize: 14 }
+                          Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
+                          Icon { name: card.modelData.icon; color: card.on ? Theme.text : Theme.dim; font.pixelSize: Theme.tTitle3 }
                           UiCaption { text: card.modelData.name; color: card.on ? Theme.text : Theme.dim; Layout.fillWidth: true; elide: Text.ElideRight }
-                          Rectangle { width: 5; height: 5; radius: 2.5; color: Theme.red; opacity: card.modelData.v > 0.9 ? 1 : 0 }
+                          Rectangle { width: Math.round(5 * Theme.geo); height: Math.round(5 * Theme.geo); radius: 2.5; color: Theme.red; opacity: card.modelData.v > 0.9 ? 1 : 0 }
                           UiNum { text: card.modelData.num; size: Math.round((p.small ? 14 : 18) * Theme.scale); color: card.modelData.v > 0.9 ? Theme.red : Theme.text }
                           UiCaption { text: card.modelData.unit }
                         }
-                        Item { Layout.fillWidth: true; implicitHeight: 6
+                        Item { Layout.fillWidth: true; implicitHeight: Math.round(6 * Theme.geo)
                           DotMeter { anchors.verticalCenter: parent.verticalCenter; fit: parent.width; dotSize: 3; gap: 2; value: card.modelData.v; hot: 0.9; hotColor: Theme.red } }
                         UiCaption { visible: !p.small; text: card.modelData.sub; Layout.fillWidth: true; elide: Text.ElideRight }
                         Item { Layout.fillHeight: true }
@@ -327,31 +327,31 @@ LazyLoader {
                 readonly property int liveCols: width >= 760 ? 4 : width >= 480 ? 3 : 2
                 ColumnLayout {
                   id: dcol
-                  width: dv.width - (dv.contentHeight > dv.height ? 10 : 0); spacing: 12
+                  width: dv.width - (dv.contentHeight > dv.height ? Math.round(10 * Theme.geo) : 0); spacing: Math.round(12 * Theme.geo)
                   RowLayout {
-                    Layout.fillWidth: true; spacing: 8
+                    Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
                     UiIconButton { visible: !p.split; icon: "caret-left"; size: 24; onClicked: p.detailOpen = false }
-                    Icon { name: p.cur.icon; color: Theme.text; font.pixelSize: 16 }
-                    UiCaption { text: p.detail.title; color: Theme.text; font.pixelSize: Math.round(12 * Theme.scale) }
+                    Icon { name: p.cur.icon; color: Theme.text; font.pixelSize: Theme.tTitle2 }
+                    UiCaption { text: p.detail.title; color: Theme.text; font.pixelSize: Theme.tBody }
                     Item { Layout.fillWidth: true }
                     UiCaption { text: p.detail.sub; Layout.maximumWidth: dv.width * 0.6; elide: Text.ElideRight }
                   }
                   RowLayout {   // hero
-                    spacing: 6
+                    spacing: Math.round(6 * Theme.geo)
                     UiNum { text: p.cur.num; size: Math.round((p.small ? 34 : p.tight ? 44 : 64) * Theme.scale); color: p.cur.v > 0.9 ? Theme.red : Theme.text }
-                    UiCaption { text: p.cur.unit; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: p.small ? 4 : 10 }
+                    UiCaption { text: p.cur.unit; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: p.small ? Math.round(4 * Theme.geo) : Math.round(10 * Theme.geo) }
                     Item { Layout.fillWidth: true }
-                    UiCaption { text: p.cur.sub; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 10 }
+                    UiCaption { text: p.cur.sub; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: Math.round(10 * Theme.geo) }
                   }
                   Repeater {   // graphs: the first one is tall, the rest slimmer
                     model: p.detail.graphs.length
                     ColumnLayout {
                       required property int index
                       readonly property var modelData: p.detail.graphs[index] || ({ label: "", s: [] })
-                      Layout.fillWidth: true; spacing: 6
+                      Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
                       UiCaption { text: modelData.label }
                       DotGraph {
-                        Layout.fillWidth: true; Layout.preferredHeight: index === 0 ? Math.max(110, Math.min(260, p.height * 0.24)) : 70
+                        Layout.fillWidth: true; Layout.preferredHeight: index === 0 ? Math.max(Math.round(110 * Theme.geo), Math.min(Math.round(260 * Theme.geo), p.height * 0.24)) : Math.round(70 * Theme.geo)
                         rev: Tasks.rev; series: modelData.s; series2: modelData.s2 || []
                         pitch: p.small || p.tight ? 5 : 6; dot: p.small || p.tight ? 3 : 4
                       }
@@ -359,18 +359,18 @@ LazyLoader {
                   }
                   ColumnLayout {   // memory: In use / Cached / Free in one dotted bar
                     visible: !!p.detail.bar
-                    Layout.fillWidth: true; spacing: 6
+                    Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
                     UiCaption { text: "Composition" }
                     UiComposeBar { Layout.fillWidth: true; segments: p.detail.bar ? p.detail.bar.segs : [] }
                     RowLayout {
-                      spacing: 18
+                      spacing: Math.round(18 * Theme.geo)
                       Repeater {
                         model: p.detail.bar ? p.detail.bar.legend.length : 0
                         RowLayout {
                           required property int index
                           readonly property var modelData: p.detail.bar && p.detail.bar.legend[index] || ["", ""]
-                          spacing: 6
-                          Rectangle { width: 6; height: 6; radius: 3; color: Theme.text; opacity: [1, 0.45, 0.16][index] }
+                          spacing: Math.round(6 * Theme.geo)
+                          Rectangle { width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo); color: Theme.text; opacity: [1, 0.45, 0.16][index] }
                           UiCaption { text: modelData[0] }
                           UiCaption { text: modelData[1]; color: Theme.text }
                         }
@@ -379,13 +379,13 @@ LazyLoader {
                   }
                   UiDotLine { Layout.fillWidth: true }
                   GridLayout {   // live numbers
-                    Layout.fillWidth: true; columns: dv.liveCols; columnSpacing: 20; rowSpacing: 14; uniformCellWidths: true
+                    Layout.fillWidth: true; columns: dv.liveCols; columnSpacing: Math.round(20 * Theme.geo); rowSpacing: Math.round(14 * Theme.geo); uniformCellWidths: true
                     Repeater {
                       model: p.detail.live.length
                       ColumnLayout {
                         required property int index
                         readonly property var modelData: p.detail.live[index] || ["", ""]
-                        Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 3
+                        Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: Math.round(3 * Theme.geo)
                         UiCaption { text: modelData[0] }
                         UiNum { text: modelData[1]; size: Math.round(18 * Theme.scale) }
                       }
@@ -394,13 +394,13 @@ LazyLoader {
                   UiDotLine { visible: p.detail.info.length > 0; Layout.fillWidth: true }
                   GridLayout {   // facts
                     visible: p.detail.info.length > 0
-                    Layout.fillWidth: true; columns: dv.width >= 640 ? 2 : 1; columnSpacing: 36; rowSpacing: 6; uniformCellWidths: true
+                    Layout.fillWidth: true; columns: dv.width >= 640 ? 2 : 1; columnSpacing: Math.round(36 * Theme.geo); rowSpacing: Math.round(6 * Theme.geo); uniformCellWidths: true
                     Repeater {
                       model: p.detail.info.length
                       RowLayout {
                         required property int index
                         readonly property var modelData: p.detail.info[index] || ["", ""]
-                        Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 8
+                        Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: Math.round(8 * Theme.geo)
                         UiCaption { text: modelData[0] }
                         Item { Layout.fillWidth: true }
                         UiCaption { text: modelData[1]; color: Theme.text; Layout.maximumWidth: dv.width * 0.3; elide: Text.ElideRight }
@@ -409,27 +409,27 @@ LazyLoader {
                   }
                   ColumnLayout {   // CPU: per core, the load and the clock
                     visible: p.detail.cores
-                    Layout.fillWidth: true; spacing: 8
+                    Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
                     UiDotLine { Layout.fillWidth: true }
                     UiCaption { text: "Cores  " + Tasks.cores.length }
                     GridLayout {
                       Layout.fillWidth: true
-                      columns: Math.max(1, Math.min(4, Math.floor(dv.width / 230))); columnSpacing: 20; rowSpacing: 6
+                      columns: Math.max(1, Math.min(4, Math.floor(dv.width / 230))); columnSpacing: Math.round(20 * Theme.geo); rowSpacing: Math.round(6 * Theme.geo)
                       Repeater {
                         model: Tasks.cores.length
                         RowLayout {
                           required property int index
-                          Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 6
-                          UiCaption { Layout.preferredWidth: 16; text: index; horizontalAlignment: Text.AlignRight }
-                          Item { Layout.fillWidth: true; implicitHeight: 4
+                          Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: Math.round(6 * Theme.geo)
+                          UiCaption { Layout.preferredWidth: Math.round(16 * Theme.geo); text: index; horizontalAlignment: Text.AlignRight }
+                          Item { Layout.fillWidth: true; implicitHeight: Math.round(4 * Theme.geo)
                             DotMeter { anchors.verticalCenter: parent.verticalCenter; fit: parent.width; dotSize: 3; gap: 2; value: Tasks.cores[index] || 0; hot: 0.9; hotColor: Theme.red } }
-                          UiCaption { Layout.preferredWidth: 26; text: Math.round((Tasks.cores[index] || 0) * 100) + "%"; color: Theme.text; horizontalAlignment: Text.AlignRight }
-                          UiCaption { Layout.preferredWidth: 52; text: (p.sd.freq && p.sd.freq[index] ? (p.sd.freq[index] / 1000).toFixed(2) : "-") + " G"; horizontalAlignment: Text.AlignRight }
+                          UiCaption { Layout.preferredWidth: Math.round(26 * Theme.geo); text: Math.round((Tasks.cores[index] || 0) * 100) + "%"; color: Theme.text; horizontalAlignment: Text.AlignRight }
+                          UiCaption { Layout.preferredWidth: Math.round(52 * Theme.geo); text: (p.sd.freq && p.sd.freq[index] ? (p.sd.freq[index] / 1000).toFixed(2) : "-") + " G"; horizontalAlignment: Text.AlignRight }
                         }
                       }
                     }
                   }
-                  Item { implicitHeight: 8 }
+                  Item { implicitHeight: Math.round(8 * Theme.geo) }
                 }
               }
             }

@@ -10,7 +10,7 @@ Item {
   property var inst: null
   property string caption: ""
   readonly property bool awake: Desk.awake
-  readonly property int pad: 12
+  readonly property int pad: Math.round(12 * Theme.geo)
   default property alias content: body.data
   readonly property alias body: body
   Rectangle {

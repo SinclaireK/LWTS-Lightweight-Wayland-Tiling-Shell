@@ -10,6 +10,8 @@ import qs.core
 Singleton {
   id: root
   property bool want: false         // LockScreen follows this
+  property bool saverActive: false  // ScreenSaver follows this
+  property bool saverPreview: false // true = triggered via Preview button (do not lock on dismiss)
   readonly property real anim: ({ fast: 0.7, normal: 1, calm: 1.4 })[Prefs.get("lock_anim", "normal")] || 1   // Settings -> Lock screen -> Animation: scales every lock timing
   property bool veil: false         // after a password unlock: a blurred veil (overlays/LockFade.qml) fades out over the returning windows
   Timer { running: root.veil; interval: 3000; onTriggered: root.veil = false }   // safety: never leave the veil up
@@ -70,13 +72,14 @@ done`
   function startOpening() { openK = 1; openF = 1 }
   function lock(instant) {   // instant (boot, sleep, screen off): nobody watches the opening, the session lock engages at once
     if (want || pre) return
+    saverActive = false; saverPreview = false
     animDone = false; surfaceDrew = false
     bk.enabled = false; bf.enabled = false; openK = 0; openF = 0; bk.enabled = true; bf.enabled = true
     if (Motion.off || instant === true) { openK = openF = 1; want = true } else pre = true
   }
   function surfaceReady() { surfaceDrew = true; if (animDone || !pre) pre = false }
   Timer { running: root.pre; interval: 1500 + 1000 * root.anim * Motion.slowmo; onTriggered: { root.pre = false; root.startOpening(); root.want = true } }   // never leave the overlay up
-  function unlocked() { want = false; locked = false; pre = false }
+  function unlocked() { want = false; locked = false; pre = false; saverActive = false; saverPreview = false }
 
   IpcHandler {
     target: "lock"

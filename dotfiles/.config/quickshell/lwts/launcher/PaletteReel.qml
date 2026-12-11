@@ -10,7 +10,7 @@ Item {   // cards slide under a fixed marker in the middle; the one under the ma
   property var items: []
   property int selected: 0
   property real pos: 0
-  readonly property bool cursor: pk.kind !== "" && pk.row === rowIdx && !pk.onSwitch
+  readonly property bool cursor: pk.kind !== "" && pk.row === rowIdx && !pk.onSwitch && !pk.onTools
   readonly property real step: 216
   // The reel is endless: the cards run in a circle (a card's place is its index minus `pos`, wrapped), so the last card is next to the first.
   // `tgt` is where the animation is going; it only grows, so a fast scroll never turns back, `selected` (index) is kept by the picker.
@@ -44,7 +44,7 @@ Item {   // cards slide under a fixed marker in the middle; the one under the ma
       required property var modelData
       readonly property real d: { const n = rl.items.length, v = index - rl.pos; return n > 0 ? v - n * Math.round(v / n) : v }
       readonly property real ad: Math.abs(d)
-      width: 200; height: 112
+      width: Math.round(200 * Theme.geo); height: Math.round(112 * Theme.geo)
       x: rl.width / 2 - width / 2 + d * rl.step
       y: 6
       visible: ad < rl.width / rl.step / 2 + 1
@@ -61,10 +61,25 @@ Item {   // cards slide under a fixed marker in the middle; the one under the ma
         }
         Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"
                     border.width: rl.cursor && rl.selected === slot.index ? 2 : 1; border.color: rl.cursor && rl.selected === slot.index ? Theme.accent : Theme.line }
+        Rectangle {   // the baked-in default wallpapers (wallgen.py, one pair per palette family) are labelled
+          readonly property bool isDef: slot.isWall && String(slot.modelData).indexOf("/.local/share/lwts/wallpapers/") >= 0
+          visible: isDef; x: 6; y: parent.height - height - 6; width: tag.implicitWidth + Math.round(12 * Theme.geo); height: Math.round(16 * Theme.geo); radius: Math.round(4 * Theme.geo)
+          color: Qt.rgba(0, 0, 0, 0.62); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.28)
+          Text { id: tag; anchors.centerIn: parent; text: "DEFAULT"; color: "#f2f2f2"; font.family: Theme.label; font.pixelSize: Theme.tCaption; font.letterSpacing: 1 }
+        }
+      }
+      Rectangle {   // the APPLIED card: a frame around it (the cursor card has its own accent outline), a short pulse when it is applied
+        id: ring
+        readonly property bool on: pk.isApplied(slot.modelData)
+        visible: on; anchors.fill: parent; anchors.margins: -4; radius: Theme.radius + Math.round(4 * Theme.geo); color: "transparent"
+        border.width: 2; border.color: Theme.text
+        Connections { target: pk; function onApplyFlashChanged() { if (ring.on) pulse.restart() } }
+        SequentialAnimation { id: pulse
+          NumberAnimation { target: ring; property: "scale"; from: 1.06; to: 1; duration: Motion.dropOpen; easing.type: Easing.OutCubic } }
       }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pk.cardClicked(rl.rowIdx, slot.index) }
     }
   }
-  Rectangle { x: parent.width / 2 - 1; y: 0; width: 2; height: 5; radius: 1; color: Theme.accent; opacity: rl.cursor ? 1 : 0.35 }   // the marker
-  Rectangle { x: parent.width / 2 - 1; y: parent.height - 5; width: 2; height: 5; radius: 1; color: Theme.accent; opacity: rl.cursor ? 1 : 0.35 }
+  Rectangle { x: parent.width / 2 - 1; y: 0; width: 2; height: Math.round(5 * Theme.geo); radius: 1; color: Theme.accent; opacity: rl.cursor ? 1 : 0.35 }   // the marker
+  Rectangle { x: parent.width / 2 - 1; y: parent.height - 5; width: 2; height: Math.round(5 * Theme.geo); radius: 1; color: Theme.accent; opacity: rl.cursor ? 1 : 0.35 }
 }

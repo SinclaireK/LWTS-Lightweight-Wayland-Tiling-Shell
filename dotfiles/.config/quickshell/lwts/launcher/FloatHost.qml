@@ -29,7 +29,17 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.namespace: "waybar"
   BackgroundEffect.blurRegion: Prefs.blurOn ? blurRgn : null   // a plate here: all corners round
-  Region { id: blurRgn; item: host.launcherDrop ? host.launcherDrop.body : null; radius: host.launcherDrop ? host.launcherDrop.r : 0 }
+  // An EMPTY region makes niri blur the WHOLE surface (the "waybar" layer-rule has blur on): on the first frames of an open the plate's body
+  // is still 0 px and the full screen flashed blurred (user 2026-11-26: "the shell flickers when Spotlight opens"). Same fix as Bar.qml:
+  // until the body has a size, keep a 1 px region in the corner.
+  Region {
+    id: blurRgn
+    readonly property Item d: host.launcherDrop
+    readonly property bool ok: !!d && d.opened && d.body.width > 1 && d.body.height > 1
+    item: ok ? d.body : null
+    radius: d ? d.r : 0
+    width: ok ? 0 : 1; height: width
+  }
   WlrLayershell.keyboardFocus: grab ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None   // see Bar.qml: OnDemand needs a click on niri
   mask: Region { item: host.launcherDrop; Region { item: host.catchClicks ? catcher : null } }
   MouseArea { id: catcher; anchors.fill: parent; z: -1; acceptedButtons: Qt.AllButtons; onPressed: host.clickedAway() }

@@ -6,6 +6,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 Singleton {
   id: root
@@ -39,7 +40,7 @@ Singleton {
   function toggleLine(id, line) {   // flip "[ ]" <-> "[x]" on one line
     const n = get(id); if (!n) return;
     const ls = n.text.split("\n"), m = ls[line] && ls[line].match(/^(\s*)\[( |x|X)\](.*)$/); if (!m) return;
-    ls[line] = m[1] + "[" + (m[2] === " " ? "x" : " ") + "]" + m[3]; setText(id, ls.join("\n")); flush()
+    ls[line] = m[1] + "[" + (m[2] === " " ? "x" : " ") + "]" + m[3]; setText(id, ls.join("\n")); flush(); Sounds.play("task-check")
   }
   function writeNow(id, text) {
     if (!writers[id]) writers[id] = fileComp.createObject(root, { path: dir + "/" + id + "/" + id + ".md" })

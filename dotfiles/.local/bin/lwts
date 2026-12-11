@@ -79,11 +79,14 @@ local function shell_alive() return ok("pgrep -x qs") or ok("pgrep -x quickshell
 local function reload()
   local before = #log_lines()
   if not shell_alive() then die("the shell is not running (start: niri msg action spawn -- qs -c lwts -d)") end
-  local out = sh("qs -c lwts ipc call shell reload"); local bad_ipc = not ok("qs -c lwts ipc show")
-  if bad_ipc or out:find("Not ready") or out:find("rror") then
+  local out = sh("qs -c lwts ipc call shell reload")
+  if out:find("Not ready") or out:find("rror") then
     print("reload FAILED: IPC not answering (" .. (out:gsub("%s+$", "")):sub(1, 120) .. "); try: lwts restart"); return 1
   end
   os.execute("sleep 3")
+  if not ok("qs -c lwts ipc show") then
+    print("reload FAILED: IPC stuck after reload; try: lwts restart"); return 1
+  end
   local bad = problems(log_lines(), before)
   if #bad == 0 then print("reload ok: no new warnings or errors"); return 0 end
   local seen, n = {}, 0
@@ -95,14 +98,15 @@ end
 -- Autostart runs the shell as `bash -c "qs -c lwts || qs -c rice || ..."`: kill only the shell and that wrapper starts the OLD
 -- shell (qs -c rice) next to the new one = two bars. So: stop the wrapper first, then the shell, then start LWTS.
 local function restart()
+  local qsCmd = ok("command -v lwts-qs") and "lwts-qs -d" or "qs -c lwts -d"   -- lwts-qs: no THP, 2 malloc arenas (RAM diet)
   for pid, args in sh("ps -eo pid=,args="):gmatch("%s*(%d+)%s+([^\n]*)") do
     if args:find("qs -c lwts ||", 1, true) and args:find("bash", 1, true) then os.execute("kill " .. pid) end
   end
-  os.execute("pkill -x qs; pkill -x quickshell; sleep 1")   -- a shell that respawned itself runs as `quickshell`, not `qs`: it survived and gave two bars
+  os.execute("pkill -x qs; pkill -x quickshell; pkill -x gpu-screen-reco; sleep 1")   -- Clips' recorder outlives a killed qs (orphans piled up, 12 = stutter 2026-12-08); the new shell starts a fresh one   -- a shell that respawned itself runs as `quickshell`, not `qs`: it survived and gave two bars
   if os.execute("command -v niri >/dev/null 2>&1") == 0 then   -- Niri session: spawn through the compositor
-    os.execute("niri msg action spawn -- qs -c lwts -d >/dev/null")
+    os.execute("niri msg action spawn -- " .. qsCmd .. " >/dev/null")
   else
-    os.execute("hyprctl eval 'hl.dispatch(hl.dsp.exec_cmd(\"qs -c lwts -d\"))' >/dev/null")
+    os.execute("hyprctl eval 'hl.dispatch(hl.dsp.exec_cmd(\"" .. qsCmd .. "\"))' >/dev/null")
   end
   os.execute("sleep 3")
   local n = tonumber(sh("pgrep -c -x 'qs|quickshell'"):match("%d+")) or 0
@@ -138,6 +142,7 @@ end
 local function status()
   local host = (io.open("/etc/hostname") and io.open("/etc/hostname"):read("*l") or "?"):gsub("%s+", "")
   print("== lwts status  " .. os.date("%F %H:%M") .. "  host " .. host)
+  if host ~= "host" then print("! not the desktop (host): paths and tools below are for host") end
   local alive = shell_alive()
   local mem = alive and sh("ps -o rss= -C qs | head -1"):gsub("%s+", "") or ""
   local nq = tonumber(sh("pgrep -cx qs"):match("%d+")) or 0

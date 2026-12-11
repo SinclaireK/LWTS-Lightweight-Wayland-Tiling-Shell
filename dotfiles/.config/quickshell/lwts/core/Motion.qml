@@ -6,12 +6,12 @@ import QtQuick
 import Quickshell
 
 Singleton {
-  readonly property bool off: Theme.game || Prefs.motion === "off"
+  readonly property bool off: Theme.game || Prefs.motion === "off" || Prefs.animScale <= 0   // appearance.anim_scale = 0 -> instant
   property real hz: 0   // highest refresh rate among the outputs (set by services/NiriConf.qml); 0 = not known yet
   readonly property bool smooth: hz >= 90
   readonly property bool calm: !smooth   // no overshoot
   readonly property real slowmo: Math.max(1, Number(Prefs.get("motion_slowmo", 1)) || 1)   // test knob (settings.toml motion_slowmo = 4): every animation x4 slower, to look at it
-  readonly property real speed: (smooth ? 1 : 0.75) * slowmo
+  readonly property real speed: (smooth ? 1 : 0.75) * slowmo * Prefs.animScale   // anim_scale: ONE knob for every duration
   readonly property real bounce: 1.1
   readonly property int duration: off ? 0 : Math.round(150 * speed)
   readonly property int type: Easing.BezierSpline
@@ -30,10 +30,12 @@ Singleton {
   // 4. Sizes: fast 100-150 ms (hover, press), normal 200-300 ms (panel, page), slow 320-400 ms (screen-sized: lock, launcher). Nothing > 500 ms.
   // 5. A new motion may start only after the window drew its first frames (heavy first frame never eats the motion), and a reversal continues from the current value.
   readonly property real frame: 1000 / (hz > 0 ? hz : 60)
-  function fit(ms) { return off ? 0 : Math.round(Math.max(1, Math.round(ms / frame)) * frame) }
-  readonly property int fast: fit(130 * slowmo)
-  readonly property int normal: fit(250 * slowmo)
-  readonly property int slow: fit(340 * slowmo)
+  function fit(ms) { const k = ms * Prefs.animScale; return off ? 0 : Math.round(Math.max(1, Math.round(k / frame)) * frame) }
+  // spec durations (style sheet --dur-*): instant 80, fast 140, base 220, slow 320
+  readonly property int instant: fit(80 * slowmo)
+  readonly property int fast: fit(140 * slowmo)
+  readonly property int normal: fit(220 * slowmo)
+  readonly property int slow: fit(320 * slowmo)
   readonly property var enterCurve: [0.05, 0.7, 0.1, 1, 1, 1]    // decelerate: something appears / grows
   readonly property var exitCurve: [0.3, 0, 0.8, 0.15, 1, 1]     // accelerate: something leaves the screen
   readonly property var fadeCurve: [0.4, 0, 0.2, 1, 1, 1]       // opacity cross-fades: symmetric. The decelerate curve is for MOVEMENT only: on opacity it pops (70 % in the first 10 % of the time, measured)

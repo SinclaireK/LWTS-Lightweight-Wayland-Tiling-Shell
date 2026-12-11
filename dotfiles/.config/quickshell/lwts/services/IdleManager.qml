@@ -16,6 +16,12 @@ Scope {
   function mins(k, d) { return Number(Prefs.get(key(k), onBat ? Math.min(d, 5) : d)) }
 
   IdleMonitor {
+    timeout: Number(Prefs.get("screensaver_after", 0)) * 60
+    enabled: root.allowed && Number(Prefs.get("screensaver_after", 0)) > 0 && !Lock.locked && !Lock.want && !Lock.saverActive
+    respectInhibitors: true
+    onIsIdleChanged: if (isIdle) { Lock.saverPreview = false; Lock.saverActive = true }
+  }
+  IdleMonitor {
     timeout: root.mins("idle_lock", 15) * 60
     enabled: root.allowed && root.mins("idle_lock", 15) > 0
     respectInhibitors: true
@@ -25,7 +31,10 @@ Scope {
     timeout: root.mins("idle_screen", 16) * 60
     enabled: root.allowed && root.mins("idle_screen", 16) > 0
     respectInhibitors: true
-    onIsIdleChanged: if (isIdle) { Lock.lock(true); Compositor.powerOffMonitors() }   // a dark screen is always a locked one; niri wakes the monitors on input
+    onIsIdleChanged: {   // a dark screen is always a locked one; niri wakes the monitors on input. The curtain fades out first, in after the wake
+      if (isIdle) Curtain.close("screen", () => { Lock.lock(true); Compositor.powerOffMonitors() })
+      else if (Curtain.why === "screen") Curtain.open(Curtain.then ? 0 : Curtain.wakeDelay, Curtain.wakeMs)   // input during the fade: back at once, no lock
+    }
   }
   IdleMonitor {
     timeout: root.mins("idle_sleep", 90) * 60

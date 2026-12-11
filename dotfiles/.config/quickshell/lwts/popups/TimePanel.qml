@@ -14,11 +14,11 @@ FocusScope {
   readonly property bool wantsKeys: true
   signal closeMe()
   signal page(int d)   // Tab / Shift+Tab: the launcher steps its pages (Quick settings, Notifications, Notes)
-  readonly property int bodyW: 617
-  readonly property int bodyH: 420
+  readonly property int bodyW: Math.round(617 * Theme.geo)
+  readonly property int bodyH: Math.round(420 * Theme.geo)
   implicitWidth: bodyW
   implicitHeight: bodyH
-  readonly property real dropWidth: implicitWidth + 24   // Popups: 12 px margin each side
+  readonly property real dropWidth: implicitWidth + Math.round(12 * Theme.geo)   // Popups: Popups host.pad (6) each side
   readonly property bool keepOpen: tab === "notes"   // typing in Notes: the drop must not close when the cursor wanders off (Popups: leave timer)
   property string tab: "notif"   // notif | notes; set by the launcher header's page switch
   property date day: new Date()   // the day picked in the calendar: the Today block shows it
@@ -49,18 +49,18 @@ FocusScope {
     id: notifPage
     anchors.fill: parent
     visible: p.tab === "notif"
-    spacing: 12
+    spacing: Math.round(12 * Theme.geo)
     NotifCenter {
       id: center
-      Layout.preferredWidth: 340; Layout.fillHeight: true; Layout.alignment: Qt.AlignTop
+      Layout.preferredWidth: Math.round(340 * Theme.geo); Layout.fillHeight: true; Layout.alignment: Qt.AlignTop
       showHeader: false
       opacity: p.k1 * p.tabK; transform: Translate { y: (1 - p.k1 * p.tabK) * 8 }
       onCloseMe: p.closeMe()
     }
     Rectangle { Layout.fillHeight: true; Layout.preferredWidth: 1; color: Theme.line; opacity: p.k2 }   // hairline between the two
     ColumnLayout {   // right: the month, then today's classes and the weather
-      Layout.preferredWidth: 252; Layout.fillHeight: true; Layout.alignment: Qt.AlignTop
-      spacing: 8
+      Layout.preferredWidth: Math.round(252 * Theme.geo); Layout.fillHeight: true; Layout.alignment: Qt.AlignTop
+      spacing: Math.round(8 * Theme.geo)
       opacity: p.k3 * p.tabK; transform: Translate { y: (1 - p.k3 * p.tabK) * 8 }
       CalendarPanel { cellW: 34; cellH: 20; Layout.fillWidth: true; selected: p.day; marks: agenda.item ? agenda.item.marks : ({}); onPicked: d => p.day = d }
       UiDotLine { Layout.fillWidth: true; visible: agenda.visible }

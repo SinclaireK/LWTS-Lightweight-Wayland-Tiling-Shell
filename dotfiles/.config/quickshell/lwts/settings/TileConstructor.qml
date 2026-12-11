@@ -98,26 +98,26 @@ Item {
   Column {
     id: col
     width: parent.width
-    spacing: 10
+    spacing: Math.round(10 * Theme.geo)
 
     Flow {   // presets (settings_spec 2.3): factory + custom, switch with one click; no rename UI yet (no text
              // input widget in this menu to drive it from) - custom presets get an auto name, delete only.
       width: parent.width
-      spacing: 6
+      spacing: Math.round(6 * Theme.geo)
       Repeater {
         model: Tiles.presets
         Row {
           required property var modelData
           spacing: 2
           Rectangle {
-            width: label.implicitWidth + 16; height: 24
+            width: label.implicitWidth + Math.round(16 * Theme.geo); height: Math.round(24 * Theme.geo)
             radius: Theme.radiusCtl; color: "transparent"; border.width: 1; border.color: Theme.edge
             Label { id: label; anchors.centerIn: parent; text: parent.parent.modelData.label }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Tiles.applyPreset(parent.parent.modelData.id) }
           }
           MouseArea {   // custom presets only: delete
             visible: root.isCustom(modelData.id)
-            width: 18; height: 24
+            width: Math.round(18 * Theme.geo); height: Math.round(24 * Theme.geo)
             cursorShape: Qt.PointingHandCursor
             onClicked: Tiles.deleteCustomPreset(modelData.id)
             Icon { anchors.centerIn: parent; name: "x"; color: Theme.dim }
@@ -125,7 +125,7 @@ Item {
         }
       }
       Rectangle {   // + save current layout as a new preset
-        width: saveLabel.implicitWidth + 16; height: 24
+        width: saveLabel.implicitWidth + Math.round(16 * Theme.geo); height: Math.round(24 * Theme.geo)
         radius: Theme.radiusCtl; color: "transparent"; border.width: 1; border.color: Theme.edge
         Label { id: saveLabel; anchors.centerIn: parent; text: "+ Save current" }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -136,11 +136,11 @@ Item {
     Item {   // the grid: exactly what Super+Space renders, rows you can drag tiles between
       id: grid
       width: parent.width
-      height: rowsCol.height + (root.activeCount === 0 ? 56 : 0)
+      height: rowsCol.height + (root.activeCount === 0 ? Math.round(56 * Theme.geo) : 0)
       Column {
         id: rowsCol
         width: parent.width
-        spacing: 6
+        spacing: Math.round(6 * Theme.geo)
         Repeater {
           id: rowsRep
           model: root.rows
@@ -149,12 +149,12 @@ Item {
             required property var modelData
             required property int index
             readonly property int rowStart: { let n = 0; for (let r = 0; r < index; r++) n += root.rows[r].length; return n }
-            width: rowsCol.width; height: tilesRow.height + 10
+            width: rowsCol.width; height: tilesRow.height + Math.round(10 * Theme.geo)
             radius: Theme.radiusCard; color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.04)
             property alias tilesRep: tilesRep
             Row {
               id: tilesRow
-              x: 5; y: 5; width: parent.width - 10; spacing: 6
+              x: 5; y: 5; width: parent.width - Math.round(10 * Theme.geo); spacing: Math.round(6 * Theme.geo)
               readonly property int totalSlots: rowVis.modelData.reduce((a, t) => a + t.slots, 0)
               readonly property real unit: (width - spacing * (rowVis.modelData.length - 1)) / Math.max(1, totalSlots)
               Repeater {
@@ -203,9 +203,9 @@ Item {
                     visible: cellHover.hovered && !root.dragId
                     anchors { top: parent.top; right: parent.right; margins: 2 }
                     spacing: 2
-                    MouseArea { width: 16; height: 16; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tiles.toggleWide(cell.modelData.id)
+                    MouseArea { width: Math.round(16 * Theme.geo); height: Math.round(16 * Theme.geo); hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tiles.toggleWide(cell.modelData.id)
                                 Icon { anchors.centerIn: parent; name: "arrows-out-simple"; color: parent.containsMouse ? Theme.accent : Theme.dim } }
-                    MouseArea { width: 16; height: 16; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tiles.removeTile(cell.modelData.id)
+                    MouseArea { width: Math.round(16 * Theme.geo); height: Math.round(16 * Theme.geo); hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tiles.removeTile(cell.modelData.id)
                                 Icon { anchors.centerIn: parent; name: "x"; color: parent.containsMouse ? Theme.red : Theme.dim } }
                   }
                 }
@@ -217,7 +217,7 @@ Item {
       Rectangle {   // empty grid: a place to drop the first tile
         visible: root.activeCount === 0
         anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: 56; radius: Theme.radiusCard; color: "transparent"; border.width: 1; border.color: Theme.line
+        height: Math.round(56 * Theme.geo); radius: Theme.radiusCard; color: "transparent"; border.width: 1; border.color: Theme.line
       }
       Rectangle {   // where the dragged tile lands
         id: bar
@@ -231,7 +231,7 @@ Item {
       width: parent.width
       wrapMode: Text.WordWrap
       color: root.grabbed ? Theme.accent : Theme.dim
-      font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale)
+      font.family: Theme.font; font.pixelSize: Theme.tBody
       text: root.grabbed ? "Moving: ← ↑ → ↓ move · 1-9 exact place · Enter / Esc drop · Delete remove"
                          : "Order of the launcher items (Text / Widget is set in Toggles and Info). Keyboard: ← ↑ → ↓ pick · Space grab · W text / widget · Delete remove · Enter on a bank tile adds it. Mouse: drag, a click only selects."
     }
@@ -239,12 +239,12 @@ Item {
     Column {   // bank: tiles that are off; click or drag them into the grid
       id: bankCol
       width: parent.width
-      spacing: 4
+      spacing: Math.round(4 * Theme.geo)
       visible: root.bankIds.length > 0 || root.dragId !== ""
-      Label { text: root.dragId && root.overBank ? "Drop here to remove" : "Bank"; color: root.dragId && root.overBank ? Theme.red : Theme.dim; font.weight: Font.DemiBold; font.pixelSize: Math.round(11 * Theme.scale) }
+      Label { text: root.dragId && root.overBank ? "Drop here to remove" : "Bank"; color: root.dragId && root.overBank ? Theme.red : Theme.dim; font.pixelSize: Theme.tBody }
       Flow {
         width: parent.width
-        spacing: 6
+        spacing: Math.round(6 * Theme.geo)
         Repeater {
           model: root.bankIds
           Item {
@@ -253,8 +253,8 @@ Item {
             required property int index
             readonly property int flatIdx: root.activeCount + index
             readonly property var t: Tiles.all[modelData]
-            width: Math.ceil(bankText.advanceWidth) + 62; height: 30   // whole name + the "+" (no elided labels)
-            TextMetrics { id: bankText; font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale); text: bt.t.label() }
+            width: Math.ceil(bankText.advanceWidth) + Math.round(62 * Theme.geo); height: Math.round(30 * Theme.geo)   // whole name + the "+" (no elided labels)
+            TextMetrics { id: bankText; font.family: Theme.font; font.pixelSize: Theme.tBody; text: bt.t.label() }
             opacity: root.dragId === modelData ? 0.35 : 1
             Tile {
               anchors.fill: parent
@@ -262,7 +262,7 @@ Item {
               icon: bt.t.icon; label: bt.t.label(); on: false
               focused: root.focusIndex === bt.flatIdx
             }
-            Icon { anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 6 } name: "plus"; color: Theme.dim }
+            Icon { anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: Math.round(6 * Theme.geo) } name: "plus"; color: Theme.dim }
             MouseArea {
               id: bdrag
               anchors.fill: parent
@@ -339,12 +339,12 @@ Item {
     visible: root.dragId !== ""
     z: 50
     x: root.ghostAt.x - width / 2; y: root.ghostAt.y - height / 2
-    width: 150; height: Math.round(34 * Theme.scale); radius: Theme.radius
+    width: Math.round(150 * Theme.geo); height: Math.round(34 * Theme.scale); radius: Theme.radius
     color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.95); border.width: 1; border.color: Theme.accent
-    Row { anchors.centerIn: parent; spacing: 7
+    Row { anchors.centerIn: parent; spacing: Math.round(7 * Theme.geo)
           Icon { name: root.dragId && Tiles.all[root.dragId] ? Tiles.all[root.dragId].icon : ""; color: Theme.accent }
           Label { text: root.dragId && Tiles.all[root.dragId] ? Tiles.all[root.dragId].label() : "" } }
   }
 
-  component Label: Text { color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale) }
+  component Label: Text { color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody }
 }

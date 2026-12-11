@@ -10,7 +10,7 @@ import qs.services
 
 Singleton {
   id: root
-  property string kind: ""        // volume | mic | micvol | layout | caps | brightness
+  property string kind: ""        // volume | mic | micvol | layout | caps | brightness | workspace
   property bool shown: false
   property bool caps: false
   property real brightness: 0     // 0..1, laptop backlight
@@ -39,7 +39,12 @@ Singleton {
     function onMicMutedChanged() { root.pop("mic") }
     function onMicVolumeChanged() { root.pop("micvol") }
   }
-  Connections { target: Keyboard; function onCurrentChanged() { root.pop("layout") } }
+  // a window with its own layout switches it when it gets focus (workspace switch, click): no layout OSD then, it would cover the
+  // workspace dots; only a layout change with no focus change in the last 400 ms is the user's own switch (user 2026-11-26)
+  property real focusAt: 0
+  Connections { target: Compositor; function onFocusedWindowIdChanged() { root.focusAt = Date.now() } }
+  Connections { target: Keyboard; function onCurrentChanged() { if (Date.now() - root.focusAt > 400) root.pop("layout") } }
+  Connections { target: Compositor; function onFocusedWorkspaceIdChanged() { root.focusAt = Date.now(); root.pop("workspace") } }   // workspace switch: dots only, on the focused monitor (Osd.qml targets it)   // workspace switch: dots only (user 2026-11-26), on the focused monitor (Osd.qml targets it)
 
   // niri's IPC has no caps state and a Caps_Lock bind would eat the key (games never saw it): read the keyboard
   // LED in-process. sysfs sends no inotify, so a light 250 ms re-read; stopped in game mode (no OSD there anyway)
@@ -61,7 +66,7 @@ Singleton {
       if (!first) root.pop("caps");
     }
   }
-  Timer { interval: 250; repeat: true; running: root.capsPath !== "" && !Theme.playing; onTriggered: capsFile.reload() }
+  Timer { interval: 60; repeat: true; running: root.capsPath !== "" && !Theme.playing; onTriggered: capsFile.reload() }   // was 250 ms: felt like input lag (user 2026-11-26); one tiny sysfs read, no event exists without the input group
   Process {   // brightnessctl -m: name,class,current,percent%,max - only a real backlight (no-op on the desktop)
     id: lightProc
     command: ["brightnessctl", "-m", "-c", "backlight"]

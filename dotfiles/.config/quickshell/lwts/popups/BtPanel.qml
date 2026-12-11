@@ -10,7 +10,7 @@ import "panelkeys.js" as PK
 
 ColumnLayout {
   id: p
-  spacing: 6
+  spacing: Math.round(6 * Theme.geo)
   focus: true
   readonly property bool wantsKeys: true
   signal closeMe()
@@ -21,12 +21,12 @@ ColumnLayout {
   readonly property bool on: !!ad && ad.enabled
   readonly property int nConn: devs.filter(d => d.connected).length
   readonly property int shown: 6
-  component Cap: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
+  component Cap: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
 
   // ---- hero: how many devices are connected; the adapter switch on the right (click or Enter)
   MouseArea {
     id: hero
-    Layout.fillWidth: true; implicitHeight: 44
+    Layout.fillWidth: true; implicitHeight: Math.round(44 * Theme.geo)
     property bool focused: false
     signal act()
     hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -34,9 +34,9 @@ ColumnLayout {
     onAct: if (p.ad) p.ad.enabled = !p.ad.enabled
     Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: hero.focused ? Theme.fillHover : hero.containsMouse ? Theme.fill : "transparent" }
     RowLayout {
-      anchors { fill: parent; leftMargin: 4; rightMargin: 4 } spacing: 6
+      anchors { fill: parent; leftMargin: Math.round(4 * Theme.geo); rightMargin: Math.round(4 * Theme.geo) } spacing: Math.round(6 * Theme.geo)
       UiNum { size: Math.round(32 * Theme.scale); text: p.on ? p.nConn : "OFF"; opacity: p.on ? 1 : 0.35 }
-      Cap { text: p.on ? (p.nConn === 1 ? "device connected" : "devices connected") : "Bluetooth"; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 6 }
+      Cap { text: p.on ? (p.nConn === 1 ? "device connected" : "devices connected") : "Bluetooth"; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: Math.round(6 * Theme.geo) }
       Item { Layout.fillWidth: true }
       UiToggle { on: p.on; enabled: false; focusedChip: hero.focused }
     }
@@ -53,10 +53,10 @@ ColumnLayout {
       onAct: modelData.connected ? modelData.disconnect() : modelData.connect()
     }
   }
-  Cap { visible: p.on && p.devs.length > p.shown; text: "+" + (p.devs.length - p.shown) + " more"; Layout.leftMargin: 4 }
-  Cap { visible: p.on && p.devs.length === 0; text: "No devices yet - press Scan"; Layout.leftMargin: 4 }
+  Cap { visible: p.on && p.devs.length > p.shown; text: "+" + (p.devs.length - p.shown) + " more"; Layout.leftMargin: Math.round(4 * Theme.geo) }
+  Cap { visible: p.on && p.devs.length === 0; text: "No devices yet - press Scan"; Layout.leftMargin: Math.round(4 * Theme.geo) }
   RowLayout {
-    visible: p.on; Layout.fillWidth: true; Layout.rightMargin: 4; spacing: 8
+    visible: p.on; Layout.fillWidth: true; Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(8 * Theme.geo)
     Item { Layout.fillWidth: true }
     UiButton { text: p.ad && p.ad.discovering ? "Scanning…" : "Scan"; on: !!p.ad && p.ad.discovering; onClicked: p.ad.discovering = !p.ad.discovering }
     UiButton { text: "All settings"; onClicked: { p.closeMe(); Quickshell.execDetached(["qs", "-c", "lwts", "ipc", "call", "launcher", "settingsId", "bluetooth"]) } }

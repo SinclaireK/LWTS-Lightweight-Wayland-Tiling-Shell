@@ -83,6 +83,7 @@ Scope {
           Connections { target: root; function onTypedChanged() { if (lc.typed !== root.typed) lc.typed = root.typed } }
         }
       }
+      Rectangle { anchors.fill: parent; color: "black"; opacity: Curtain.k; visible: opacity > 0 }   // the curtain (services/Curtain.qml): the overlay is hidden while locked
     }
   }
 }

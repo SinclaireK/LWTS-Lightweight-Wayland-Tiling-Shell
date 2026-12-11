@@ -13,19 +13,19 @@ Item {
   signal picked(string id)
   signal act()
   readonly property int idx: Math.max(0, stops.findIndex(x => x[0] === current))
-  readonly property real pad: 10
+  readonly property real pad: Math.round(10 * Theme.geo)
   function xAt(i) { return pad + (width - 2 * pad) * i / Math.max(1, stops.length - 1) }
   function nudge(d) { const i = Math.max(0, Math.min(stops.length - 1, idx + (d > 0 ? 1 : -1))); if (i !== idx || dim) picked(stops[i][0]) }
-  implicitHeight: 52
+  implicitHeight: Math.round(52 * Theme.geo)
   Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: Theme.fillHover; opacity: s.focused ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Motion.fast } } }
   Rectangle { x: s.pad; y: 15; width: s.width - 2 * s.pad; height: 2; radius: 1; color: Theme.line }
   Repeater {
     model: s.stops.length
-    Rectangle { required property int index; x: s.xAt(index) - 3; y: 13; width: 6; height: 6; radius: 3; color: index <= s.idx ? Theme.text : Theme.dim }
+    Rectangle { required property int index; x: s.xAt(index) - 3; y: 13; width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo); color: index <= s.idx ? Theme.text : Theme.dim }
   }
   Rectangle {   // the thumb
     id: thumb
-    width: 14; height: 14; radius: 7; y: 9
+    width: Math.round(14 * Theme.geo); height: Math.round(14 * Theme.geo); radius: Math.round(7 * Theme.geo); y: 9
     x: s.xAt(s.idx) - 7
     color: s.dim ? Theme.surface : Theme.text; border.width: s.dim ? 2 : 0; border.color: Theme.text
     Behavior on x { NumberAnimation { duration: Motion.fast; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
@@ -36,7 +36,7 @@ Item {
       required property int index
       text: s.stops[index][1]
       color: index === s.idx ? Theme.text : Theme.dim
-      font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+      font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond
       y: 32
       x: Math.max(0, Math.min(s.width - implicitWidth, s.xAt(index) - implicitWidth / 2))
     }

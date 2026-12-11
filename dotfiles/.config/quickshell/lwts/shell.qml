@@ -13,13 +13,14 @@ import qs.popups
 import qs.desktop
 
 ShellRoot {
-  Component.onCompleted: { NiriConf.apply(); PadCal.start(); Reminders.start(); Modules.ctx = { bar: bar, popups: popups, launcher: launcher } }   // modules (services/Modules.qml) get the shell's objects   // Modules: read <shell>/modules at start   // write ~/.config/niri/lwts.kdl from settings.toml at start (niri includes it)
-  settings.watchFiles: false   // reload by hand
+  Component.onCompleted: { NiriConf.apply(); PadCal.start(); Reminders.start(); Autosort.start(); Modules.ctx = { bar: bar, popups: popups, launcher: launcher } }   // modules (services/Modules.qml) get the shell's objects   // Modules: read <shell>/modules at start   // write ~/.config/niri/lwts.kdl from settings.toml at start (niri includes it)
+  settings.watchFiles: false   // reload by hand: a reload kills the AI chat's running agent mid-turn
   Bar {
     id: bar
-    Launcher { id: launcher; home: bar; floater: floatHost }   // drops live inside the bar window
+    Launcher { id: launcher; home: bar; floater: floatHost; macSettings: macSettings }   // drops live inside the bar window
     Popups { id: popups; bar: bar }
-    Toasts { bar: bar; avoidL: launcher.visible && !launcher.bar.floating ? launcher.edgeL : -1 }
+    SnapDrop { bar: bar }   // snap layouts drawer: a drop out of the bar while a window is dragged onto it (popups/SnapDrop.qml)
+    Toasts { bar: bar }   // Spotlight is a narrow centre drop now: notification pop-ups stay under the clock (no stepping aside, user 2026-11-26)
     // one drop at a time: a bar click / hotkey closes the launcher, the launcher closes a pop-up
     onPanel: (name, x) => { if (name === "time") { popups.close(); launcher.toggleTime(x - bar.margins.left); return }   // the combined time shade is a mode of the launcher drop
                            launcher.close(true); popups.toggle(name, x - bar.margins.left) }
@@ -30,9 +31,10 @@ ShellRoot {
   Connections { target: launcher; function onVisibleChanged() { if (launcher.visible) { popups.close(); if (launcher.bar === bar) bar.grab = true } } }   // bar.grab is shared: closing the pop-up must not take the keyboard from the launcher
   Connections { target: launcher; function onDetails(p) { popups.toggle(p, -1) } }
 
+  Timer { id: reloadTimer; interval: 50; onTriggered: Quickshell.reload(false) }   // let IPC reply cleanly before tearing down ShellRoot (D131)
   IpcHandler {   // re-read the QML in place: unlike pkill + start, the process (and whatever it launched) survives
     target: "shell"
-    function reload(): void { Quickshell.reload(false) }
+    function reload(): void { reloadTimer.restart() }
   }
   IpcHandler {
     target: "panels"
@@ -52,17 +54,52 @@ ShellRoot {
   }
   FloatHost { id: floatHost }   // the launcher on a monitor without the bar
   Osd { bar: bar }
+  ClipPopup {}   // "Roman clip that shi" saved-clip popup (ipc clips popup)
+  ClipLibrary {}  // clip library window: grid + player, ★ Best, trim (overlays/ClipLibrary.qml; Alt+F9, ipc cliplib toggle)
   ScreenshotArea {}   // Mod+Shift+S: drag, capture on release (overlays/ScreenshotArea.qml)
   WindowSwitcher {}   // Alt+Tab (overlays/WindowSwitcher.qml)
+  SnapPreview {}      // frame where a dragged floating window will snap (overlays/SnapPreview.qml; fork niri event)
+  FloatTitlebars {}   // titlebars of floating windows without their own bar (overlays/FloatTitlebars.qml); drag = stub
   // --- what the compositor does not give us on niri (all of it lives here, nothing external): see MIGRATION notes
   WallpaperLayer {}   // the wallpaper (still / video), one background surface per monitor
   DeskHost {}         // desktop widgets (services/Desk.qml, desktop/): one Bottom surface per output that has widgets
   LockScreen {}       // ext-session-lock + PAM; Lock.lock() from the power menu, idle, `qs ipc call lock lock`
   LockFade {}         // fades a veil out over the windows after a password unlock
+  CurtainLayer {}     // black fade in / out: session start, sleep / wake, screen off / on, power off / logout (services/Curtain.qml)
   LockPreview {}      // window with the lock look for tuning: `qs -c lwts ipc call lockpreview toggle`
+  ScreenSaver {}      // idle screen before lock: overlays/ScreenSaver.qml
+  IpcHandler {   // Mod+Y: `qs -c lwts ipc call floatmode toggle` (services/FloatMode.qml)
+    target: "floatmode"
+    function toggle(): void { FloatMode.toggle() }
+    function status(): string { return FloatMode.current ? "float" : "scroll" }
+    function maximize(): void { const w = Compositor.windows[Compositor.focusedWindowId]; if (w && w.is_floating) FloatMode.toggleMax(w) }   // the titlebar button, for the focused window
+  }
+  IpcHandler {
+    target: "screensaver"
+    function start(): void { Lock.saverPreview = false; Lock.saverActive = true }
+    function preview(): void { Lock.saverPreview = true; Lock.saverActive = true }
+    function stop(): void { Lock.saverActive = false; Lock.saverPreview = false }
+    function toggle(): void { if (Lock.saverActive) stop(); else start() }
+  }
   CastPicker {}       // screen-share picker: overlays/CastPicker.qml, fed by ~/.local/bin/lwts-portal over a socket
   PolkitDialog {}     // polkit agent: the password dialog for pkexec and GUI apps
   // DialogHost {}    // Yes/No dialogs for scripts (overlays/DialogHost.qml + services/Prompt.qml): unfinished, the singleton is not created inside this shell; only Game Mode needed it
+  MacSettings { id: macSettings }   // MOCK: Settings as the macOS System Settings window (overlays/MacSettings.qml), layout only
+  IpcHandler {
+    target: "macsettings"
+    function toggle(): void { macSettings.toggle() }
+    function open(page: string): void { macSettings.open(page) }   // page id: general | sound | displays | wifi | ...
+    function fit(): string { return macSettings.fit }
+    function key(k: string): string { const m = { up: Qt.Key_Up, down: Qt.Key_Down, left: Qt.Key_Left, right: Qt.Key_Right, enter: Qt.Key_Return, tab: Qt.Key_Tab }; if (m[k] !== undefined) macSettings.testKey(m[k]); return macSettings.kInfo }
+    function kinfo(): string { return macSettings.kInfo }   // "<page> <content h>/<view h>": content > view = the page scrolls (iron rule: never)
+  }
+  Dock { id: dock; launcher: launcher; macSettings: macSettings }
+  IpcHandler {
+    target: "dock"
+    function toggle(): void { dock.toggle() }
+    function peek(): void { dock.peek() }
+    function rebuild(): void { dock.rebuild() }
+  }
   TasksWindow {}      // Tasks: performance + processes (overlays/TasksWindow.qml, `qs -c lwts ipc call tasks toggle`)
   IpcHandler {
     target: "tasks"
@@ -72,7 +109,7 @@ ShellRoot {
   }
   IdleManager {}      // lock / screen off / sleep timers
   LockTriggers {}     // lock at session start (autologin) and before every suspend, however it was started
-  Binding { target: Wallpaper; property: "paused"; value: Session.game || Lock.locked }   // a video wallpaper stops when nobody sees it
+  Binding { target: Wallpaper; property: "paused"; value: (Prefs.get("livewall_pause_game", true) !== false && Session.game) || (Prefs.get("livewall_pause_fs", true) !== false && OsdState.fullscreenFocused) || Lock.locked || Lock.saverActive }   // a video wallpaper stops when nobody sees it
   DisplayConfirm {}   // Keep / Revert after Settings -> Displays (the engine reverts by itself in 12 s)
   IpcHandler {
     target: "osd"
@@ -97,11 +134,13 @@ ShellRoot {
     function toggle(): void { launcher.toggle() }   // Super+Space
     function close(): void { launcher.close() }
     function search(text: string): void { launcher.search(text) }
+    function browse(mode: string): void { launcher.open(); launcher.setBrowse(mode) }   // Spotlight modes: apps | notes | clip (tests, binds)
+    function personalize(): void { launcher.openPersonalization() }   // the desktop menu: Appearance alone
     function settings(section: int): void { launcher.openSettings(section) }   // 0 Look … 4 Other
     function settingsId(id: string): void { launcher.openSettingsId(id) }
-    function tab(section: int, group: int): void { launcher.openSettings(section); launcher.settingsPage.group = group; launcher.settingsPage.pane = "page"; launcher.settingsPage.row = launcher.settingsPage.firstRow() }   // tests: any settings tab
-    function tabId(section: string, group: int): void { launcher.openSettingsId(section); launcher.settingsPage.group = group; launcher.settingsPage.pane = "page"; launcher.settingsPage.row = launcher.settingsPage.firstRow() }
-    function pick(kind: string): void { launcher.openSettings(0); launcher.openPicker(kind) }   // wallpaper | palette
+    function tab(section: int, group: int): void { launcher.openSettings(section) }   // Mac window (mock): no tabs yet; old body in shell.qml.before-macredirect
+    function tabId(section: string, group: int): void { launcher.openSettingsId(section) }
+    function pick(kind: string): void { if (kind === "style") { launcher.openSettingsId("wallpaper/Style"); return } launcher.open(); launcher.openPicker(kind) }   // style: no tab in the drawer any more (2026-12-08)   // wallpaper | palette: the picker alone (was openSettings(0) first = the Settings window popped up too)
   }
 
   IpcHandler {   // Lite (game mode): a bind or script can flip it

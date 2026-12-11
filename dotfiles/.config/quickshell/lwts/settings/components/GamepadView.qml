@@ -35,54 +35,54 @@ Item {
   function preview(name, kind, x) { const d = Object.assign({}, draft); d[name] = snap(steps[kind], x); draft = d }
   function commit() { if (pad && Object.keys(draft).length) PadCal.setTunes(pad, draft); draft = {} }
 
-  component Read: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
+  component Read: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
 
   // ---- overview: the whole pad ----
   Column {
     visible: v.part === "o"
     anchors.centerIn: parent
-    spacing: 10
+    spacing: Math.round(10 * Theme.geo)
     Row {
       anchors.horizontalCenter: parent.horizontalCenter
       spacing: Math.round(18 * Theme.scale)
       Column {   // left: LB, LT, stick
-        spacing: 8
-        Row { spacing: 8; anchors.horizontalCenter: parent.horizontalCenter
+        spacing: Math.round(8 * Theme.geo)
+        Row { spacing: Math.round(8 * Theme.geo); anchors.horizontalCenter: parent.horizontalCenter
               UiButton { padX: 10; text: "LB"; on: v.held(310); anchors.verticalCenter: parent.verticalCenter }
               Read { text: "LT " + Math.round(PadCal.trigOut(v.t, "l", v.trig[0]) * 100) + "%"; anchors.verticalCenter: parent.verticalCenter } }
-        Row { spacing: 8
+        Row { spacing: Math.round(8 * Theme.geo)
               PadTrigger { view: v; which: 0; h: Math.round(100 * Theme.scale); anchors.verticalCenter: parent.verticalCenter }
               PadStick { view: v; stick: 0; d: Math.round(108 * Theme.scale); rings: false } }
       }
       Column {   // centre: menu buttons, d-pad, face buttons
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
-        Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
+        spacing: Math.round(10 * Theme.geo)
+        Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: Math.round(4 * Theme.geo)
               UiButton { padX: 10; text: "Sel"; on: v.held(314) } UiButton { padX: 10; text: "Home"; on: v.held(316) } UiButton { padX: 10; text: "Start"; on: v.held(315) } }
         Row {
-          anchors.horizontalCenter: parent.horizontalCenter; spacing: 16
+          anchors.horizontalCenter: parent.horizontalCenter; spacing: Math.round(16 * Theme.geo)
           Grid {   // d-pad: hat on most pads, buttons on some
             columns: 3; spacing: 2
-            Item { width: 22; height: 22 } UiButton { padX: 10; text: "↑"; on: v.hy < 0 || v.held(544) } Item { width: 22; height: 22 }
-            UiButton { padX: 10; text: "←"; on: v.hx < 0 || v.held(546) } Item { width: 22; height: 22 } UiButton { padX: 10; text: "→"; on: v.hx > 0 || v.held(547) }
-            Item { width: 22; height: 22 } UiButton { padX: 10; text: "↓"; on: v.hy > 0 || v.held(545) } Item { width: 22; height: 22 }
+            Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) } UiButton { padX: 10; text: "↑"; on: v.hy < 0 || v.held(544) } Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) }
+            UiButton { padX: 10; text: "←"; on: v.hx < 0 || v.held(546) } Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) } UiButton { padX: 10; text: "→"; on: v.hx > 0 || v.held(547) }
+            Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) } UiButton { padX: 10; text: "↓"; on: v.hy > 0 || v.held(545) } Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) }
           }
           Grid {   // face buttons, Xbox layout
             columns: 3; spacing: 2
-            Item { width: 22; height: 22 } UiButton { padX: 10; text: "Y"; on: v.held(308) } Item { width: 22; height: 22 }
-            UiButton { padX: 10; text: "X"; on: v.held(307) } Item { width: 22; height: 22 } UiButton { padX: 10; text: "B"; on: v.held(305) }
-            Item { width: 22; height: 22 } UiButton { padX: 10; text: "A"; on: v.held(304) } Item { width: 22; height: 22 }
+            Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) } UiButton { padX: 10; text: "Y"; on: v.held(308) } Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) }
+            UiButton { padX: 10; text: "X"; on: v.held(307) } Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) } UiButton { padX: 10; text: "B"; on: v.held(305) }
+            Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) } UiButton { padX: 10; text: "A"; on: v.held(304) } Item { width: Math.round(22 * Theme.geo); height: Math.round(22 * Theme.geo) }
           }
         }
-        Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
+        Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: Math.round(4 * Theme.geo)
               UiButton { padX: 10; text: "L3"; on: v.held(317) } UiButton { padX: 10; text: "R3"; on: v.held(318) } }
       }
       Column {   // right: RB, RT, stick
-        spacing: 8
-        Row { spacing: 8; anchors.horizontalCenter: parent.horizontalCenter
+        spacing: Math.round(8 * Theme.geo)
+        Row { spacing: Math.round(8 * Theme.geo); anchors.horizontalCenter: parent.horizontalCenter
               Read { text: "RT " + Math.round(PadCal.trigOut(v.t, "r", v.trig[1]) * 100) + "%"; anchors.verticalCenter: parent.verticalCenter }
               UiButton { padX: 10; text: "RB"; on: v.held(311); anchors.verticalCenter: parent.verticalCenter } }
-        Row { spacing: 8
+        Row { spacing: Math.round(8 * Theme.geo)
               PadStick { view: v; stick: 1; d: Math.round(108 * Theme.scale); rings: false }
               PadTrigger { view: v; which: 1; h: Math.round(100 * Theme.scale); anchors.verticalCenter: parent.verticalCenter } }
       }
@@ -92,10 +92,10 @@ Item {
       Row {
         visible: v.batt >= 0
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-        spacing: 8
+        spacing: Math.round(8 * Theme.geo)
         UiCaption { text: "Battery"; anchors.verticalCenter: parent.verticalCenter }
         DotMeter { value: v.batt / 100; count: 10; anchors.verticalCenter: parent.verticalCenter }
-        UiNum { text: v.batt + "%"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+        UiNum { text: v.batt + "%"; font.pixelSize: Theme.tBody; anchors.verticalCenter: parent.verticalCenter }
         UiCaption { text: v.battState; visible: text !== ""; anchors.verticalCenter: parent.verticalCenter }
       }
       PadLegend { anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
@@ -120,7 +120,7 @@ Item {
     spacing: Math.round(28 * Theme.scale)
     readonly property string side: v.part === "r" ? "r" : "l"
     Column {
-      spacing: 8
+      spacing: Math.round(8 * Theme.geo)
       PadStick { view: v;
         id: big
         stick: v.part === "r" ? 1 : 0
@@ -139,7 +139,7 @@ Item {
       PadLegend { anchors.horizontalCenter: parent.horizontalCenter }
     }
     Column {
-      spacing: 8
+      spacing: Math.round(8 * Theme.geo)
       Item {   // response: input tilt (x) -> output tilt (y), drawn in dots
         id: graph
         readonly property real d: Math.round(140 * Theme.scale)
@@ -157,12 +157,12 @@ Item {
           Rectangle {
             required property int index
             readonly property real ix: index / 32
-            width: 4; height: 4; radius: 2; color: Theme.text; opacity: 0.55
+            width: Math.round(4 * Theme.geo); height: Math.round(4 * Theme.geo); radius: 2; color: Theme.text; opacity: 0.55
             x: ix * (graph.d - 8) + 2; y: graph.d - 6 - PadCal.radial(v.t, graph.side, ix) * (graph.d - 8)
           }
         }
         Rectangle {   // live point
-          width: 10; height: 10; radius: 5; color: Theme.accent
+          width: Math.round(10 * Theme.geo); height: Math.round(10 * Theme.geo); radius: Math.round(5 * Theme.geo); color: Theme.accent
           x: graph.inR * (graph.d - 8) - 1; y: graph.d - 9 - PadCal.radial(v.t, graph.side, graph.inR) * (graph.d - 8)
         }
         MouseArea {   // drag up / down: the curve passes through the pointer at mid tilt
@@ -175,7 +175,7 @@ Item {
         }
       }
       Row {
-        anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
+        anchors.horizontalCenter: parent.horizontalCenter; spacing: Math.round(8 * Theme.geo)
         Read { text: "In"; anchors.verticalCenter: parent.verticalCenter }
         UiNum { text: Math.round(graph.inR * 100); anchors.verticalCenter: parent.verticalCenter }
         Read { text: "→  Out"; anchors.verticalCenter: parent.verticalCenter }
@@ -196,9 +196,9 @@ Item {
         required property var modelData
         readonly property int idx: modelData[1]
         readonly property string sd: idx ? "r" : "l"
-        spacing: 8
+        spacing: Math.round(8 * Theme.geo)
         Row {
-          spacing: 10
+          spacing: Math.round(10 * Theme.geo)
           PadTrigger { view: v;
             id: tcolumn
             which: tc.idx; h: Math.round(130 * Theme.scale)
@@ -214,10 +214,10 @@ Item {
             }
           }
           Column {
-            anchors.verticalCenter: parent.verticalCenter; spacing: 4
-            UiNum { text: Math.round(PadCal.trigOut(v.t, tc.sd, v.trig[tc.idx]) * 100) + "%"; color: Theme.accent; font.pixelSize: Math.round(24 * Theme.scale) }
+            anchors.verticalCenter: parent.verticalCenter; spacing: Math.round(4 * Theme.geo)
+            UiNum { text: Math.round(PadCal.trigOut(v.t, tc.sd, v.trig[tc.idx]) * 100) + "%"; color: Theme.accent; size: Theme.tLarge }
             Read { text: "Game" }
-            Item { width: 1; height: 6 }
+            Item { width: 1; height: Math.round(6 * Theme.geo) }
             Read { text: "Hand " + Math.round(v.trig[tc.idx] * 100) + "%" }
             Read { text: "Start " + v.t[tc.sd + "ts"] + "% · full " + v.t[tc.sd + "te"] + "%" }
           }
@@ -229,7 +229,7 @@ Item {
 
   Read {   // the source is not there (service starting, pad asleep)
     visible: !src.ready
-    anchors { right: parent.right; top: parent.top; margins: 4 }
+    anchors { right: parent.right; top: parent.top; margins: Math.round(4 * Theme.geo) }
     text: "No signal"; color: Theme.red
   }
 }

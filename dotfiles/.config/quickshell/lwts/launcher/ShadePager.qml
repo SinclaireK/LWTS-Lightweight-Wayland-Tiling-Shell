@@ -11,7 +11,7 @@ Item {
   property int count: 0
   property int index: 0
   signal step(int d)
-  implicitHeight: 28
+  implicitHeight: Math.round(28 * Theme.geo)
   property int dir: 1
   Connections { target: p; function onStep(d) { p.dir = d } }
   property string shown: text
@@ -29,15 +29,15 @@ Item {
     }
   }
   WheelHandler { onWheel: e => p.step(e.angleDelta.y > 0 ? -1 : 1) }
-  readonly property real arrowW: 18
-  readonly property real gapW: 4
+  readonly property real arrowW: Math.round(18 * Theme.geo)
+  readonly property real gapW: Math.round(4 * Theme.geo)
   readonly property real nameW: Math.max(40, Math.min(Math.round(150 * Theme.scale), p.width - 2 * arrowW - 2 * gapW))   // the gap between the date and the time can be narrow (launcher): the name shrinks, the arrows stay
   Row {
     anchors.centerIn: parent
     spacing: p.gapW
     MouseArea {
       anchors.verticalCenter: parent.verticalCenter
-      width: p.arrowW; height: 24; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+      width: p.arrowW; height: Math.round(24 * Theme.geo); hoverEnabled: true; cursorShape: Qt.PointingHandCursor
       onClicked: p.step(-1)
       Icon { anchors.centerIn: parent; name: "caret-left"; color: parent.containsMouse ? Theme.text : Theme.dim }
     }
@@ -47,13 +47,13 @@ Item {
       clip: true
       Column {
         id: face
-        width: parent.width; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+        width: parent.width; anchors.verticalCenter: parent.verticalCenter; spacing: Math.round(4 * Theme.geo)
         UiCaption { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: p.shown; color: Theme.text; elide: Text.ElideRight }
         Row {
-          anchors.horizontalCenter: parent.horizontalCenter; spacing: 3
+          anchors.horizontalCenter: parent.horizontalCenter; spacing: Math.round(3 * Theme.geo)
           Repeater {
             model: p.count
-            Rectangle { required property int index; width: 4; height: 4; radius: 2; color: Theme.text; opacity: index === p.index ? 1 : 0.16
+            Rectangle { required property int index; width: Math.round(4 * Theme.geo); height: Math.round(4 * Theme.geo); radius: 2; color: Theme.text; opacity: index === p.index ? 1 : 0.16
                         Behavior on opacity { NumberAnimation { duration: Motion.off ? 0 : 120 } } }
           }
         }
@@ -61,7 +61,7 @@ Item {
     }
     MouseArea {
       anchors.verticalCenter: parent.verticalCenter
-      width: p.arrowW; height: 24; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+      width: p.arrowW; height: Math.round(24 * Theme.geo); hoverEnabled: true; cursorShape: Qt.PointingHandCursor
       onClicked: p.step(1)
       Icon { anchors.centerIn: parent; name: "caret-right"; color: parent.containsMouse ? Theme.text : Theme.dim }
     }

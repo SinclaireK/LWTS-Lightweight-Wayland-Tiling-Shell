@@ -12,7 +12,7 @@ import qs.widgets
 Item {
   id: w
   property var pad: null
-  implicitHeight: col.implicitHeight + 8
+  implicitHeight: col.implicitHeight + Math.round(8 * Theme.geo)
 
   readonly property var codes: PadCal.sticks(pad)
   readonly property var trs: PadCal.triggers(pad)
@@ -217,22 +217,22 @@ Item {
   }
 
   // ---- view ----
-  component Read: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
+  component Read: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
   Timer { id: blink; property bool on: true; interval: 380; repeat: true; running: true; onTriggered: on = !on }
 
   Column {
     id: col
     width: parent.width
-    spacing: 12
+    spacing: Math.round(12 * Theme.geo)
     Item {   // step counter + step dots
-      width: parent.width; height: 14
+      width: parent.width; height: Math.round(14 * Theme.geo)
       UiCaption { text: w.cur.id === "review" ? "Review" : "Step " + (w.si + 1) + " / " + w.steps.length; anchors.verticalCenter: parent.verticalCenter }
       Row {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        spacing: 5
+        spacing: Math.round(5 * Theme.geo)
         Repeater {
           model: w.steps.length
-          Rectangle { required property int index; width: 6; height: 6; radius: 3
+          Rectangle { required property int index; width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo)
                       color: Theme.accent; opacity: index < w.si ? 1 : index === w.si ? (blink.on ? 1 : 0.3) : 0.18 }
         }
       }
@@ -240,7 +240,7 @@ Item {
     UiTitle { text: w.cur.title }
     Text {   // the one instruction
       width: parent.width; wrapMode: Text.WordWrap
-      color: Theme.accent; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(15 * Theme.scale)
+      color: Theme.accent; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tTitle3
       text: w.pausing ? "…"
           : w.cur.id === "flick" ? (w.target(w.cur.s) >= 0 ? "Flick " + w.arrows[w.target(w.cur.s)] + " to the edge and let go" : "")
           : w.cur.id === "rotate" ? "Roll the stick slowly along the edge, full circle"
@@ -265,7 +265,7 @@ Item {
             required property int index
             readonly property bool done: w.cur.s !== undefined && w.pts[w.cur.s][index] !== null
             readonly property bool aim: w.cur.s !== undefined && w.target(w.cur.s) === index
-            width: aim ? 14 : done ? 9 : 6; height: width; radius: width / 2
+            width: aim ? Math.round(14 * Theme.geo) : done ? Math.round(9 * Theme.geo) : Math.round(6 * Theme.geo); height: width; radius: width / 2
             color: done || aim ? Theme.accent : Theme.text
             opacity: aim ? (blink.on ? 1 : 0.25) : done ? 1 : 0.25
             x: big.d / 2 + Math.cos(w.dirAngle(index)) * (big.d / 2 + 14) - width / 2
@@ -278,12 +278,12 @@ Item {
             required property int index
             readonly property real a: (index + 0.5) / 36 * 2 * Math.PI - Math.PI
             readonly property bool lit: w.cur.s !== undefined && w.bins[w.cur.s][index] > w.litAt
-            width: lit ? 7 : 4; height: width; radius: width / 2; color: Theme.accent; opacity: lit ? 1 : 0.2
+            width: lit ? Math.round(7 * Theme.geo) : Math.round(4 * Theme.geo); height: width; radius: width / 2; color: Theme.accent; opacity: lit ? 1 : 0.2
             x: big.d / 2 + Math.cos(a) * (big.d / 2 + 12) - width / 2; y: big.d / 2 + Math.sin(a) * (big.d / 2 + 12) - height / 2
           }
         }
         Rectangle {   // live stick
-          width: 12; height: 12; radius: 6; color: Theme.accent
+          width: Math.round(12 * Theme.geo); height: Math.round(12 * Theme.geo); radius: Math.round(6 * Theme.geo); color: Theme.accent
           x: big.d / 2 + Math.max(-1, Math.min(1, w.qx)) * big.d / 2 - 6
           y: big.d / 2 + Math.max(-1, Math.min(1, w.qy)) * big.d / 2 - 6
         }
@@ -294,48 +294,48 @@ Item {
         readonly property real d: Math.round(96 * Theme.scale)
         readonly property real k: 10
         width: d; height: d
-        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter }
         Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 1; border.color: Theme.line }
-        Rectangle { width: 3; height: 3; radius: 1.5; color: Theme.dim; anchors.centerIn: parent }
+        Rectangle { width: Math.round(3 * Theme.geo); height: Math.round(3 * Theme.geo); radius: 1.5; color: Theme.dim; anchors.centerIn: parent }
         Repeater {
           model: w.cur.s !== undefined ? w.pts[w.cur.s] : []
           Rectangle {
             required property var modelData
             visible: modelData !== null
             readonly property var c: w.codes[w.cur.s] || [0, 1]
-            width: 5; height: 5; radius: 2.5; color: Theme.accent
+            width: Math.round(5 * Theme.geo); height: Math.round(5 * Theme.geo); radius: 2.5; color: Theme.accent
             x: zoom.d / 2 + Math.max(-1, Math.min(1, (modelData ? w.fnorm(c[0], modelData[0]) : 0) * zoom.k)) * zoom.d / 2 - 2.5
             y: zoom.d / 2 + Math.max(-1, Math.min(1, (modelData ? w.fnorm(c[1], modelData[1]) : 0) * zoom.k)) * zoom.d / 2 - 2.5
           }
         }
-        Read { anchors { top: parent.bottom; topMargin: 4; horizontalCenter: parent.horizontalCenter } text: "Returns ×10" }
+        Read { anchors { top: parent.bottom; topMargin: Math.round(4 * Theme.geo); horizontalCenter: parent.horizontalCenter } text: "Returns ×10" }
       }
       Column {   // trigger
         visible: w.cur.t !== undefined
         anchors.centerIn: parent
-        spacing: 10
+        spacing: Math.round(10 * Theme.geo)
         DotMeter { value: w.tv; count: 24; dotSize: 9; gap: 4; anchors.horizontalCenter: parent.horizontalCenter }
-        UiNum { text: Math.round(w.tv * 100) + "%"; font.pixelSize: Math.round(28 * Theme.scale); anchors.horizontalCenter: parent.horizontalCenter }
+        UiNum { text: Math.round(w.tv * 100) + "%"; size: Theme.tLarge; anchors.horizontalCenter: parent.horizontalCenter }
       }
     }
 
     Row {   // feedback of the last attempt
       visible: w.cur.id !== "review"
-      height: 18; spacing: 8
-      Rectangle { width: 6; height: 6; radius: 3; anchors.verticalCenter: parent.verticalCenter; visible: w.fb !== ""
+      height: Math.round(18 * Theme.geo); spacing: Math.round(8 * Theme.geo)
+      Rectangle { width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo); anchors.verticalCenter: parent.verticalCenter; visible: w.fb !== ""
                   color: w.fbOk ? Theme.accent : Theme.red }
       Text { anchors.verticalCenter: parent.verticalCenter; text: w.fb
-             color: w.fbOk ? Theme.text : Theme.red; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(12 * Theme.scale) }
+             color: w.fbOk ? Theme.text : Theme.red; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody }
     }
 
     Column {   // review
       visible: w.cur.id === "review"
-      width: parent.width; spacing: 8
+      width: parent.width; spacing: Math.round(8 * Theme.geo)
       Repeater {
         model: w.result
         Row {
           required property var modelData
-          spacing: 12
+          spacing: Math.round(12 * Theme.geo)
           Read { width: Math.round(110 * Theme.scale); text: modelData.name }
           Read { color: modelData.ok ? Theme.text : Theme.dim; text: modelData.text }
         }

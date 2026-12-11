@@ -13,7 +13,7 @@ import "panelkeys.js" as PK
 
 ColumnLayout {
   id: p
-  spacing: 6
+  spacing: Math.round(6 * Theme.geo)
   focus: true
   readonly property bool wantsKeys: true
   signal closeMe()
@@ -26,9 +26,9 @@ ColumnLayout {
   onWiredChanged: if (wired) NetInfo.load(wired.name)
   onOnlineChanged: if (online) NetInfo.loadDns(online.name)
 
-  component Cap: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
-  component Val: Text { color: Theme.text; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale) }
-  component Head: UiCaption { Layout.topMargin: 4 }
+  component Cap: Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
+  component Val: Text { color: Theme.text; font.family: Theme.label; font.pixelSize: Theme.tBody }
+  component Head: UiCaption { Layout.topMargin: Math.round(4 * Theme.geo) }
 
   // ---- interfaces: every real one (no lo / docker / bridges / veth); rate from /proc/net/dev every second, totals since boot, link speed from sysfs
   property var nics: []
@@ -68,20 +68,20 @@ ColumnLayout {
       readonly property var d: p.nicsUp[index] || ({ n: "", rx: 0, tx: 0 })
       readonly property var io: p.nicRates[d.n] || ({ r: 0, w: 0 })
       readonly property real load: Math.sqrt(Math.min(1, Math.max(io.r, io.w) / ((p.nicSpeed[d.n] || 12.5) * 1048576)))   // sqrt: a few MB/s still shows on a gigabit link
-      Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 8
+      Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(8 * Theme.geo)
       Cap { text: p.nicLabel(d.n); color: Theme.text; Layout.preferredWidth: Math.round(44 * Theme.scale) }
       Item {
-        Layout.fillWidth: true; implicitHeight: 5
+        Layout.fillWidth: true; implicitHeight: Math.round(5 * Theme.geo)
         DotMeter { anchors.verticalCenter: parent.verticalCenter; fit: parent.width; dotSize: 3; gap: 2; value: load; hot: 0.9; hotColor: Theme.red }
       }
       Row {
-        spacing: 6
+        spacing: Math.round(6 * Theme.geo)
         Repeater {
           model: [{ k: "↓", b: io.r }, { k: "↑", b: io.w }]
           Row {
             required property var modelData
-            spacing: 3; width: Math.round(46 * Theme.scale)
-            Rectangle { width: 4; height: 4; radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.text; opacity: modelData.b > 0 ? 1 : 0.16 }
+            spacing: Math.round(3 * Theme.geo); width: Math.round(46 * Theme.scale)
+            Rectangle { width: Math.round(4 * Theme.geo); height: Math.round(4 * Theme.geo); radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.text; opacity: modelData.b > 0 ? 1 : 0.16 }
             Cap { text: modelData.k; width: Math.round(8 * Theme.scale) }
             Val { text: p.rate(modelData.b) + p.unit(modelData.b); color: modelData.b > 0 ? Theme.text : Theme.dim }
           }
@@ -105,10 +105,10 @@ ColumnLayout {
   }
 
   // ---- speed test (NetInfo.speedTest: Cloudflare over curl, the load shows on the interface meter above)
-  UiDotLine { Layout.fillWidth: true; Layout.topMargin: 4 }
+  UiDotLine { Layout.fillWidth: true; Layout.topMargin: Math.round(4 * Theme.geo) }
   MouseArea {
     id: sp
-    Layout.fillWidth: true; implicitHeight: 52
+    Layout.fillWidth: true; implicitHeight: Math.round(52 * Theme.geo)
     property bool focused: false
     signal act()
     readonly property var r: NetInfo.speed
@@ -117,31 +117,31 @@ ColumnLayout {
     onAct: NetInfo.speedTest()
     Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: sp.focused ? Theme.fillHover : sp.containsMouse ? Theme.fill : "transparent" }
     RowLayout {
-      anchors { fill: parent; leftMargin: 4; rightMargin: 4 } spacing: 14
+      anchors { fill: parent; leftMargin: Math.round(4 * Theme.geo); rightMargin: Math.round(4 * Theme.geo) } spacing: Math.round(14 * Theme.geo)
       Repeater {
         model: [{ k: "↓", v: sp.r.down }, { k: "↑", v: sp.r.up }]
         Row {
           required property var modelData
-          spacing: 4; Layout.alignment: Qt.AlignVCenter
+          spacing: Math.round(4 * Theme.geo); Layout.alignment: Qt.AlignVCenter
           Cap { text: modelData.k; anchors.baseline: num.baseline; color: Theme.text }
           UiNum { id: num; size: Math.round(24 * Theme.scale); text: modelData.v !== undefined ? Math.round(modelData.v) : "–"; opacity: NetInfo.testing ? 0.5 : 1 }
         }
       }
-      Cap { text: "Mbit/s"; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 12 }
+      Cap { text: "Mbit/s"; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: Math.round(12 * Theme.geo) }
       Item { Layout.fillWidth: true }
       UiButton { text: NetInfo.testing ? ({ ping: "Latency…", down: "Download…", up: "Upload…" })[NetInfo.phase] || "Testing…" : sp.r.failed ? "Retry" : "Test"; on: NetInfo.testing; enabled: !NetInfo.testing; onClicked: NetInfo.speedTest() }
     }
     }
   RowLayout {   // latency block: idle ping, jitter, loss, and the same ping while the line is full (the bufferbloat)
     visible: sp.r.ping !== undefined
-    Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 12
+    Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(12 * Theme.geo)
     Repeater {
       model: [{ k: "Ping", v: sp.r.ping !== undefined ? sp.r.ping.toFixed(0) + " ms" : "" }, { k: "Load ↓↑", v: sp.r.ldown !== undefined ? sp.r.ldown.toFixed(0) + " / " + (sp.r.lup !== undefined ? sp.r.lup.toFixed(0) : "–") : "" },
               { k: "Jitter", v: sp.r.jitter !== undefined ? sp.r.jitter.toFixed(1) : "" },
               { k: "Loss", v: sp.r.loss !== undefined ? sp.r.loss + "%" : "" }]
       Row {
         required property var modelData
-        spacing: 4
+        spacing: Math.round(4 * Theme.geo)
         Cap { text: modelData.k }
         Val { text: modelData.v; color: modelData.k === "Loss" && sp.r.loss > 0 ? Theme.red : Theme.text }
       }
@@ -157,20 +157,20 @@ ColumnLayout {
     property string key
     property bool focused: false
     signal act()
-    Layout.fillWidth: true; implicitHeight: 28
+    Layout.fillWidth: true; implicitHeight: Math.round(28 * Theme.geo)
     hoverEnabled: true; cursorShape: Qt.PointingHandCursor
     onClicked: act()
     onAct: p.sect = p.sect === key ? "" : key
     Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: tg.focused ? Theme.fillHover : tg.containsMouse ? Theme.fill : "transparent" }
     RowLayout {
-      anchors { fill: parent; leftMargin: 4; rightMargin: 4 }
+      anchors { fill: parent; leftMargin: Math.round(4 * Theme.geo); rightMargin: Math.round(4 * Theme.geo) }
       Cap { text: tg.name; color: p.sect === tg.key ? Theme.text : Theme.dim }
       Item { Layout.fillWidth: true }
       Icon { name: p.sect === tg.key ? "caret-up" : "caret-down"; color: Theme.dim }
     }
   }
   RowLayout {
-    Layout.fillWidth: true; spacing: 8
+    Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
     Tog { name: "Details"; key: "details" }
     Tog { name: "Settings"; key: "settings" }
   }
@@ -186,13 +186,13 @@ ColumnLayout {
     signal act()
     property bool revealed: false
     readonly property bool shown: !secret || revealed
-    Layout.fillWidth: true; implicitHeight: 24
+    Layout.fillWidth: true; implicitHeight: Math.round(24 * Theme.geo)
     hoverEnabled: true; cursorShape: Qt.PointingHandCursor
     onClicked: act()
     onVisibleChanged: if (!visible) revealed = false
     Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: ir.focused ? Theme.fillHover : ir.containsMouse ? Theme.fill : "transparent" }
     RowLayout {
-      anchors { fill: parent; leftMargin: 4; rightMargin: 4 }
+      anchors { fill: parent; leftMargin: Math.round(4 * Theme.geo); rightMargin: Math.round(4 * Theme.geo) }
       Cap { text: ir.k; Layout.preferredWidth: Math.round(54 * Theme.scale) }
       Val {
         id: vt; text: ir.v || "…"; Layout.fillWidth: true; elide: Text.ElideRight
@@ -208,12 +208,12 @@ ColumnLayout {
     property bool on
     property bool focused: false
     signal act()
-    Layout.fillWidth: true; implicitHeight: 28
+    Layout.fillWidth: true; implicitHeight: Math.round(28 * Theme.geo)
     hoverEnabled: true; cursorShape: Qt.PointingHandCursor
     onClicked: act()
     Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: sr.focused ? Theme.fillHover : sr.containsMouse ? Theme.fill : "transparent" }
     RowLayout {
-      anchors { fill: parent; leftMargin: 4; rightMargin: 4 }
+      anchors { fill: parent; leftMargin: Math.round(4 * Theme.geo); rightMargin: Math.round(4 * Theme.geo) }
       Cap { text: sr.k; color: Theme.text }
       Item { Layout.fillWidth: true }
       UiToggle { on: sr.on; focusedChip: sr.focused; enabled: false }
@@ -222,7 +222,7 @@ ColumnLayout {
 
   ColumnLayout {
     id: det
-    visible: p.sect === "details" || Layout.preferredHeight > 0.5; clip: true; Layout.fillWidth: true; spacing: 6
+    visible: p.sect === "details" || Layout.preferredHeight > 0.5; clip: true; Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
     Layout.preferredHeight: p.sect === "details" ? implicitHeight : 0
     Behavior on Layout.preferredHeight { NumberAnimation { duration: Motion.off ? 0 : Motion.fast; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
     InfoRow {
@@ -249,23 +249,23 @@ ColumnLayout {
 
   ColumnLayout {
     id: set
-    visible: p.sect === "settings" || Layout.preferredHeight > 0.5; clip: true; Layout.fillWidth: true; spacing: 6
+    visible: p.sect === "settings" || Layout.preferredHeight > 0.5; clip: true; Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
     Layout.preferredHeight: p.sect === "settings" ? implicitHeight : 0
     Behavior on Layout.preferredHeight { NumberAnimation { duration: Motion.off ? 0 : Motion.fast; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
-    Cap { text: NetInfo.dns.conn ? "Profile  ·  " + NetInfo.dns.conn : "No active profile"; Layout.leftMargin: 4; elide: Text.ElideRight; Layout.fillWidth: true }
+    Cap { text: NetInfo.dns.conn ? "Profile  ·  " + NetInfo.dns.conn : "No active profile"; Layout.leftMargin: Math.round(4 * Theme.geo); elide: Text.ElideRight; Layout.fillWidth: true }
     SwRow { k: "Auto-connect"; on: NetInfo.cset.auto; visible: !!NetInfo.dns.conn; onAct: NetInfo.setProp("connection.autoconnect", on ? "no" : "yes") }
     SwRow { k: "Metered (limit background traffic)"; on: NetInfo.cset.metered; visible: !!NetInfo.dns.conn; onAct: NetInfo.setProp("connection.metered", on ? "unknown" : "yes") }
     SwRow { k: "IPv6"; on: NetInfo.cset.v6; visible: !!NetInfo.dns.conn; onAct: NetInfo.setProp("ipv6.method", on ? "disabled" : "auto") }
-    Cap { text: "DNS"; Layout.leftMargin: 4; Layout.topMargin: 2; visible: !!NetInfo.dns.conn }
+    Cap { text: "DNS"; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.topMargin: 2; visible: !!NetInfo.dns.conn }
     UiSegmented {
-      Layout.alignment: Qt.AlignRight; Layout.rightMargin: 4
+      Layout.alignment: Qt.AlignRight; Layout.rightMargin: Math.round(4 * Theme.geo)
       options: det.presets.map(x => [x[0], x[1]]); current: det.dnsId
       enabled: !NetInfo.dnsBusy && !!NetInfo.dns.conn
       onPicked: id => NetInfo.setDns(det.presets.find(x => x[0] === id)[2])
     }
     MouseArea {   // your own servers: up to three IPv4 addresses, space or comma separated; Enter applies, Esc leaves the field
       id: cu
-      Layout.fillWidth: true; implicitHeight: 32
+      Layout.fillWidth: true; implicitHeight: Math.round(32 * Theme.geo)
       property bool focused: false
       signal act()
       readonly property var list: fld.text.split(/[\s,]+/).filter(x => x)
@@ -275,15 +275,15 @@ ColumnLayout {
       onClicked: fld.forceActiveFocus()
       onAct: fld.forceActiveFocus()
       Rectangle {
-        anchors { fill: parent; leftMargin: 4; rightMargin: 4 } radius: Theme.radiusInner; color: "transparent"
+        anchors { fill: parent; leftMargin: Math.round(4 * Theme.geo); rightMargin: Math.round(4 * Theme.geo) } radius: Theme.radiusInner; color: "transparent"
         border.width: fld.activeFocus || cu.focused ? 2 : 1
         border.color: fld.activeFocus || cu.focused ? Theme.ring : Theme.edge
         RowLayout {
-          anchors { fill: parent; leftMargin: 10; rightMargin: 6 } spacing: 8
+          anchors { fill: parent; leftMargin: Math.round(10 * Theme.geo); rightMargin: Math.round(6 * Theme.geo) } spacing: Math.round(8 * Theme.geo)
           TextInput {
             id: fld
             Layout.fillWidth: true; verticalAlignment: TextInput.AlignVCenter; clip: true
-            color: cu.valid || text === "" ? Theme.text : Theme.red; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale)
+            color: cu.valid || text === "" ? Theme.text : Theme.red; font.family: Theme.label; font.pixelSize: Theme.tBody
             onActiveFocusChanged: if (activeFocus) cu.focused = false
             Keys.onReturnPressed: cu.apply()
             Keys.onEnterPressed: cu.apply()
@@ -296,7 +296,7 @@ ColumnLayout {
     }
     SwRow { k: "Wi-Fi radio"; on: Networking.wifiEnabled; visible: !!p.wifi; onAct: Networking.wifiEnabled = !Networking.wifiEnabled }
     RowLayout {
-      Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 8
+      Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(8 * Theme.geo)
       Item { Layout.fillWidth: true }
       UiButton { text: "Reconnect"; enabled: !!NetInfo.dns.conn && !NetInfo.dnsBusy; onClicked: NetInfo.reconnect() }
       UiButton { text: "All settings"; onClicked: { p.closeMe(); Quickshell.execDetached(["qs", "-c", "lwts", "ipc", "call", "launcher", "settingsId", p.wifi ? "wifi" : "network"]) } }

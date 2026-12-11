@@ -81,7 +81,7 @@ for d in "$HOME/.config/autostart" /etc/xdg/autostart; do
     printf '%s\t%s\t%s\n' "$n" "$on" "autostart"
   done
 done
-grep -E '^[[:space:]]*spawn-at-startup' "$HOME/.config/niri/config.kdl" "$HOME/.config/niri/lwts.kdl" 2>/dev/null | sed -E 's#^[^:]*:[[:space:]]*spawn-at-startup[[:space:]]+##; s#"##g; s#[[:space:]]*//.*$##' | while read -r l; do printf '%s\t1\t%s\n' "$l" "niri"; done`]
+grep -E '^[[:space:]]*spawn-at-startup' "$HOME/.config/niri/autostart.kdl" "$HOME/.config/niri/config.kdl" "$HOME/.config/niri/lwts.kdl" 2>/dev/null | sed -E 's#^[^:]*:[[:space:]]*spawn-at-startup[[:space:]]+##; s#"##g; s#[[:space:]]*//.*$##' | while read -r l; do printf '%s\t1\t%s\n' "$l" "niri"; done`]
     stdout: StdioCollector { onStreamFinished: {
       root.startup = text.split("\n").filter(l => l !== "").map(l => { const f = l.split("\t"); return { n: f[0], on: f[1] === "1", src: f[2] } })
     } }

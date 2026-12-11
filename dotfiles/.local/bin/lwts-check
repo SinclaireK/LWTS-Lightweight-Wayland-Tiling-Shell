@@ -8,6 +8,9 @@ local function line(ok, name, info) if not ok then bad = bad + 1 end; print((ok 
 local errs = sh("niri validate -c " .. os.getenv("HOME") .. "/.config/niri/config.kdl 2>&1 | grep -iE 'error|invalid' | head -2"):gsub("%s+$", "")
 line(errs == "", "niri config", errs)
 
+local qml = sh("lwts-qmlcheck"):gsub("%s+$", "")
+line(qml:match("^qml: %d+ files, nothing") ~= nil, "QML loadable (static)", qml:match("^qml:") and "" or ("\n" .. qml))
+
 local pids = {}
 for p in sh("pgrep -x qs; pgrep -x quickshell"):gmatch("%d+") do pids[#pids + 1] = p end
 line(#pids == 1, "LWTS process", #pids .. " running")
