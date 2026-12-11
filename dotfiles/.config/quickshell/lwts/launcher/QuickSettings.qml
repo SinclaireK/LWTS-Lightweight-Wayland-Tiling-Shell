@@ -16,7 +16,7 @@ ColumnLayout {
   id: qs
   signal closeRequested()
   signal details(string panel)
-  spacing: 6   // launcher v2: compact
+  spacing: Math.round(6 * Theme.geo)   // launcher v2: compact
 
   // ---- tiles (registry + packing: Tiles singleton, settings_spec 2.1-2.2) ---------------
   readonly property var all: Tiles.all
@@ -28,12 +28,12 @@ ColumnLayout {
   readonly property var player: MediaPick.player
 
   // ---- bars (`qs_bars` in settings.toml; brightness only where there is a backlight). Enter = mute, Shift+Enter = mixer ----
-  readonly property real volMax: Prefs.get("audio_overdrive", false) ? 1.5 : 1   // overdrive: the bar spans 0..150%
+  readonly property real volMax: Audio.maxVolume   // overdrive: the bar spans 0..boost limit
   readonly property var barDefs: ({
     light: { icon: () => "sun", off: () => false, value: () => Brightness.value, set: v => Brightness.set(v),
              step: d => Brightness.step(d), text: () => Math.round(Brightness.value * 100) + "%" },
     vol:   { icon: () => Audio.icon, off: () => Audio.muted, value: () => Math.min(1, Audio.volume / qs.volMax),
-             set: v => Audio.setVolume(v * qs.volMax), step: d => Audio.step(d), text: () => Math.round(Audio.volume * 100) + "%",
+             set: v => Audio.setVolume(v * qs.volMax), step: d => Audio.step(d), text: () => Audio.pct(Audio.volume) + "%",
              toggle: () => Audio.toggleMute(), panel: "audio",
              name: () => Audio.outs.length > 1 ? Audio.shortName(Audio.sink) : "Sound", next: d => Audio.nextOut(d), many: () => Audio.outs.length > 1 },
     mic:   { icon: () => Audio.micMuted ? "microphone-slash" : "microphone", off: () => Audio.micMuted, value: () => Audio.micVolume,
@@ -253,7 +253,7 @@ ColumnLayout {
       Row {   // tray: the apps' icons (click = pick), or [Open] [Quit] once one is picked
         visible: kv.isTray
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
+        spacing: Math.round(4 * Theme.geo)
         readonly property var icons: kv.isTray ? t.icons() : []
         readonly property int cap: Math.max(1, Math.floor(kv.width * 0.55 / 24))
         readonly property bool overflow: icons.length > cap
@@ -265,7 +265,7 @@ ColumnLayout {
           MouseArea {
             required property var modelData
             required property int index
-            implicitWidth: 20; implicitHeight: 20
+            implicitWidth: Math.round(20 * Theme.geo); implicitHeight: Math.round(20 * Theme.geo)
             hoverEnabled: true; cursorShape: Qt.PointingHandCursor
             onClicked: qs.pick(qs.iconOffset + index)
             scale: qs.inIcons && qs.iconIdx === qs.iconOffset + index ? 1.2 : 1
@@ -277,10 +277,10 @@ ColumnLayout {
         }
         MouseArea {   // overflow chip: next page
           visible: !qs.picked && parent.overflow
-          implicitWidth: ovf.implicitWidth + 10; implicitHeight: 20
+          implicitWidth: ovf.implicitWidth + Math.round(10 * Theme.geo); implicitHeight: Math.round(20 * Theme.geo)
           cursorShape: Qt.PointingHandCursor
           onClicked: qs.pageIcons()
-          Text { id: ovf; anchors.centerIn: parent; color: Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(10 * Theme.scale)
+          Text { id: ovf; anchors.centerIn: parent; color: Theme.dim; font.family: Theme.label; font.pixelSize: Theme.tSecond
                  text: qs.iconOffset + parent.parent.shown < parent.parent.icons.length ? "+" + (parent.parent.icons.length - qs.iconOffset - parent.parent.shown) : "‹" }
         }
         Repeater {
@@ -300,7 +300,7 @@ ColumnLayout {
   ColumnLayout {   // tiles: rows of 4 units (icon 1 / default 2 / wide 4, Tiles.packRows); a row that is not full stretches its tiles
     Layout.fillWidth: true
     visible: qs.widgetIds.length > 0
-    spacing: 6
+    spacing: Math.round(6 * Theme.geo)
     Repeater {
       model: Tiles.tileRows(qs.widgetIds, qs.width, Math.round(38 * Theme.scale), 6)
       RowLayout {
@@ -338,10 +338,10 @@ ColumnLayout {
     function mmss(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") }
     Timer { running: mp.visible && !!qs.player && qs.player.isPlaying; interval: 1000; repeat: true; onTriggered: qs.player.positionChanged() }
     ColumnLayout {
-      anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 2; bottomMargin: 2 }
-      spacing: 4
+      anchors { fill: parent; leftMargin: Math.round(8 * Theme.geo); rightMargin: Math.round(8 * Theme.geo); topMargin: 2; bottomMargin: 2 }
+      spacing: Math.round(4 * Theme.geo)
       RowLayout {
-        Layout.fillWidth: true; spacing: 8
+        Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
         Item {   // title: clipped; when it does not fit it scrolls to the end and back (pauses at both ends)
           id: tbox
           Layout.fillWidth: true; Layout.preferredHeight: ttl.implicitHeight; clip: true
@@ -349,7 +349,7 @@ ColumnLayout {
           Text {
             id: ttl
             text: qs.player ? (qs.player.trackTitle || qs.player.identity || "") + (qs.player.trackArtist ? "  ·  " + qs.player.trackArtist : "") : ""
-            color: Theme.text; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale)
+            color: Theme.text; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody
             onTextChanged: x = 0
           }
           SequentialAnimation {
@@ -365,19 +365,19 @@ ColumnLayout {
           model: [["m:prev", "skip-back"], ["m:play", qs.player && qs.player.isPlaying ? "pause" : "play"], ["m:next", "skip-forward"]]
           MouseArea {
             required property var modelData
-            implicitWidth: 24; implicitHeight: 22
+            implicitWidth: Math.round(24 * Theme.geo); implicitHeight: Math.round(22 * Theme.geo)
             cursorShape: Qt.PointingHandCursor; hoverEnabled: true
             onClicked: qs.act(modelData[0], false)
             Rectangle { anchors.fill: parent; radius: Theme.radiusCtl
                         color: parent.containsMouse ? Theme.fillHover : "transparent"
                         border.width: qs.focusId === parent.modelData[0] ? 2 : 0; border.color: Theme.ring }
-            Icon { anchors.centerIn: parent; name: parent.modelData[1]; fill: true; font.pixelSize: 15; color: Theme.text }
+            Icon { anchors.centerIn: parent; name: parent.modelData[1]; fill: true; font.pixelSize: Theme.tTitle3; color: Theme.text }
           }
         }
       }
       RowLayout {
-        Layout.fillWidth: true; spacing: 8
-        DotMeter { Layout.fillWidth: true; Layout.preferredHeight: 4; fit: width; dotSize: 3; gap: 3; value: mp.pos }
+        Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
+        DotMeter { Layout.fillWidth: true; Layout.preferredHeight: Math.round(4 * Theme.geo); fit: width; dotSize: 3; gap: 3; value: mp.pos }
         UiCaption { text: qs.player && qs.player.length > 0 ? mp.mmss(qs.player.position) + " / " + mp.mmss(qs.player.length) : "" }
       }
     }

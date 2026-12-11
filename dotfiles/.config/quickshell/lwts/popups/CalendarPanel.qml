@@ -9,15 +9,15 @@ import qs.widgets
 
 RowLayout {
   id: p
-  spacing: 10
+  spacing: Math.round(10 * Theme.geo)
   property date shown: new Date()
   property date selected: new Date()   // the day the drop's Today block shows (a click on a day picks it)
   property var marks: ({})             // "YYYY-MM-DD" -> count of own items: a small dot under the day
   signal picked(date d)
-  readonly property real dropWidth: implicitWidth + 24   // the drop fits the month grid (Popups: 12 px margin each side)
+  readonly property real dropWidth: implicitWidth + Math.round(12 * Theme.geo)   // the drop fits the month grid (Popups: Popups host.pad (6) each side)
   readonly property date today: new Date()
-  property int cellW: 28   // the time drop sets 34 x 22 (a calendar over the Today block)
-  property int cellH: 24
+  property int cellW: Math.round(28 * Theme.geo)   // the time drop sets 34 x 22 (a calendar over the Today block)
+  property int cellH: Math.round(24 * Theme.geo)
   function shift(d) { shown = new Date(shown.getFullYear(), shown.getMonth() + d, 1) }
   readonly property var cells: {
     const first = new Date(shown.getFullYear(), shown.getMonth(), 1), start = (first.getDay() + 6) % 7, out = [];
@@ -26,7 +26,7 @@ RowLayout {
   }
 
   ColumnLayout {
-    spacing: 10
+    spacing: Math.round(10 * Theme.geo)
     WheelHandler { onWheel: e => p.shift(e.angleDelta.y > 0 ? -1 : 1) }
     ColumnLayout {   // the date: only with a bottom bar (on top the header over the drop carries the date and the time, like the launcher)
       Layout.fillWidth: true
@@ -63,9 +63,9 @@ RowLayout {
           border.width: isToday ? 1 : 0; border.color: Theme.text   // Nothing: today = an outline + the red dot, never a filled plate
           Text { anchors.centerIn: parent; text: cell.modelData.getDate()
                  color: cell.isSel ? Theme.accent : cell.inMonth ? (cell.index % 7 > 4 ? Theme.dim : Theme.text) : Qt.rgba(Theme.dim.r, Theme.dim.g, Theme.dim.b, 0.35)
-                 font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale) }
-          Rectangle { visible: cell.isToday; width: 4; height: 4; radius: 2; color: Theme.red; anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 2 }
-          Rectangle { visible: cell.marked > 0; width: 4; height: 2; radius: 1; color: Theme.accent; anchors { bottom: parent.bottom; bottomMargin: 1; horizontalCenter: parent.horizontalCenter } }   // own items on that day
+                 font.family: Theme.label; font.pixelSize: Theme.tBody }
+          Rectangle { visible: cell.isToday; width: Math.round(4 * Theme.geo); height: Math.round(4 * Theme.geo); radius: 2; color: Theme.red; anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 2 }
+          Rectangle { visible: cell.marked > 0; width: Math.round(4 * Theme.geo); height: 2; radius: 1; color: Theme.mark; anchors { bottom: parent.bottom; bottomMargin: 1; horizontalCenter: parent.horizontalCenter } }   // own items on that day
           MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                       onClicked: { p.shown = new Date(cell.modelData.getFullYear(), cell.modelData.getMonth(), 1); p.picked(cell.modelData) } }
         }

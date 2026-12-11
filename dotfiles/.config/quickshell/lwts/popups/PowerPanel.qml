@@ -12,7 +12,7 @@ import "panelkeys.js" as PK
 
 ColumnLayout {
   id: p
-  spacing: 6
+  spacing: Math.round(6 * Theme.geo)
   focus: true
   readonly property bool wantsKeys: true
   signal closeMe()
@@ -29,22 +29,22 @@ ColumnLayout {
   readonly property string effective: Session.acLaptop ? "performance" : "balanced"   // what "auto" applies right now
   readonly property bool auto: Session.profile === "auto"
   RowLayout {   // hero: the charge in dot-matrix numerals, state and time beside it
-    Layout.fillWidth: true; spacing: 6
+    Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
     UiNum { text: p.bat ? Math.round(p.bat.percentage * 100) : ""; size: Math.round(30 * Theme.scale); color: p.charging ? Theme.accent : Theme.text }
-    Text { text: "%"; color: Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale); Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 6 }
+    Text { text: "%"; color: Theme.dim; font.family: Theme.label; font.pixelSize: Theme.tBody; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: Math.round(6 * Theme.geo) }
     Item { Layout.fillWidth: true }
     Column {
       Layout.alignment: Qt.AlignVCenter
-      Text { anchors.right: parent.right; color: Theme.text; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+      Text { anchors.right: parent.right; color: Theme.text; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond
              text: !p.bat ? "" : p.charging ? "Charging" : p.bat.state === UPowerDeviceState.FullyCharged ? "Full" : "On battery" }
-      Text { anchors.right: parent.right; color: Theme.dim; font.pixelSize: Math.round(11 * Theme.scale); text: p.remaining }
+      Text { anchors.right: parent.right; color: Theme.dim; font.pixelSize: Theme.tBody; text: p.remaining }
     }
   }
   readonly property real health: designWh > 0 ? Math.min(1, fullWh / designWh) : 1
   Item {   // the battery as a track: full width = the design capacity; the charge filled, the worn-out part as dots; two ticks = the charge range
     id: track
     visible: p.designWh > 0 && !!p.bat
-    Layout.fillWidth: true; implicitHeight: 24
+    Layout.fillWidth: true; implicitHeight: Math.round(24 * Theme.geo)
     property bool focused: false   // panel row: ↑ ↓ pick it (panelkeys), Enter / Space switch the handle (stop / start), ← → move it by 5
     property string handle: "stop"
     signal act()
@@ -58,9 +58,9 @@ ColumnLayout {
     readonly property real inner: width - 8   // the track itself, 4 px of air each side
     function xOfPct(v) { return 4 + inner * v / 100 * p.health }
     Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: Theme.fillHover; opacity: track.focused ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Motion.fast } } }
-    Rectangle { x: 4; y: 9; width: track.inner; height: 6; radius: 2; color: Theme.line }
+    Rectangle { x: 4; y: 9; width: track.inner; height: Math.round(6 * Theme.geo); radius: 2; color: Theme.line }
     Rectangle {
-      x: 4; y: 9; height: 6; radius: 2; color: p.charging ? Theme.accent : p.bat && p.bat.percentage <= 0.15 && !p.charging ? Theme.red : Theme.text
+      x: 4; y: 9; height: Math.round(6 * Theme.geo); radius: 2; color: p.charging ? Theme.accent : p.bat && p.bat.percentage <= 0.15 && !p.charging ? Theme.red : Theme.text
       width: track.inner * track.level * p.health
       Behavior on width { enabled: !Motion.off; NumberAnimation { duration: Motion.normal; easing.type: Motion.type; easing.bezierCurve: Motion.curve } }
     }
@@ -74,7 +74,7 @@ ColumnLayout {
         required property string modelData
         readonly property bool isStop: modelData === "stop"
         readonly property bool on: track.dragging === modelData || (track.focused && track.handle === modelData) || hit.hoverNear === modelData
-        x: track.xOfPct(isStop ? track.stopV : track.startV) - 1; y: isStop ? 4 : 7; width: 2; height: isStop ? 16 : 10; radius: 1
+        x: track.xOfPct(isStop ? track.stopV : track.startV) - 1; y: isStop ? 4 : 7; width: 2; height: isStop ? Math.round(16 * Theme.geo) : Math.round(10 * Theme.geo); radius: 1
         color: Theme.text; opacity: on ? 1 : 0.6
         Behavior on x { enabled: track.dragging === "" && !Motion.off; NumberAnimation { duration: Motion.fast; easing.type: Motion.type; easing.bezierCurve: Motion.dropCurve } }
       }
@@ -101,16 +101,16 @@ ColumnLayout {
   }
   RowLayout {   // the battery's resource, one quiet line under the track
     visible: p.designWh > 0
-    Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 14
+    Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(14 * Theme.geo)
     Repeater {
       model: 3
       Row {
         required property int index
         readonly property var it: [{ k: "Health", v: Math.round(p.health * 100) + "%" }, { k: "Cycles", v: p.cycles > 0 ? String(p.cycles) : "-" },
                                    { k: "Charge", v: track.stopV >= 100 ? "Off" : Math.round(track.startV) + "–" + Math.round(track.stopV) + "%" }][index]
-        spacing: 5
-        Text { text: it.k; color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
-        Text { text: it.v; color: Theme.text; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale) }
+        spacing: Math.round(5 * Theme.geo)
+        Text { text: it.k; color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
+        Text { text: it.v; color: Theme.text; font.family: Theme.label; font.pixelSize: Theme.tBody }
       }
     }
     Item { Layout.fillWidth: true }
@@ -123,8 +123,8 @@ ColumnLayout {
   }
   Text {   // what Auto does right now (it is the shell's rule on top of the profile: mains = Performance, battery = Balanced)
     visible: p.auto
-    Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4
-    wrapMode: Text.WordWrap; color: Theme.dim; font.pixelSize: Math.round(11 * Theme.scale)
+    Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo)
+    wrapMode: Text.WordWrap; color: Theme.dim; font.pixelSize: Theme.tBody
     text: "Now " + (p.effective === "performance" ? "Performance (on mains)" : "Balanced (on battery)")
   }
   // consumption details: what the battery gives / takes now, how healthy it is, the package power limits (RAPL). sysfs, no root; read every 2 s
@@ -177,29 +177,29 @@ ColumnLayout {
   component KV: RowLayout {
     property string k
     property string v
-    Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4
-    Text { text: parent.k; color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
+    Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo)
+    Text { text: parent.k; color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
     Item { Layout.fillWidth: true }
-    Text { text: parent.v; color: Theme.text; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale) }
+    Text { text: parent.v; color: Theme.text; font.family: Theme.label; font.pixelSize: Theme.tBody }
   }
-  UiDotLine { Layout.fillWidth: true; Layout.topMargin: 4 }
+  UiDotLine { Layout.fillWidth: true; Layout.topMargin: Math.round(4 * Theme.geo) }
   KV { k: p.charging ? "Charging" : "Draw"; v: p.drawW > 0 ? p.drawW.toFixed(1) + " W" : "-" }
   SplitBar {   // the draw shared between the CPU cores, the GPU, the memory and the rest (display, disk, radios, conversion losses; on mains no "rest")
-    visible: p.liveOk; Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4
+    visible: p.liveOk; Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo)
     segs: [{ w: p.cpuW, a: 1 }, { w: p.gpuW, a: 0.65 }, { w: p.ramW, a: 0.4 }, { w: p.restW, a: 0.2 }]
   }
   RowLayout {
-    visible: p.liveOk; Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 12
+    visible: p.liveOk; Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(12 * Theme.geo)
     Repeater {
       model: 4   // a count: the delegates stay, their numbers change
       Row {
         required property int index
         readonly property var it: [{ n: "CPU", w: p.cpuW, a: 1 }, { n: "GPU", w: p.gpuW, a: 0.65 }, { n: "RAM", w: p.ramW, a: 0.4 }, { n: "Rest", w: p.restW, a: 0.2 }][index]
         visible: it.n !== "Rest" || !p.charging
-        spacing: 5
-        Rectangle { width: 6; height: 6; radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.text; opacity: it.a }
-        Text { text: it.n; color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
-        Text { text: it.w.toFixed(1); color: Theme.text; font.family: Theme.label; font.pixelSize: Math.round(11 * Theme.scale) }
+        spacing: Math.round(5 * Theme.geo)
+        Rectangle { width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.text; opacity: it.a }
+        Text { text: it.n; color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
+        Text { text: it.w.toFixed(1); color: Theme.text; font.family: Theme.label; font.pixelSize: Theme.tBody }
       }
     }
     Item { Layout.fillWidth: true }

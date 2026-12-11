@@ -102,15 +102,15 @@ Item {
   ColumnLayout {
     id: mainCol
     width: parent.width
-    spacing: 8
+    spacing: Math.round(8 * Theme.geo)
     RowLayout {   // inspector strip: the picked item + what can be done with it (each control shows its key)
-      Layout.fillWidth: true; Layout.preferredHeight: Math.round(34 * Theme.scale); spacing: 8
-      Icon { name: root.curT ? root.curT.icon : "square"; fill: !!root.curT && root.curT.on(); color: Theme.text; font.pixelSize: Math.round(20 * Theme.scale) }
+      Layout.fillWidth: true; Layout.preferredHeight: Math.round(34 * Theme.scale); spacing: Math.round(8 * Theme.geo)
+      Icon { name: root.curT ? root.curT.icon : "square"; fill: !!root.curT && root.curT.on(); color: Theme.text; font.pixelSize: Theme.tTitle }
       ColumnLayout {
         Layout.preferredWidth: Math.round(120 * Theme.scale); spacing: 0
         Text { text: root.cur ? root.nameOf(root.cur) : ""; color: Theme.text; font.family: Theme.label; font.capitalization: Font.AllUppercase
-               font.pixelSize: Math.round(13 * Theme.scale); Layout.fillWidth: true; elide: Text.ElideRight }
-        UiCaption { color: (root.grabbed || !!root.dragId) ? Theme.accent : Theme.dim; font.pixelSize: Math.round(10 * Theme.scale); Layout.fillWidth: true; elide: Text.ElideRight
+               font.pixelSize: Theme.tBody; Layout.fillWidth: true; elide: Text.ElideRight }
+        UiCaption { color: (root.grabbed || !!root.dragId) ? Theme.accent : Theme.dim; font.pixelSize: Theme.tSecond; Layout.fillWidth: true; elide: Text.ElideRight
                     text: (root.grabbed || !!root.dragId) ? "Moving" : root.curInBank ? "Off" : root.curT && root.curT.status && root.curT.status() ? root.curT.status() : (root.curT && root.curT.on() ? "On" : "Off") }
       }
       UiSegmented { visible: !root.curInBank && root.canText; options: [["text", "Text"], ["widget", "Tile"]]; current: root.curWidget ? "widget" : "text"
@@ -130,20 +130,20 @@ Item {
     UiDotLine { Layout.fillWidth: true }
     RowLayout {
     Layout.fillWidth: true
-    spacing: 18
+    spacing: Math.round(18 * Theme.geo)
 
     Rectangle {   // the preview on a plate like the launcher drop
       id: plate
       Layout.preferredWidth: Math.round(400 * Theme.scale) + 24; Layout.alignment: Qt.AlignTop
-      implicitHeight: prev.implicitHeight + 24
+      implicitHeight: prev.implicitHeight + Math.round(24 * Theme.geo)
       radius: Theme.radiusCard; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opacityL2)
       border.width: 1; border.color: Theme.line
       QsDragArea { host: root; anchors.fill: parent; from: prev; onTap: id => root.pick(id) }
       ColumnLayout {
         id: prev
-        x: 12; y: 12; width: parent.width - 24
-        spacing: 6
-        UiCaption { color: Theme.dim; font.pixelSize: Math.round(10 * Theme.scale); text: "Text  ·  switches" }
+        x: 12; y: 12; width: parent.width - Math.round(24 * Theme.geo)
+        spacing: Math.round(6 * Theme.geo)
+        UiCaption { color: Theme.dim; font.pixelSize: Theme.tSecond; text: "Text  ·  switches" }
         Flow {
           id: chipFlow
           Layout.fillWidth: true
@@ -153,7 +153,7 @@ Item {
             UiChip {
               required property string modelData
               readonly property string tid: modelData
-              width: chipFlow.width / Math.max(1, Math.min(6, root.chips.length))
+              width: chipFlow.width / Math.max(1, Math.min(Math.round(6 * Theme.geo), root.chips.length))
               text: root.nameOf(modelData); on: root.all[modelData].on()
               focusedChip: root.cur === modelData && !root.grabbed
               onAct: root.pick(modelData)
@@ -174,14 +174,14 @@ Item {
             Grab { who: modelData }
           }
         }
-        UiCaption { color: Theme.dim; font.pixelSize: Math.round(10 * Theme.scale); visible: root.chips.length + root.rowsT.length === 0; text: "—" }
+        UiCaption { color: Theme.dim; font.pixelSize: Theme.tSecond; visible: root.chips.length + root.rowsT.length === 0; text: "—" }
         UiDotLine { Layout.fillWidth: true }
-        UiCaption { id: tilesCap; color: Theme.dim; font.pixelSize: Math.round(10 * Theme.scale); text: "Tiles" }
+        UiCaption { id: tilesCap; color: Theme.dim; font.pixelSize: Theme.tSecond; text: "Tiles" }
         ColumnLayout {
           id: tilesCol
           Layout.fillWidth: true
           visible: root.widgets.length > 0
-          spacing: 6
+          spacing: Math.round(6 * Theme.geo)
           Repeater {
             model: Tiles.tileRows(root.widgets, prev.width, Math.round(38 * Theme.scale), 6)
             RowLayout {
@@ -207,28 +207,28 @@ Item {
             }
           }
         }
-        UiCaption { color: Theme.dim; font.pixelSize: Math.round(10 * Theme.scale); visible: root.widgets.length === 0; text: "—" }
+        UiCaption { color: Theme.dim; font.pixelSize: Theme.tSecond; visible: root.widgets.length === 0; text: "—" }
       }
     }
 
     ColumnLayout {   // the bank
       id: side
       Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
-      spacing: 6
+      spacing: Math.round(6 * Theme.geo)
       Item {   // the bank (also a drop target: drop a tile here = off)
       Layout.fillWidth: true; implicitHeight: bankCol.implicitHeight
       Rectangle { anchors.fill: parent; anchors.margins: -4; radius: Theme.radiusInner; color: "transparent"
                   border.width: root.dragId && root.dropZone === "off" ? 2 : 0; border.color: Theme.accent }
       ColumnLayout {
       id: bankCol
-      width: parent.width; spacing: 6
+      width: parent.width; spacing: Math.round(6 * Theme.geo)
       Repeater {   // the bank: what is off, in groups
         model: root.bankGroups
         ColumnLayout {
           id: grp
           required property var modelData
           Layout.fillWidth: true; spacing: 2
-          UiCaption { color: Theme.dim; font.pixelSize: Math.round(10 * Theme.scale); text: grp.modelData[0] }
+          UiCaption { color: Theme.dim; font.pixelSize: Theme.tSecond; text: grp.modelData[0] }
           Flow {
             Layout.fillWidth: true; spacing: 2
             Repeater {
@@ -244,20 +244,20 @@ Item {
                 Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: bi.containsMouse ? Theme.fillHover : "transparent"
                             border.width: bi.focused ? 2 : 0; border.color: Theme.ring }
                 RowLayout {
-                  anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
-                  spacing: 6
-                  Icon { name: root.all[bi.modelData].icon; color: Theme.dim; font.pixelSize: Math.round(13 * Theme.scale) }
+                  anchors { fill: parent; leftMargin: Math.round(6 * Theme.geo); rightMargin: Math.round(6 * Theme.geo) }
+                  spacing: Math.round(6 * Theme.geo)
+                  Icon { name: root.all[bi.modelData].icon; color: Theme.dim; font.pixelSize: Theme.tBody }
                   Text { Layout.fillWidth: true; elide: Text.ElideRight; text: root.nameOf(bi.modelData); color: bi.focused ? Theme.text : Theme.dim
-                         font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
-                  Text { text: "+"; color: Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(12 * Theme.scale) }
+                         font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
+                  Text { text: "+"; color: Theme.dim; font.family: Theme.label; font.pixelSize: Theme.tBody }
                 }
               }
             }
           }
         }
       }
-      UiCaption { color: Theme.dim; font.pixelSize: Math.round(10 * Theme.scale); visible: root.bankFlat.length === 0; text: "Everything is on" }
-      Item { Layout.fillWidth: true; Layout.preferredHeight: 20 }   // room to drop when the bank is short
+      UiCaption { color: Theme.dim; font.pixelSize: Theme.tSecond; visible: root.bankFlat.length === 0; text: "Everything is on" }
+      Item { Layout.fillWidth: true; Layout.preferredHeight: Math.round(20 * Theme.geo) }   // room to drop when the bank is short
       }
       QsDragArea { host: root; anchors.fill: parent; from: bankCol; onTap: id => root.add(id) }
       }
@@ -336,9 +336,9 @@ Item {
   Rectangle {   // the dragged item, under the cursor
     z: 21; visible: !!root.dragId
     x: root.dragPt.x + 10; y: root.dragPt.y + 6
-    width: ghost.implicitWidth + 16; height: 22; radius: Theme.radiusInner
+    width: ghost.implicitWidth + Math.round(16 * Theme.geo); height: Math.round(22 * Theme.geo); radius: Theme.radiusInner
     color: Theme.container; border.width: 1; border.color: Theme.accent; opacity: 0.95
     Text { id: ghost; anchors.centerIn: parent; text: root.dragId ? root.nameOf(root.dragId) : ""; color: Theme.text
-           font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
+           font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
   }
 }

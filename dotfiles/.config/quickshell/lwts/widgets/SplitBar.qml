@@ -7,7 +7,7 @@ Item {
   id: sb
   property var segs: []
   readonly property real total: segs.reduce((s, x) => s + x.w, 0)
-  implicitHeight: 8
+  implicitHeight: Math.round(8 * Theme.geo)
   property int glide: 1800   // readings come every 2 s: the segments glide on to the next one instead of stepping (data smoothing, not UI motion)
   Row {
     anchors.fill: parent

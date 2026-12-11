@@ -80,20 +80,20 @@ FocusScope {
 
   RowLayout {
     anchors.fill: parent
-    spacing: 12
+    spacing: Math.round(12 * Theme.geo)
 
     // ---- list ----
     ColumnLayout {
-      Layout.preferredWidth: 230; Layout.fillHeight: true; spacing: 6
+      Layout.preferredWidth: Math.round(230 * Theme.geo); Layout.fillHeight: true; spacing: Math.round(6 * Theme.geo)
       RowLayout {
-        Layout.fillWidth: true; spacing: 6
+        Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
         Item {
-          Layout.fillWidth: true; implicitHeight: 24
+          Layout.fillWidth: true; implicitHeight: Math.round(24 * Theme.geo)
           TextInput {
             id: filter
             anchors.fill: parent; verticalAlignment: TextInput.AlignVCenter; clip: true
             focus: true; color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.accentInk
-            font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale)
+            font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody
             onTextChanged: { pane.sel = 0; Qt.callLater(pane.followSel) }
             Keys.onPressed: e => {
               if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_N) pane.create()
@@ -116,7 +116,7 @@ FocusScope {
       ListView {
         id: lv
         Layout.fillWidth: true; Layout.fillHeight: true
-        clip: true; spacing: 5; boundsBehavior: Flickable.StopAtBounds; model: pane.list
+        clip: true; spacing: Math.round(5 * Theme.geo); boundsBehavior: Flickable.StopAtBounds; model: pane.list
         add: Transition { ParallelAnimation {
           NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.normal; easing.type: Motion.type; easing.bezierCurve: Motion.fadeCurve }
           NumberAnimation { property: "y"; from: -10; duration: Motion.normal; easing.type: Motion.type; easing.bezierCurve: Motion.enterCurve } } }
@@ -136,30 +136,32 @@ FocusScope {
           readonly property bool shown: pane.editing === modelData.id
           width: ListView.view.width; height: Math.round(44 * Theme.scale); radius: Theme.radiusInner
           color: pane.sel === index ? Theme.fillHover : "transparent"
-          border.width: 1; border.color: armedHere ? Theme.red : shown ? Theme.text : Theme.edge   // the note in the editor is outlined bright
+          // Mac Notes list (user 2026-11-26): plain rows split by hairlines, no box per row; the note in the editor = a bright outline, armed = red
+          border.width: armedHere || shown ? 1 : 0; border.color: armedHere ? Theme.red : Theme.text
+          Rectangle { visible: !card.shown && !card.armedHere; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Math.round(10 * Theme.geo); rightMargin: Math.round(10 * Theme.geo); bottomMargin: -3 } height: 1; color: Theme.line }
           MouseArea { id: cardMa; anchors.fill: parent; hoverEnabled: true; onEntered: pane.sel = index; onClicked: pane.open(card.modelData.id) }
           Column {
-            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 28 }
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: Math.round(10 * Theme.geo); rightMargin: Math.round(28 * Theme.geo) }
             spacing: 2
             Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: card.title !== "" ? card.title : "Empty note"
-                   color: card.title !== "" ? Theme.text : Theme.dim; font.family: Theme.font; font.weight: Font.DemiBold; font.pixelSize: Math.round(13 * Theme.scale) }
+                   color: card.title !== "" ? Theme.text : Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody }
             RowLayout {
-              width: parent.width; spacing: 6
+              width: parent.width; spacing: Math.round(6 * Theme.geo)
               Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: card.sub; color: Theme.dim
-                     font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale) }
+                     font.family: Theme.font; font.pixelSize: Theme.tBody }
               UiCaption { visible: card.boxes > 0; text: card.ticked + "/" + card.boxes }
               UiCaption { visible: card.imgs > 0; text: "IMG " + card.imgs }
             }
           }
           UiIconButton {   // delete: appears on hover / pick; the first click arms (red), the second moves the file to Notes/.trash
             visible: cardMa.containsMouse || pane.sel === index
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 3 }
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: Math.round(3 * Theme.geo) }
             icon: "x"; size: 22; on: card.armedHere
             onClicked: pane.removeAt(card.index)
           }
         }
         ColumnLayout {
-          visible: lv.count === 0; anchors.centerIn: parent; spacing: 6
+          visible: lv.count === 0; anchors.centerIn: parent; spacing: Math.round(6 * Theme.geo)
           UiNum { Layout.alignment: Qt.AlignHCenter; text: "00"; size: Math.round(40 * Theme.scale); opacity: 0.35 }
           UiCaption { Layout.alignment: Qt.AlignHCenter; text: filter.text === "" ? "No notes · Ctrl+N" : "Nothing found" }
         }
@@ -170,9 +172,9 @@ FocusScope {
 
     // ---- editor ----
     ColumnLayout {
-      Layout.fillWidth: true; Layout.fillHeight: true; spacing: 6
+      Layout.fillWidth: true; Layout.fillHeight: true; spacing: Math.round(6 * Theme.geo)
       RowLayout {
-        Layout.fillWidth: true; spacing: 6
+        Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
         UiCaption { visible: pane.editing !== 0; text: pane.hint !== "" ? pane.hint : (Notes.dirty ? "Saving…" : "Saved"); color: pane.hint !== "" || !Notes.dirty ? Theme.text : Theme.dim }
         Item { Layout.fillWidth: true }
         UiButton { text: "?"; flat: true; on: pane.aside === "hints"; onClicked: pane.toggleAside("hints") }
@@ -189,14 +191,14 @@ FocusScope {
         TapHandler { acceptedButtons: Qt.RightButton; enabled: pane.editing !== 0; onTapped: pt => { edit.forceActiveFocus(); menu.x = Math.min(pt.position.x, box.width - menu.width - 4); menu.y = Math.min(pt.position.y, box.height - menu.height - 4); menu.opened = true } }
         Flickable {
           id: fl
-          anchors { fill: parent; margins: 8 }
+          anchors { fill: parent; margins: Math.round(8 * Theme.geo) }
           contentHeight: Math.max(edit.implicitHeight, height); clip: true; boundsBehavior: Flickable.StopAtBounds
           TextEdit {
             id: edit
             width: fl.width; height: Math.max(implicitHeight, fl.height)
             enabled: pane.editing !== 0
             wrapMode: TextEdit.Wrap; color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.accentInk; selectByMouse: true
-            font.family: Theme.font; font.pixelSize: Math.round(14 * Theme.scale)
+            font.family: Theme.font; font.pixelSize: Theme.tTitle3
             onTextChanged: if (pane.editing && !pane.loading) Notes.setText(pane.editing, text)
             onCursorRectangleChanged: { const r = cursorRectangle; if (r.y < fl.contentY) fl.contentY = r.y; else if (r.y + r.height > fl.contentY + fl.height) fl.contentY = r.y + r.height - fl.height }
             Keys.onPressed: e => {
@@ -213,31 +215,31 @@ FocusScope {
           }
         }
         ColumnLayout {   // nothing picked
-          visible: pane.editing === 0; anchors.centerIn: parent; spacing: 6
+          visible: pane.editing === 0; anchors.centerIn: parent; spacing: Math.round(6 * Theme.geo)
           UiNum { Layout.alignment: Qt.AlignHCenter; text: "00"; size: Math.round(32 * Theme.scale); opacity: 0.35 }
           UiCaption { Layout.alignment: Qt.AlignHCenter; text: "No note open · Ctrl+N" }
         }
         Rectangle {   // images / key hints laid over the editor
           anchors.fill: parent; visible: pane.aside !== ""; z: 15; radius: Theme.radiusInner; color: Theme.surface
           border.width: 1; border.color: Theme.edge
-          NotesAside { anchors { fill: parent; margins: 10 } pane: pane }
+          NotesAside { anchors { fill: parent; margins: Math.round(10 * Theme.geo) } pane: pane }
         }
       Rectangle {   // right-click menu (Nothing: outlined, mono caps)
         id: menu
         property bool opened: false
-        visible: opened; z: 10; width: 150; height: menuCol.implicitHeight + 8
+        visible: opened; z: 10; width: Math.round(150 * Theme.geo); height: menuCol.implicitHeight + Math.round(8 * Theme.geo)
         radius: Theme.radiusInner; color: Theme.surface; border.width: 1; border.color: Theme.edge
         Column {
           id: menuCol
-          anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
+          anchors { left: parent.left; right: parent.right; top: parent.top; margins: Math.round(4 * Theme.geo) }
           Repeater {
             model: [["Paste", "paste"], ["Copy", "copy"], ["Cut", "cut"], ["Select all", "all"]]
             Rectangle {
               id: mi
               required property var modelData
-              width: menuCol.width; height: 26; radius: Theme.radiusCtl
+              width: menuCol.width; height: Math.round(26 * Theme.geo); radius: Theme.radiusCtl
               color: miMa.containsMouse ? Theme.fillHover : "transparent"
-              UiCaption { anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter } text: mi.modelData[0]; color: Theme.text }
+              UiCaption { anchors { left: parent.left; leftMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter } text: mi.modelData[0]; color: Theme.text }
               MouseArea {
                 id: miMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                 onClicked: {

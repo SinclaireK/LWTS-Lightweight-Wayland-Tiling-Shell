@@ -23,13 +23,13 @@ Scope {
     active: root.shown
     FloatingWindow {
       visible: true
-      implicitWidth: 1280; implicitHeight: 720   // half of a 2560x1440 screen
+      implicitWidth: Math.round(1280 * Theme.geo); implicitHeight: Math.round(720 * Theme.geo)   // half of a 2560x1440 screen
       title: "Lock preview"
       color: Theme.surface
       onVisibleChanged: if (!visible) root.shown = false
       Item {   // a full-size screen drawn at half scale, so sizes read like the real lock
         readonly property var scr: Quickshell.screens.reduce((a, b) => !a || b.width > a.width ? b : a, null)   // the widest one: the main monitor
-        width: scr ? scr.width : 2560; height: scr ? scr.height : 1440
+        width: scr ? scr.width : Math.round(2560 * Theme.geo); height: scr ? scr.height : Math.round(1440 * Theme.geo)
         scale: Math.min(parent.width / width, parent.height / height); transformOrigin: Item.TopLeft
         LockStage {
           anchors.fill: parent; opened: root.grown

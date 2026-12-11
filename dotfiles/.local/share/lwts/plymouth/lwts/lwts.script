@@ -1,0 +1,124 @@
+# LWTS boot / shutdown splash (Nothing look). Black; the dot wordmark fades in, a red dot runs along a dim dot track with a white tail.
+# `plymouth display-message --text=lwts-fade` (sent by the plymouth-quit drop-in just before `quit --retain-splash`) fades everything
+# out, so the frame left on screen for niri is plain black: niri's black background, then the shell's curtain fades the lock in.
+# Password (LUKS) prompt: the track turns into the input field: one white dot per typed character, the red dot is a blinking
+# cursor, a dim PASSWORD label sits below. Back to the running dot when the prompt closes. Refresh runs at ~50 Hz: t counts frames.
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+N = 17;          # dots in the track
+PITCH = 19;      # px between dot centres
+TAIL = 5;        # dots of white tail behind the red head
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+logo.sprite.SetPosition(Math.Int(cx - logo.image.GetWidth() / 2), Math.Int(cy - logo.image.GetHeight() / 2 - 24), 1);
+logo.sprite.SetOpacity(0);
+
+dim = Image("dot-dim.png");
+lit = Image("dot-lit.png");
+red = Image("dot-red.png");
+tx = cx - (N - 1) * PITCH / 2;                 # centre of the first dot
+ty = cy + logo.image.GetHeight() / 2 + 20;     # centre line of the track
+
+i = 0;
+while (i < N) {
+  base[i] = Sprite(dim);
+  base[i].SetPosition(Math.Int(tx + i * PITCH - dim.GetWidth() / 2), Math.Int(ty - dim.GetHeight() / 2), 1);
+  base[i].SetOpacity(0);
+  glow[i] = Sprite(lit);
+  glow[i].SetPosition(Math.Int(tx + i * PITCH - lit.GetWidth() / 2), Math.Int(ty - lit.GetHeight() / 2), 2);
+  glow[i].SetOpacity(0);
+  i = i + 1;
+}
+label.image = Image("label-pass.png");
+label.sprite = Sprite(label.image);
+label.sprite.SetPosition(Math.Int(cx - label.image.GetWidth() / 2), Math.Int(ty + 22), 1);
+label.sprite.SetOpacity(0);
+
+head = Sprite(red);
+head.SetZ(3);
+head.SetOpacity(0);
+
+t = 0;
+out = 0;
+fading = 0;
+pass = 0;       # 1 while a password prompt is shown
+bullets = 0;    # typed characters
+
+fun refresh_callback() {
+  global.t = global.t + 1;
+  if (global.fading) { global.out = Math.Min(global.out + 1 / 20, 1); }   # fade out: 0.4 s
+  a = Math.Min(global.t / 30, 1);                                       # fade in: 0.6 s
+  a = a * a * (3 - 2 * a);
+  a = a * (1 - global.out);
+  logo.sprite.SetOpacity(a);
+
+  if (global.pass) {
+    label.sprite.SetOpacity(a);
+    n = Math.Min(global.bullets, N);
+    j = 0;
+    while (j < N) {
+      base[j].SetOpacity(a);
+      g = 0;
+      if (j < n) { g = 0.9; }
+      glow[j].SetOpacity(g * a);
+      j = j + 1;
+    }
+    c = Math.Min(global.bullets, N - 1);       # cursor: next free dot (stays on the last one when the row is full)
+    head.SetPosition(Math.Int(tx + c * PITCH - red.GetWidth() / 2), Math.Int(ty - red.GetHeight() / 2), 3);
+    b = 1;
+    if (global.t - Math.Int(global.t / 50) * 50 >= 30) { b = 0; }   # blink: 0.6 s on, 0.4 s off
+    head.SetOpacity(b * a);
+    return;
+  }
+  label.sprite.SetOpacity(0);
+
+  span = N + TAIL + 2;                     # one lap: the head runs off the end, the tail follows it out
+  p = global.t / 2.6;                      # ~19 dots per second
+  pos = p - Math.Int(p / span) * span - 1; # head position in dots (float)
+  j = 0;
+  while (j < N) {
+    base[j].SetOpacity(a);
+    d = pos - j;
+    g = 0;
+    if (d > 0 && d < TAIL) { g = (1 - d / TAIL) * 0.85; }
+    glow[j].SetOpacity(g * a);
+    j = j + 1;
+  }
+  if (pos >= 0 && pos <= N - 1) {
+    head.SetPosition(Math.Int(tx + pos * PITCH - red.GetWidth() / 2), Math.Int(ty - red.GetHeight() / 2), 3);
+    head.SetOpacity(a);
+  } else {
+    head.SetOpacity(0);
+  }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun message_callback(text) {
+  if (text == "lwts-fade") { global.fading = 1; }
+}
+Plymouth.SetDisplayMessageFunction(message_callback);
+
+fun password_callback(prompt, n) {   # also called on every key press with the new count
+  global.pass = 1;
+  global.bullets = n;
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+
+fun normal_callback() {   # prompt closed (accepted or cancelled): back to the running dot
+  global.pass = 0;
+}
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+fun quit_callback() {   # a quit without the fade message: leave black, never a half-drawn logo
+  logo.sprite.SetOpacity(0);
+  head.SetOpacity(0);
+  label.sprite.SetOpacity(0);
+  k = 0;
+  while (k < N) { base[k].SetOpacity(0); glow[k].SetOpacity(0); k = k + 1; }
+}
+Plymouth.SetQuitFunction(quit_callback);

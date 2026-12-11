@@ -59,7 +59,7 @@ Scope {
   property bool editBusy: false       // a window is in Draw mode: the other outputs' drops step aside
   property string edTool: "arrow"      // Draw: remembered between captures
   property color edColor: Theme.red
-  property int edSize: 6               // stroke px (text size follows)
+  property int edSize: Math.round(6 * Theme.geo)               // stroke px (text size follows)
   property bool edFill: false
   // Every output is frozen first: one grim per output writes shot-<ts>-<output>.png, each overlay shows its own frame, and the area is
   // cropped out of that frame (nothing that moves on screen can change under the selection). The hotkey again / Esc / right click cancels.
@@ -209,7 +209,7 @@ Scope {
         if (id === "shot" || id === "gif" || id === "draw" || id === "window" || id === "screen") root.setMode(id)
         else root.cancel()
       }
-      readonly property int lensSize: 140
+      readonly property int lensSize: Math.round(140 * Theme.geo)
       readonly property rect sel: Qt.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(a.x - b.x), Math.abs(a.y - b.y))
       readonly property color dim: Qt.rgba(0, 0, 0, 0.4)
 
@@ -224,10 +224,10 @@ Scope {
         Rectangle { x: win.sel.x - 1; y: win.sel.y - 1; width: win.sel.width + 2; height: win.sel.height + 2; color: "transparent"; border.width: 1; border.color: Theme.accent }
         Rectangle {
           x: Math.min(win.sel.x, parent.width - width); y: win.sel.y > height + 6 ? win.sel.y - height - 4 : win.sel.y + win.sel.height + 4
-          width: sizeText.implicitWidth + 12; height: sizeText.implicitHeight + 6; radius: Theme.radiusInner
+          width: sizeText.implicitWidth + Math.round(12 * Theme.geo); height: sizeText.implicitHeight + Math.round(6 * Theme.geo); radius: Theme.radiusInner
           color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.9)
           Text { id: sizeText; anchors.centerIn: parent; text: (root.mode === "gif" ? "GIF · " : "") + Math.round(win.sel.width) + " × " + Math.round(win.sel.height)
-                 color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale) }
+                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody }
         }
       }
 
@@ -242,10 +242,10 @@ Scope {
         Rectangle { anchors.fill: parent; color: Theme.tint; border.width: 3; border.color: Theme.accent }
         Rectangle {
           anchors.centerIn: parent
-          width: litText.implicitWidth + 28; height: litText.implicitHeight + 16; radius: Theme.radiusInner
+          width: litText.implicitWidth + Math.round(28 * Theme.geo); height: litText.implicitHeight + Math.round(16 * Theme.geo); radius: Theme.radiusInner
           color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.92); border.width: 1; border.color: Theme.line
           Text {
-            id: litText; anchors.centerIn: parent; color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(14 * Theme.scale)
+            id: litText; anchors.centerIn: parent; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle3
             text: root.screenHover === "*" ? "All screens · " + (Math.max(...root.screensSorted.map(sc => sc.x + sc.width)) - Math.min(...root.screensSorted.map(sc => sc.x))) + "×" + (Math.max(...root.screensSorted.map(sc => sc.y + sc.height)) - Math.min(...root.screensSorted.map(sc => sc.y)))
                   : "Screen " + (root.screensSorted.findIndex(sc => sc.name === win.modelData.name) + 1) + " · " + win.modelData.name + " · " + win.modelData.width + "×" + win.modelData.height
           }
@@ -268,10 +268,10 @@ Scope {
                     color: Theme.tint; border.width: 2; border.color: Theme.accent }
         Rectangle {
           x: winLight.x0 + 10; y: winLight.y0 + 10
-          width: Math.min(winLight.x1 - winLight.x0 - 20, lightText.implicitWidth + 14); height: lightText.implicitHeight + 8; radius: Theme.radiusInner
+          width: Math.min(winLight.x1 - winLight.x0 - Math.round(20 * Theme.geo), lightText.implicitWidth + Math.round(14 * Theme.geo)); height: lightText.implicitHeight + Math.round(8 * Theme.geo); radius: Theme.radiusInner
           color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.92); border.width: 1; border.color: Theme.line
-          Text { id: lightText; anchors.centerIn: parent; width: parent.width - 14; elide: Text.ElideRight; text: winLight.t.title || winLight.t.app_id
-                 color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale) }
+          Text { id: lightText; anchors.centerIn: parent; width: parent.width - Math.round(14 * Theme.geo); elide: Text.ElideRight; text: winLight.t.title || winLight.t.app_id
+                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody }
         }
       }
 
@@ -282,7 +282,7 @@ Scope {
         Rectangle {
           id: lens
           width: win.lensSize; height: win.lensSize; clip: true; color: "black"; border.width: 1; border.color: Theme.accent
-          x: win.cur.x + 24 + width > win.width - 8 ? win.cur.x - 24 - width : win.cur.x + 24
+          x: win.cur.x + 24 + width > win.width - 8 ? win.cur.x - 24 - width : win.cur.x + Math.round(24 * Theme.geo)
           y: win.cur.y + 24 + height + 22 > win.height - 8 ? win.cur.y - 24 - height - 22 : win.cur.y + 24
           Image {
             source: frameImg.source; cache: false; smooth: false; mipmap: false
@@ -292,10 +292,10 @@ Scope {
           Rectangle { anchors.centerIn: parent; width: win.zoom + 2; height: win.zoom + 2; color: "transparent"; border.width: 1; border.color: Theme.accent }   // the pixel under the pointer
         }
         Rectangle {
-          x: lens.x; y: lens.y + lens.height + 4; width: coord.implicitWidth + 12; height: coord.implicitHeight + 6; radius: Theme.radiusInner
+          x: lens.x; y: lens.y + lens.height + 4; width: coord.implicitWidth + Math.round(12 * Theme.geo); height: coord.implicitHeight + Math.round(6 * Theme.geo); radius: Theme.radiusInner
           color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.9)
           Text { id: coord; anchors.centerIn: parent; text: Math.round(win.cur.x) + ", " + Math.round(win.cur.y)
-                 color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale) }
+                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody }
         }
       }
 
@@ -355,7 +355,7 @@ Scope {
           Rectangle { y: tools.flip ? 0 : -tools.r; width: parent.width; height: parent.height + tools.r; radius: tools.r; color: "white" }
         }
       }
-      component Sep: Item { width: 9; height: tools.cell; Rectangle { anchors.centerIn: parent; width: 1; height: parent.height - 10; color: Theme.line } }
+      component Sep: Item { width: Math.round(9 * Theme.geo); height: tools.cell; Rectangle { anchors.centerIn: parent; width: 1; height: parent.height - Math.round(10 * Theme.geo); color: Theme.line } }
       component Cell: MouseArea {   // a tile-looking cell for colours and sizes (the same fill / tint rules as Tile)
         id: cellRoot
         property bool on: false
@@ -404,7 +404,7 @@ Scope {
               win.a = Qt.point(Math.max(0, l), Math.max(0, t)); win.b = Qt.point(Math.min(win.width, r), Math.min(win.height, b))
             }
             Rectangle {
-              anchors.centerIn: parent; width: parent.sz - 4; height: width; radius: Theme.radiusInner
+              anchors.centerIn: parent; width: parent.sz - Math.round(4 * Theme.geo); height: width; radius: Theme.radiusInner
               color: h.containsMouse || h.pressed ? Qt.lighter(Theme.accent, 1.2) : Theme.accent; border.width: 1; border.color: Theme.surface
             }
           }
@@ -414,7 +414,7 @@ Scope {
       Droplet {   // the tool panel grows out of the bar; compact Quick Settings tiles, icons only
         id: tools
         readonly property int cell: Math.round(30 * Theme.scale)
-        readonly property int gap: 4
+        readonly property int gap: Math.round(4 * Theme.geo)
         readonly property bool listOn: (root.mode === "window" || root.mode === "screen") && !win.editing
         readonly property var screenRows: {   // left to right; the last row = all of them
           const ss = root.screensSorted
@@ -465,7 +465,7 @@ Scope {
 
         Column {   // Screen mode: which output(s); hover lights them on the picture, click captures
           visible: tools.listOn && root.mode === "screen"
-          x: 10; y: 10 + tools.cell + tools.gap; width: parent.width - 20
+          x: 10; y: 10 + tools.cell + tools.gap; width: parent.width - Math.round(20 * Theme.geo)
           Repeater {
             model: root.mode === "screen" ? tools.screenRows : []
             ListRow {
@@ -484,14 +484,14 @@ Scope {
 
         Text {   // borders off: nothing to find windows by
           visible: tools.noOutlines && tools.listOn
-          x: 14; y: 10 + tools.cell + tools.gap; width: parent.width - 28; height: tools.noteH; wrapMode: Text.WordWrap; verticalAlignment: Text.AlignVCenter
+          x: 14; y: 10 + tools.cell + tools.gap; width: parent.width - Math.round(28 * Theme.geo); height: tools.noteH; wrapMode: Text.WordWrap; verticalAlignment: Text.AlignVCenter
           text: "Window outlines need window borders (they are off). Pick a window from the list."
-          color: Theme.dim; font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale)
+          color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tBody
         }
 
         ListView {   // Window mode: every window; hover lights it on the picture, click captures it (niri renders it whole)
           visible: tools.listOn && root.mode === "window"
-          x: 10; y: 10 + tools.cell + tools.gap + tools.noteH; width: parent.width - 20; height: tools.listH - tools.noteH
+          x: 10; y: 10 + tools.cell + tools.gap + tools.noteH; width: parent.width - Math.round(20 * Theme.geo); height: tools.listH - tools.noteH
           clip: true; interactive: contentHeight > height; boundsBehavior: Flickable.StopAtBounds
           model: tools.listOn ? tools.winList : []
           delegate: ListRow {
@@ -547,7 +547,7 @@ Scope {
             }
             Sep {}
             Item {   // size of the stroke and of the text: drag, or wheel over the picture, or + / -
-              width: 7 * tools.cell + 4 * tools.gap - 18; height: tools.cell
+              width: 7 * tools.cell + 4 * tools.gap - Math.round(18 * Theme.geo); height: tools.cell
               KnoblessSlider {
                 anchors.verticalCenter: parent.verticalCenter; width: parent.width
                 from: 1; to: 40; stepSize: 1; unit: "px"; value: root.edSize
@@ -565,9 +565,9 @@ Scope {
         visible: win.hint !== "" && tools.opened
         x: Math.round(tools.x + (tools.width - width) / 2)
         y: Prefs.barPosition === "bottom" ? tools.y - height - 6 : tools.y + tools.height + 6
-        width: hintText.implicitWidth + 14; height: hintText.implicitHeight + 8; radius: Theme.radiusInner
+        width: hintText.implicitWidth + Math.round(14 * Theme.geo); height: hintText.implicitHeight + Math.round(8 * Theme.geo); radius: Theme.radiusInner
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.92); border.width: 1; border.color: Theme.line
-        Text { id: hintText; anchors.centerIn: parent; text: win.hint; color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(11 * Theme.scale) }
+        Text { id: hintText; anchors.centerIn: parent; text: win.hint; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody }
       }
 
       Item {
@@ -619,7 +619,7 @@ Scope {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Ignore
       color: "transparent"
-      implicitWidth: 104; implicitHeight: 30
+      implicitWidth: Math.round(104 * Theme.geo); implicitHeight: Math.round(30 * Theme.geo)
       readonly property int m: 12
       function hits(cx, cy) { const r = root.recRect; return !(cx + implicitWidth <= r.x || cx >= r.x + r.width || cy + implicitHeight <= r.y || cy >= r.y + r.height) }
       readonly property var corner: {   // [right?, bottom?] of the first corner the region does not cover
@@ -632,10 +632,10 @@ Scope {
       Rectangle {
         anchors.fill: parent; radius: Theme.radiusCard; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.92); border.width: 1; border.color: Theme.line
         Row {
-          anchors.centerIn: parent; spacing: 8
-          Rectangle { width: 10; height: 10; radius: 5; color: Theme.red; anchors.verticalCenter: parent.verticalCenter
+          anchors.centerIn: parent; spacing: Math.round(8 * Theme.geo)
+          Rectangle { width: Math.round(10 * Theme.geo); height: Math.round(10 * Theme.geo); radius: Math.round(5 * Theme.geo); color: Theme.red; anchors.verticalCenter: parent.verticalCenter
                       SequentialAnimation on opacity { running: true; loops: Animation.Infinite; NumberAnimation { to: 0.25; duration: 600 } NumberAnimation { to: 1; duration: 600 } } }
-          Text { anchors.verticalCenter: parent.verticalCenter; color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale)
+          Text { anchors.verticalCenter: parent.verticalCenter; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody
                  text: { const t = Math.max(0, Math.floor((root.nowMs - root.recSince) / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0") + "  ■" } }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.stopRec() }

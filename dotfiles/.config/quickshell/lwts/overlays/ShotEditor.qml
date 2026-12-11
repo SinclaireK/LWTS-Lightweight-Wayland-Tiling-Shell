@@ -14,7 +14,7 @@ Item {
   property real winH: 1
   property string tool: "arrow"
   property color color: "#ea6962"
-  property int size: 6                     // stroke width in px (1..40); text pixel size follows it
+  property int size: Math.round(6 * Theme.geo)                     // stroke width in px (1..40); text pixel size follows it
   property bool fill: false
   readonly property int textPx: Math.round(10 + size * 2.4)
   signal wheelSize(int d)

@@ -48,7 +48,7 @@ Scope {
     readonly property string home: Quickshell.env("HOME")
     readonly property string envTool: home + "/.config/quickshell/lwts/scripts/game-env.lua"
     // groups of ready options: {n: variable, v: value (on/off row) | p: [[value, label]] (pick row), l: label, d: description, hw: amd|intel|nvidia (optional)};
-    // a group shows only when its package / graphics card exists. Names come from the Proton-CachyOS README, DXVK, vkd3d-proton, Mesa and NVIDIA docs
+    // a group shows only when its package / graphics card exists. Names come from the Proton-CachyOS README, DXVK, vkd3d-proton, Mesa and NVIDIA docs (~/Projects/LWTS/rice/env_research.md)
     readonly property var envGroups: [
       ["Launch wrappers", "", [
         { n: "LWTS_MANGOHUD", p: [["1", "On"], ["dlsym", "On, for OpenGL games (--dlsym)"]], l: "MangoHud overlay", d: "Shows FPS and frame time in the game; look is set in Overlay. With Gamescope it becomes Gamescope's own overlay", hw: "mangohud" },

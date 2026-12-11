@@ -32,9 +32,9 @@ Singleton {
   function toggle(m) { const was = mode; if (mode) stop(); if (was !== m) start(m) }
   function start(m) {
     const s = { notif: Prefs.get("notif_mode", "both") };
-    if (m === "focus") { Prefs.set("notif_mode", "dot"); phaseTo("work") }
+    if (m === "focus") { Prefs.set("notif_mode", Prefs.get("modes_focus_quiet", "dot")); phaseTo("work") }
     else if (m === "sleep") { s.night = turnOn("night"); s.vol = Audio.volume; Audio.setVolume(Math.min(Audio.volume, Number(Prefs.get("modes_sleep_volume", 30)) / 100)); s.timer = turnOn("powertimer") }
-    else if (m === "stream") { Prefs.set("notif_mode", "silence"); s.caf = turnOn("caffeine") }
+    else if (m === "stream") { Prefs.set("notif_mode", Prefs.get("modes_stream_quiet", "silence")); if (Prefs.get("modes_stream_caffeine", true) !== false) s.caf = turnOn("caffeine") }
     saved = s; mode = m;
   }
   function stop() {

@@ -15,6 +15,11 @@ Item {
   property bool hideContent: false // true: the content (clock, field) goes first, the plate and blur stay
   property bool driven: false      // the lock opening: k and f follow Lock.openK / Lock.openF (one progress shared with the other stage)
   property bool opened: false     // the owner flips this: true = grown, false = folded into the bar
+  // lock_bg "glass" (default): the blurred wallpaper + the glass plate grown out of the bar (user 2026-11-28: full transparency broke the look).
+  // "sharp" = the Mac way: the sharp wallpaper + a flat dim, no plate, content on the whole screen.
+  // lock_style "grid" (default): the sharp wallpaper, one flat dim and the dot-matrix canvas of the style sheet; no plate
+  readonly property bool grid: Prefs.get("lock_style", "grid") !== "mac" && Prefs.get("lock_style", "grid") !== "plate"
+  readonly property bool sharp: grid || Prefs.get("lock_bg", "glass") === "sharp"
   default property alias content: host.data
 
   // where the bar is, as the bar draws itself (bar/Bar.qml): same margins, height and side
@@ -50,24 +55,32 @@ Item {
   readonly property real pr: Theme.radius + (Theme.radiusCard * 2 - Theme.radius) * k
 
   Rectangle { anchors.fill: parent; color: Theme.surface; opacity: st.veil ? st.f : 1 }
-  LockBackdrop { anchors.fill: parent; screenName: st.screenName; opacity: st.veil ? st.f : 1 }   // bigger than the screen: the blur's see-through edge is off screen   // the blurred wallpaper over the whole screen, margins included
+  LockBackdrop { visible: !st.sharp; anchors.fill: parent; screenName: st.screenName; opacity: st.veil ? st.f : 1 }   // bigger than the screen: the blur's see-through edge is off screen   // the blurred wallpaper over the whole screen, margins included
   Image {   // first frame: the sharp wallpaper, so the lock starts at once (no screenshot); it melts into the blur as the plate grows
-    anchors.fill: parent; fillMode: Image.PreserveAspectCrop; cache: st.shot == ""; opacity: 1 - st.f; visible: !st.veil
+    anchors.fill: parent; fillMode: Image.PreserveAspectCrop; cache: st.shot == ""; opacity: st.sharp ? (st.veil ? st.f : 1) : 1 - st.f; visible: st.sharp || !st.veil
     source: st.shot != "" ? st.shot : Lock.sharpUrl(st.screenName)
     sourceSize: Qt.size(width, height)
   }
 
+  Rectangle {   // Mac look: one flat dim in the theme's surface colour (Nothing: no gradients), so Theme.text reads on any wallpaper
+    visible: st.sharp
+    anchors.fill: parent; opacity: st.f
+    color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, st.grid ? 0.66 : 0.42)
+  }
+
+  UiDotBackdrop { visible: st.grid; opacity: st.f; dotR: 1.2 }   // the style sheet's dot-matrix canvas over the dimmed wallpaper
+
   Item {   // the plate with room around it
     id: plateFx
-    readonly property real pad: 40
-    visible: !st.plain
+    readonly property real pad: Math.round(40 * Theme.geo)
+    visible: !st.plain && !st.sharp
     x: st.px - pad; width: st.pw + 2 * pad
     y: st.atBottom ? st.py - pad : st.py; height: st.ph + pad
     opacity: Math.min(1, st.k * 6)   // the bar in the shot is still there at the start: the plate takes over within the first sixth
     Rectangle {   // the plate: the bar's translucent fill and hairline, grown from the bar
       x: plateFx.pad; y: st.atBottom ? plateFx.pad : 0
       width: st.pw; height: st.ph; radius: st.pr
-      color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opacityL0)
+      color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opWindow)
       border.width: 1; border.color: Theme.line
     }
   }
@@ -82,8 +95,11 @@ Item {
 
   Item {   // content: laid out for the grown plate, revealed from the half of the growth, gone first on the way back
     id: host
-    x: st.m; y: st.m; width: st.width - 2 * st.m; height: st.height - 2 * st.m
-    opacity: Math.max(0.003, Math.min(1, (st.k - 0.5) / 0.4)) * ck   // never fully 0 while shown: the text textures are made in the first (heavy) frame, not at the reveal
+    readonly property real mm: st.sharp ? 0 : st.m   // Mac look: the content owns the whole screen
+    x: mm; y: mm; width: st.width - 2 * mm; height: st.height - 2 * mm
+    readonly property real rv: Math.max(0, Math.min(1, (st.k - 0.5) / 0.4))
+    opacity: Math.max(0.003, rv) * ck
+    scale: st.sharp && !st.grid ? 1.025 - 0.025 * rv : 1   // Mac look: the content settles in from a hair larger   // never fully 0 while shown: the text textures are made in the first (heavy) frame, not at the reveal
     property real ck: st.hideContent ? 0 : 1
     Behavior on ck { NumberAnimation { duration: Motion.off ? 0 : 120 * Motion.slowmo; easing.type: Easing.OutCubic } }
     visible: ck > 0

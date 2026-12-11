@@ -28,19 +28,19 @@ Item {
 
   ListView {
     anchors.fill: parent; visible: tab.editing === 0
-    clip: true; spacing: 6; model: tab.list
+    clip: true; spacing: Math.round(6 * Theme.geo); model: tab.list
     delegate: Rectangle {
       id: card
       required property var modelData
       required property int index
       readonly property var lines: modelData.text.split("\n").slice(0, 7)
-      width: ListView.view.width; height: Math.min(150, body.implicitHeight + 16); radius: Theme.radiusInner
+      width: ListView.view.width; height: Math.min(Math.round(150 * Theme.geo), body.implicitHeight + Math.round(16 * Theme.geo)); radius: Theme.radiusInner
       color: tab.sel === index ? Theme.fillHover : "transparent"   // Nothing: outlined cards
       border.width: tab.armed && tab.sel === index ? 2 : 1; border.color: tab.armed && tab.sel === index ? Theme.red : Theme.edge
       MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: tab.sel = index; onClicked: tab.open(card.modelData.id) }
       Column {
         id: body
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Math.round(8 * Theme.geo) }
         spacing: 2
         Repeater {
           model: card.lines
@@ -48,30 +48,30 @@ Item {
             required property string modelData
             required property int index
             readonly property var m: modelData.match(/^\s*\[( |x|X)\]\s?(.*)$/)
-            width: body.width; height: 18
+            width: body.width; height: Math.round(18 * Theme.geo)
             Text {
-              visible: parent.m !== null; x: 0; width: 20; height: parent.height; verticalAlignment: Text.AlignVCenter
+              visible: parent.m !== null; x: 0; width: Math.round(20 * Theme.geo); height: parent.height; verticalAlignment: Text.AlignVCenter
               text: parent.m && parent.m[1] !== " " ? "☑" : "☐"; color: parent.m && parent.m[1] !== " " ? Theme.accent : Theme.dim
-              font.pixelSize: 15 * Theme.scale
+              font.pixelSize: Theme.tTitle3
               MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: Notes.toggleLine(card.modelData.id, parent.parent.index) }
             }
             Text {
               x: parent.m ? 22 : 0; width: parent.width - x; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
               text: parent.m ? parent.m[2] : modelData; textFormat: Text.PlainText
-              font.family: Theme.font; font.pixelSize: 13 * Theme.scale
+              font.family: Theme.font; font.pixelSize: Theme.tBody
               font.weight: index === 0 && !parent.m ? Font.DemiBold : Font.Normal
               color: parent.m && parent.m[1] !== " " ? Theme.dim : Theme.text
               font.strikeout: parent.m !== null && parent.m[1] !== " "
             }
           }
         }
-        Text { visible: card.modelData.text.trim() === ""; text: "Empty note"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 13 * Theme.scale }
+        Text { visible: card.modelData.text.trim() === ""; text: "Empty note"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tBody }
       }
     }
     Text {
       visible: parent.count === 0; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter
       text: Notes.ready ? "No notes yet · Ctrl+N\n[ ] a line like this becomes a checkbox" : "…"
-      color: Theme.dim; font.family: Theme.font; font.pixelSize: 13 * Theme.scale
+      color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tBody
     }
   }
 
@@ -82,9 +82,9 @@ Item {
     border.width: 2; border.color: Theme.ring
     TextEdit {
       id: edit
-      anchors { fill: parent; margins: 8 }
+      anchors { fill: parent; margins: Math.round(8 * Theme.geo) }
       wrapMode: TextEdit.Wrap; color: Theme.text; selectionColor: Theme.accent
-      font.family: Theme.font; font.pixelSize: 14 * Theme.scale
+      font.family: Theme.font; font.pixelSize: Theme.tTitle3
       onTextChanged: if (tab.editing) Notes.setText(tab.editing, text)
       Keys.onEscapePressed: tab.close()
       Text { visible: edit.text === ""; text: "Title\n[ ] a task"; color: Theme.dim; font: edit.font }

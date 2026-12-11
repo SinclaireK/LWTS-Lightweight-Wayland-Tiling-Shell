@@ -12,9 +12,9 @@ PanelWindow {
   id: dlg
   readonly property bool on: Look.displayPending !== ""
   visible: on
-  screen: Quickshell.screens.find(s => s.name === Compositor.focusedOutput) || Quickshell.screens[0]
+  screen: Quickshell.screens.find(s => s.name === Look.confirmOn) || Quickshell.screens.find(s => s.name === Compositor.focusedOutput) || Quickshell.screens[0]   // a display mode change names the one that stays on
   exclusionMode: ExclusionMode.Ignore
-  implicitWidth: 340; implicitHeight: 118
+  implicitWidth: Math.round(340 * Theme.geo); implicitHeight: Math.round(118 * Theme.geo)
   color: "transparent"
   WlrLayershell.namespace: "lwts-osd"
   BackgroundEffect.blurRegion: Prefs.blurOn ? blurRgn : null   // glass only behind the plate
@@ -30,19 +30,19 @@ PanelWindow {
   property int sel: 0   // 0 Keep, 1 Revert
   onOnChanged: if (on) { sel = 0; keys.forceActiveFocus() }
 
-  component Label: Text { color: Theme.text; font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale); verticalAlignment: Text.AlignVCenter }
+  component Label: Text { color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tBody; verticalAlignment: Text.AlignVCenter }
   component Button: UiButton {   // the shared button; `focusedBtn` (keys) lights it like a pressed one
     property bool focusedBtn: false
     on: focusedBtn
-    implicitWidth: 96; implicitHeight: 26
+    implicitWidth: Math.round(96 * Theme.geo); implicitHeight: Math.round(26 * Theme.geo)
   }
 
   Rectangle {
     id: blurPlate
     anchors.fill: parent
     radius: Theme.radius
-    color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opacityL0)
-    border.width: 1; border.color: Theme.line
+    color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opWindow)
+    border.width: 1; border.color: Theme.glassLine   // glass plate: frame as opaque as the fill (Theme.glassLine)
 
     Item {
       id: keys
@@ -56,18 +56,18 @@ PanelWindow {
       }
     }
     Column {
-      anchors { fill: parent; margins: 14 }
-      spacing: 6
+      anchors { fill: parent; margins: Math.round(14 * Theme.geo) }
+      spacing: Math.round(6 * Theme.geo)
       Row {
-        spacing: 8
+        spacing: Math.round(8 * Theme.geo)
         Icon { name: "monitor"; anchors.verticalCenter: parent.verticalCenter }
-        Label { text: "Keep these display settings?"; font.weight: Font.DemiBold }
+        Label { text: "Keep these display settings?" }
       }
-      Label { text: "Reverting in " + dlg.left + " s"; color: Theme.dim; font.pixelSize: Math.round(11 * Theme.scale) }
-      Item { width: 1; height: 4 }
+      Label { text: "Reverting in " + dlg.left + " s"; color: Theme.dim; font.pixelSize: Theme.tBody }
+      Item { width: 1; height: Math.round(4 * Theme.geo) }
       Row {
         anchors.right: parent.right
-        spacing: 6
+        spacing: Math.round(6 * Theme.geo)
         Button { text: "Revert"; focusedBtn: dlg.sel === 1; onClicked: Look.revertDisplay() }
         Button { text: "Keep"; focusedBtn: dlg.sel === 0; onClicked: Look.keepDisplay() }
       }

@@ -46,25 +46,12 @@ ColumnLayout {
   }
   Keys.onPressed: e => { if (handleKey(e)) e.accepted = true }
 
-  component MenuRow: MouseArea {
-    property bool lit: false
-    Layout.fillWidth: true; implicitHeight: p.rowH
-    hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-    Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: parent.lit ? Theme.tint : "transparent" }
-  }
-  component MenuText: Text {
-    font.family: Theme.barFont; font.pixelSize: Theme.barPx; color: Theme.text
-    anchors.verticalCenter: parent.verticalCenter
-  }
-
-  MenuRow {   // back out of a submenu
+  // rows = the Mac x Nothing dropdown rows (UiMacRow), like every bar menu (user 2026-11-26); separators = dotted rules
+  UiMacRow {   // back out of a submenu
     visible: p.stack.length > 1
-    implicitWidth: backRow.implicitWidth + 12
-    lit: containsMouse
-    onClicked: p.back()
-    Row { id: backRow; anchors.verticalCenter: parent.verticalCenter; x: 6; spacing: 6
-      Icon { name: "caret-left"; color: Theme.dim; font.pixelSize: Theme.barPx; anchors.verticalCenter: parent.verticalCenter }
-      MenuText { text: "Back"; color: Theme.dim } }
+    Layout.fillWidth: true
+    icon: "caret-left"; title: "Back"
+    onAct: p.back()
   }
   Repeater {
     model: p.items
@@ -74,29 +61,22 @@ ColumnLayout {
       required property int index
       readonly property var e: modelData
       Layout.fillWidth: true
-      implicitHeight: e.isSeparator ? 3 : p.rowH
-      implicitWidth: e.isSeparator ? 0 : line.implicitWidth + 16 + (e.hasChildren ? 18 : 0)
-      Rectangle { visible: it.e.isSeparator; anchors.centerIn: parent; width: parent.width - 8; height: 1; color: Theme.line }
-      MenuRow {
+      implicitHeight: e.isSeparator ? Math.round(7 * Theme.geo) : row.implicitHeight
+      implicitWidth: e.isSeparator ? 0 : Math.min(Math.round(320 * Theme.geo), label.implicitWidth + Math.round(40 * Theme.geo))
+      UiDotLine { visible: it.e.isSeparator; anchors.verticalCenter: parent.verticalCenter; width: parent.width }
+      UiMacRow {
+        id: row
         visible: !it.e.isSeparator
         anchors.fill: parent
         enabled: it.e.enabled
-        opacity: it.e.enabled ? 1 : 0.4
-        lit: p.hot === it.index
+        title: (it.e.text || "").replace(/&(?!&)/g, "")
+        checked: it.e.buttonType !== QsMenuButtonType.None && it.e.checkState === Qt.Checked
+        trail: it.e.hasChildren ? "›" : ""
+        focused: p.hot === it.index
         onContainsMouseChanged: if (containsMouse) p.hot = it.index
-        onClicked: p.run(it.e)
-        Row {
-          id: line
-          anchors.verticalCenter: parent.verticalCenter; x: 6; spacing: 6
-          Icon { visible: p.checks; width: Theme.barPx; anchors.verticalCenter: parent.verticalCenter
-                 color: Theme.accent; font.pixelSize: Theme.barPx; fill: true
-                 name: it.e.buttonType === QsMenuButtonType.None || it.e.checkState !== Qt.Checked ? ""
-                       : it.e.buttonType === QsMenuButtonType.RadioButton ? "circle" : "check" }
-          MenuText { text: (it.e.text || "").replace(/&(?!&)/g, "") }
-        }
-        Icon { visible: it.e.hasChildren; name: "caret-right"; color: Theme.dim; font.pixelSize: Theme.barPx
-               anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 6 }
+        onAct: p.run(it.e)
       }
+      Text { id: label; visible: false; text: row.title; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }   // width probe (= UiMacRow title)
     }
   }
 }

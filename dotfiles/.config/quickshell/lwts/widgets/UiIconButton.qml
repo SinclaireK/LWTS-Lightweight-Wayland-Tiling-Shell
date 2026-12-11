@@ -1,5 +1,5 @@
-// Icon-only button: transparent at rest, a fill on hover, a fill + full-contrast icon when `on`. Nothing: 6 px rectangle.
-// `icon`, `on`, `big` (40 px, filled glyph: the main action, e.g. play), `size` (30 px default).
+// Icon-only button (spec 3, .ui-icon-btn): 28 square, surface1 + overlay0 border, subtext1 icon; hover surface2 / overlay1; `on` = inverted (text on base).
+// `icon`, `on`, `big` (40 px, inverted: THE main action of a view, e.g. play), `size` (28 default), `flat` (no plate at rest: bar / row icons), `focusedChip`.
 import QtQuick
 import qs.core
 
@@ -8,15 +8,23 @@ MouseArea {
   property string icon
   property bool on: false
   property bool big: false
-  property int size: big ? 40 : 30
+  property bool flat: false
+  property bool focusedChip: false
+  property int size: big ? Theme.hMd + Theme.sp12 : Theme.hMd
+  readonly property bool inv: big || on
+  readonly property bool hot: containsMouse || focusedChip
   implicitWidth: size; implicitHeight: size
   cursorShape: Qt.PointingHandCursor; hoverEnabled: true
-  opacity: enabled ? 1 : 0.35
-  Rectangle { anchors.fill: parent; radius: Theme.radiusCtl
-              color: ib.big ? (ib.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.86) : Theme.accent)
-                   : ib.on ? Theme.fillHover : ib.containsMouse ? Theme.fill : "transparent"
-              Behavior on color { ColorAnimation { duration: Motion.duration } } }
-  Icon { anchors.centerIn: parent; name: ib.icon; fill: ib.big || ib.on
-         color: ib.big ? Theme.accentInk : ib.on ? Theme.text : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.8)
-         font.pixelSize: Math.round(Theme.barPx * (ib.big ? 1.6 : 1.2)) }
+  opacity: enabled ? (inv && hot ? Theme.opPressed : 1) : Theme.opDisabled
+  scale: pressed ? 0.96 : 1
+  Behavior on scale { NumberAnimation { duration: Motion.instant } }
+  Rectangle { anchors.fill: parent; radius: Theme.radiusInner
+              color: ib.inv ? Theme.text : ib.pressed ? Theme.surface2 : ib.hot ? (ib.flat ? Theme.surface1 : Theme.surface2) : ib.flat ? "transparent" : Theme.surface1
+              border.width: ib.flat && !ib.inv ? 0 : Theme.borderW
+              border.color: ib.inv ? Theme.text : ib.hot ? Theme.overlay1 : Theme.overlay0
+              Behavior on color { ColorAnimation { duration: Motion.fast } } }
+  Icon { anchors.centerIn: parent; name: ib.icon; fill: ib.inv
+         color: ib.inv ? Theme.base : ib.hot ? Theme.text : Theme.subtext1
+         font.pixelSize: ib.big ? Theme.tTitle2 : Theme.iconMd }
+  UiRing { shown: ib.focusedChip; r: Theme.radiusInner }
 }

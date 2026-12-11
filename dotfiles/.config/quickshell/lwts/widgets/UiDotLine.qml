@@ -1,15 +1,11 @@
-// Nothing: a dotted rule (1 px dots every 4 px) instead of a solid hairline - the dot-matrix motif in separators.
-// One tiled SVG, cheap for long lists. Colour from Theme (default: the hairline colour).
+// A separator: solid hairline (1 px). The name stays from the dotted era (47 callers). Default colour overlay0 (spec: dividers).
+// `color` at `strength` opacity. Set `width` at the call site.
 import QtQuick
 import qs.core
 
-Image {
-  property color color: Theme.dim
-  property real strength: 0.55
-  height: 1
-  fillMode: Image.Tile
-  horizontalAlignment: Image.AlignLeft
-  smooth: false
-  source: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='1'><rect width='1' height='1' fill='%23"
-          + color.toString().slice(-6) + "' fill-opacity='" + strength + "'/></svg>"
+Item {
+  property color color: Theme.overlay0
+  property real strength: 1
+  height: Theme.borderW
+  Rectangle { anchors.fill: parent; color: parent.color; opacity: parent.strength }
 }

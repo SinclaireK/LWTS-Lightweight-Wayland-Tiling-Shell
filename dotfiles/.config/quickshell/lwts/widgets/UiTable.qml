@@ -12,7 +12,7 @@ Item {
   property string rowKey: "n"
   property string sel: ""
   property string sortBy: ""
-  property real rowH: 32
+  property real rowH: Math.round(32 * Theme.geo)
   property bool showHeader: true
   signal sortRequested(string key)
   signal rowClicked(var row)
@@ -30,13 +30,13 @@ Item {
   Row {   // header
     id: head
     visible: t.showHeader
-    height: visible ? 24 : 0
+    height: visible ? Math.round(24 * Theme.geo) : 0
     Repeater {
       model: t.columns.length
       UiSortHead {
         required property int index
         readonly property var modelData: t.columns[index] || ({ k: "", label: "", w: 0 })
-        width: t.colW(modelData); height: 24
+        width: t.colW(modelData); height: Math.round(24 * Theme.geo)
         label: modelData.label; total: t.totals[modelData.k] || ""; alignRight: !!modelData.right
         active: t.sortBy === modelData.k
         enabled: t.sortBy !== "-"
@@ -64,11 +64,11 @@ Item {
       MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: !row.hdr; onClicked: { t.sel = String(row.modelData[t.rowKey]); t.rowClicked(row.modelData) } }
       Row {   // section header: APPS 4 ......
         visible: row.hdr
-        anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-        spacing: 8
+        anchors { left: parent.left; leftMargin: Math.round(10 * Theme.geo); right: parent.right; rightMargin: Math.round(10 * Theme.geo); verticalCenter: parent.verticalCenter }
+        spacing: Math.round(8 * Theme.geo)
         UiCaption { id: hl; text: row.hdr ? row.modelData.hdr : ""; color: Theme.text }
         UiCaption { id: hc; text: row.hdr ? String(row.modelData.count) : "" }
-        UiDotLine { width: parent.width - hl.width - hc.width - 16; anchors.verticalCenter: parent.verticalCenter }
+        UiDotLine { width: parent.width - hl.width - hc.width - Math.round(16 * Theme.geo); anchors.verticalCenter: parent.verticalCenter }
       }
       Row {
         visible: !row.hdr
@@ -82,18 +82,18 @@ Item {
             width: t.colW(modelData); height: row.height
             readonly property string txt: row.hdr ? "" : (modelData.fmt ? modelData.fmt(row.modelData) : String(row.modelData[modelData.k] === undefined ? "" : row.modelData[modelData.k]))
             readonly property color tc: row.hdr || !modelData.color ? Theme.text : modelData.color(row.modelData)
-            UiKindIcon { visible: !!modelData.kind && !row.hdr; kind: modelData.kind && !row.hdr ? modelData.kind(row.modelData) : "other"; anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+            UiKindIcon { visible: !!modelData.kind && !row.hdr; kind: modelData.kind && !row.hdr ? modelData.kind(row.modelData) : "other"; anchors { left: parent.left; leftMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter }
                          color: Theme.text; opacity: row.picked ? 1 : 0.7; faint: 0.14 }
-            Rectangle { visible: !!modelData.dot && !row.hdr && modelData.dot(row.modelData); width: 6; height: 6; radius: 3; color: Theme.text; anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter } }
+            Rectangle { visible: !!modelData.dot && !row.hdr && modelData.dot(row.modelData); width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo); color: Theme.text; anchors { left: parent.left; leftMargin: Math.round(10 * Theme.geo); verticalCenter: parent.verticalCenter } }
             Row {
-              anchors { left: parent.left; leftMargin: modelData.kind ? 34 : modelData.dot ? 24 : 10; right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-              spacing: 10
+              anchors { left: parent.left; leftMargin: modelData.kind ? Math.round(34 * Theme.geo) : modelData.dot ? Math.round(24 * Theme.geo) : Math.round(10 * Theme.geo); right: parent.right; rightMargin: Math.round(6 * Theme.geo); verticalCenter: parent.verticalCenter }
+              spacing: Math.round(10 * Theme.geo)
               layoutDirection: modelData.right ? Qt.RightToLeft : Qt.LeftToRight
               Text {
                 width: Math.min(implicitWidth, parent.width - (modelData.meter ? 0 : 0)); elide: Text.ElideRight
                 text: cell.txt; color: cell.tc
                 font.family: modelData.mono ? Theme.label : Theme.font; font.capitalization: modelData.mono ? Font.AllUppercase : Font.MixedCase
-                font.pixelSize: Math.round((modelData.mono ? 11 : 13) * Theme.scale)
+                font.pixelSize: (modelData.mono ? Theme.tSecond : Theme.tBody)
               }
               DotMeter { visible: !!modelData.meter && !row.hdr; count: 20; dotSize: 3; gap: 2; anchors.verticalCenter: parent.verticalCenter
                          value: modelData.meter && !row.hdr ? Math.min(1, (row.modelData[modelData.meter] || 0)) : 0 }

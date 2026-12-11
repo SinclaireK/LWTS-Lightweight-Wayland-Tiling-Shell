@@ -15,17 +15,17 @@ Rectangle {   // one theme as a tiny window: code lines in its own colours, acce
   Rectangle { visible: hf.inner === "left"; anchors { left: parent.left; top: parent.top; bottom: parent.bottom } width: hf.radius; color: hf.color }
   Rectangle { visible: hf.inner === "right"; anchors { right: parent.right; top: parent.top; bottom: parent.bottom } width: hf.radius; color: hf.color }
   Column {
-    x: 10; y: 10; width: parent.width - 20; spacing: 5
+    x: 10; y: 10; width: parent.width - Math.round(20 * Theme.geo); spacing: Math.round(5 * Theme.geo)
     Repeater {
       model: hf.lines
       Row {
         required property var modelData
-        spacing: 4
+        spacing: Math.round(4 * Theme.geo)
         Repeater {
           model: parent.modelData
           Rectangle {
             required property var modelData
-            width: Math.max(4, (hf.width - 20) * modelData[1]); height: 5; radius: 2.5
+            width: Math.max(Math.round(4 * Theme.geo), (hf.width - Math.round(20 * Theme.geo)) * modelData[1]); height: Math.round(5 * Theme.geo); radius: 2.5
             color: modelData[0] < 0 ? hf.c[1] : hf.an[modelData[0]]
             opacity: modelData[0] < 0 ? 0.55 : 1
           }
@@ -33,9 +33,9 @@ Rectangle {   // one theme as a tiny window: code lines in its own colours, acce
       }
     }
   }
-  Rectangle { x: 10; y: parent.height - 38; width: Math.min(44, parent.width - 20); height: 13; radius: Math.min(Theme.radiusInner, 6); color: hf.c[2] }
+  Rectangle { x: 10; y: parent.height - 38; width: Math.min(Math.round(44 * Theme.geo), parent.width - Math.round(20 * Theme.geo)); height: Math.round(13 * Theme.geo); radius: Math.min(Theme.radiusInner, Math.round(6 * Theme.geo)); color: hf.c[2] }
   Row {
-    x: 10; y: parent.height - 18; spacing: 3
-    Repeater { model: hf.an; Rectangle { required property string modelData; width: 8; height: 8; radius: 4; color: modelData } }
+    x: 10; y: parent.height - 18; spacing: Math.round(3 * Theme.geo)
+    Repeater { model: hf.an; Rectangle { required property string modelData; width: Math.round(8 * Theme.geo); height: Math.round(8 * Theme.geo); radius: Math.round(4 * Theme.geo); color: modelData } }
   }
 }

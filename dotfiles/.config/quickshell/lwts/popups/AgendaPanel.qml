@@ -69,13 +69,13 @@ ColumnLayout {
   Component.onCompleted: if (notesOk) Notes.reload()
 
   RowLayout {   // the picked day + how many things it holds; "Today" jumps back when another day is picked
-    Layout.fillWidth: true; spacing: 10
+    Layout.fillWidth: true; spacing: Math.round(10 * Theme.geo)
     UiCaption { text: a.dayLabel; color: Theme.text }
     UiNum { visible: a.rows.length > 0; text: a.rows.length; size: Math.round(14 * Theme.scale); color: Theme.dim }
     Item { Layout.fillWidth: true }
     UiButton { visible: !a.isToday; text: "Today"; flat: true; onClicked: a.reset() }
   }
-  UiCaption { visible: a.rows.length === 0 && !a.hasNext; Layout.leftMargin: 8; text: "Nothing planned" }
+  UiCaption { visible: a.rows.length === 0 && !a.hasNext; Layout.leftMargin: Math.round(8 * Theme.geo); text: "Nothing planned" }
   Repeater {
     model: a.rows.slice(0, a.maxRows)
     Item {
@@ -92,31 +92,31 @@ ColumnLayout {
       }
       Rectangle { anchors.fill: parent; radius: Theme.radiusCtl; color: r.task && rm.containsMouse ? Theme.fillHover : "transparent" }
       RowLayout {
-        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-        spacing: 10
+        anchors { fill: parent; leftMargin: Math.round(8 * Theme.geo); rightMargin: Math.round(8 * Theme.geo) }
+        spacing: Math.round(10 * Theme.geo)
         Item {   // the key column: a class = its time; an item = a box (+ its time)
           Layout.preferredWidth: Math.round(60 * Theme.scale); Layout.fillHeight: true
           Row {
-            anchors.verticalCenter: parent.verticalCenter; spacing: 6
+            anchors.verticalCenter: parent.verticalCenter; spacing: Math.round(6 * Theme.geo)
             Rectangle {
-              visible: r.task; width: 11; height: 11; radius: 2; anchors.verticalCenter: parent.verticalCenter
+              visible: r.task; width: Math.round(11 * Theme.geo); height: Math.round(11 * Theme.geo); radius: 2; anchors.verticalCenter: parent.verticalCenter
               color: r.task && r.modelData.done ? Theme.accent : "transparent"; border.width: 1; border.color: r.task && r.modelData.done ? Theme.accent : Theme.edge
             }
             Text { visible: r.modelData.time !== ""; text: r.modelData.time; color: Theme.dim; anchors.verticalCenter: parent.verticalCenter
-                   font.family: Theme.label; font.pixelSize: Math.round(10 * Theme.scale) }
+                   font.family: Theme.label; font.pixelSize: Theme.tSecond }
           }
         }
         Text {
           Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
           text: r.modelData.text; color: Theme.text; font.strikeout: r.task && r.modelData.done
-          font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+          font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond
         }
-        Rectangle { visible: r.modelData.on === true; width: 4; height: 4; radius: 2; color: Theme.accent }   // running now
+        Rectangle { visible: r.modelData.on === true; width: Math.round(4 * Theme.geo); height: Math.round(4 * Theme.geo); radius: 2; color: Theme.mark }   // running now
         UiIconButton { visible: r.task && rm.containsMouse; icon: "x"; size: 18; onClicked: a.removeTask(r.modelData.line) }
       }
     }
   }
-  UiCaption { visible: a.rows.length > a.maxRows; Layout.leftMargin: 8; text: "+" + (a.rows.length - a.maxRows) + " more · see Notes" }
+  UiCaption { visible: a.rows.length > a.maxRows; Layout.leftMargin: Math.round(8 * Theme.geo); text: "+" + (a.rows.length - a.maxRows) + " more · see Notes" }
   UiKvRow { visible: a.hasNext; Layout.fillWidth: true; key: v ? v.sub : ""; value: v ? v.value : ""; enabled: false }
   Item {   // the add row: "+" then the field (Enter adds, Esc leaves)
     visible: a.notesOk
@@ -124,12 +124,12 @@ ColumnLayout {
     Rectangle { anchors.fill: parent; radius: Theme.radiusCtl; color: addField.activeFocus ? Theme.fillHover : addMa.containsMouse ? Theme.fill : "transparent"
                 border.width: addField.activeFocus ? 1 : 0; border.color: Theme.edge }
     MouseArea { id: addMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.IBeamCursor; onClicked: addField.forceActiveFocus() }
-    Text { id: plus; x: 8; anchors.verticalCenter: parent.verticalCenter; text: "+"; color: Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(12 * Theme.scale) }
+    Text { id: plus; x: 8; anchors.verticalCenter: parent.verticalCenter; text: "+"; color: Theme.dim; font.family: Theme.label; font.pixelSize: Theme.tBody }
     TextInput {
       id: addField
-      anchors { left: parent.left; leftMargin: 8 + Math.round(60 * Theme.scale) + 10 - 8 + 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+      anchors { left: parent.left; leftMargin: 8 + Math.round(60 * Theme.scale) + 10 - 8 + 8; right: parent.right; rightMargin: Math.round(8 * Theme.geo); verticalCenter: parent.verticalCenter }
       clip: true; color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.accentInk
-      font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+      font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond
       Keys.onPressed: e => {
         if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { a.addTask(text); text = "" }
         else if (e.key === Qt.Key_Escape) { text = ""; focus = false; a.leave() }
@@ -140,6 +140,6 @@ ColumnLayout {
              font.family: addField.font.family; font.pixelSize: addField.font.pixelSize; font.capitalization: Font.AllUppercase }
     }
   }
-  UiDotLine { visible: a.hasWx; Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 4 }
+  UiDotLine { visible: a.hasWx; Layout.fillWidth: true; Layout.topMargin: Math.round(4 * Theme.geo); Layout.bottomMargin: Math.round(4 * Theme.geo) }
   UiKvRow { visible: a.hasWx; Layout.fillWidth: true; Layout.preferredHeight: Math.round(22 * Theme.scale); key: "Weather"; value: a.hasWx ? a.wx.value + (a.wx.sub ? " · " + a.wx.sub : "") : ""; enabled: false }
 }

@@ -3,10 +3,10 @@ import QtQuick
 import qs.core
 
 Row {
-  spacing: 6
-  Rectangle { width: 8; height: 8; radius: 4; color: "transparent"; border.width: 1.5; border.color: Theme.dim; anchors.verticalCenter: parent.verticalCenter }
-  Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale); text: "Hand"; anchors.verticalCenter: parent.verticalCenter }
-  Item { width: 6; height: 1 }
-  Rectangle { width: 6; height: 6; radius: 3; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
-  Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale); text: "Game"; anchors.verticalCenter: parent.verticalCenter }
+  spacing: Math.round(6 * Theme.geo)
+  Rectangle { width: Math.round(8 * Theme.geo); height: Math.round(8 * Theme.geo); radius: Math.round(4 * Theme.geo); color: "transparent"; border.width: 1.5; border.color: Theme.dim; anchors.verticalCenter: parent.verticalCenter }
+  Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond; text: "Hand"; anchors.verticalCenter: parent.verticalCenter }
+  Item { width: Math.round(6 * Theme.geo); height: 1 }
+  Rectangle { width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo); color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+  Text { color: Theme.dim; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond; text: "Game"; anchors.verticalCenter: parent.verticalCenter }
 }

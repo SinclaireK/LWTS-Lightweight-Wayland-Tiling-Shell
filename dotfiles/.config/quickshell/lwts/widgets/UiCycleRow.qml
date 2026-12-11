@@ -19,16 +19,16 @@ MouseArea {
   signal act()
   function nudge(d) { step(d > 0 ? 1 : -1) }   // panelkeys: ← →
   onAct: step(1)
-  Layout.fillWidth: true; implicitHeight: 28
+  Layout.fillWidth: true; implicitHeight: Theme.hMd
   hoverEnabled: true; cursorShape: Qt.PointingHandCursor
   acceptedButtons: Qt.LeftButton | Qt.RightButton
   onClicked: m => step(m.button === Qt.RightButton ? -1 : 1)
   onWheel: w => step(w.angleDelta.y > 0 ? -1 : 1)
-  Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: c.focused ? Theme.fillHover : c.containsMouse ? Theme.fill : "transparent" }
+  Rectangle { anchors.fill: parent; radius: Theme.radiusInner; color: c.pressed || c.focused || c.containsMouse ? Theme.surface1 : "transparent"
+              Behavior on color { ColorAnimation { duration: Motion.fast } } }
   RowLayout {
-    anchors { fill: parent; leftMargin: 4; rightMargin: 4 } spacing: 8
-    Text { text: c.caption; color: Theme.dim; Layout.preferredWidth: Math.round(84 * Theme.scale)
-           font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
+    anchors { fill: parent; leftMargin: Theme.sp8; rightMargin: Theme.sp8 } spacing: Theme.sp8
+    UiCaption { text: c.caption; Layout.preferredWidth: Theme.px(84) }
     Item {   // glyph + name change together: the old one slips out, the new one slides in from the step direction
       id: face
       Layout.fillWidth: true; implicitHeight: nameT.implicitHeight; clip: true
@@ -49,19 +49,20 @@ MouseArea {
       }
       Row {
         id: row
-        spacing: 8; width: parent.width
-        Icon { name: face.shownIcon; visible: face.shownIcon !== ""; color: Theme.text; anchors.verticalCenter: parent.verticalCenter }
+        spacing: Theme.sp8; width: parent.width
+        Icon { name: face.shownIcon; visible: face.shownIcon !== ""; color: Theme.text; font.pixelSize: Theme.iconMd; anchors.verticalCenter: parent.verticalCenter }
         Text { id: nameT; text: face.shownText; color: Theme.text; elide: Text.ElideRight; width: parent.width - (face.shownIcon !== "" ? 28 : 0)
-               font.family: Theme.font; font.pixelSize: Math.round(12 * Theme.scale); anchors.verticalCenter: parent.verticalCenter }
+               font.family: Theme.font; font.weight: Theme.wUi; font.variableAxes: Theme.ax(Theme.wUi); font.pixelSize: Theme.tBody; anchors.verticalCenter: parent.verticalCenter }
       }
     }
     Row {   // pager
-      visible: c.count > 1; spacing: 3; Layout.alignment: Qt.AlignVCenter
+      visible: c.count > 1; spacing: Theme.sp4; Layout.alignment: Qt.AlignVCenter
       Repeater { model: c.count <= 6 ? c.count : 0
-                 Rectangle { required property int index; width: 4; height: 4; radius: 2; color: Theme.text; opacity: index === c.index ? 1 : 0.16
-                             Behavior on opacity { NumberAnimation { duration: Motion.off ? 0 : 120 } } } }
-      Text { visible: c.count > 6; text: (c.index + 1) + "/" + c.count; color: Theme.dim; font.family: Theme.label; font.pixelSize: Math.round(10 * Theme.scale) }
+                 Rectangle { required property int index; width: Theme.sp4; height: Theme.sp4; radius: width / 2; color: index === c.index ? Theme.mark : Theme.overlay1
+                             Behavior on color { ColorAnimation { duration: Motion.fast } } } }
+      UiCaption { visible: c.count > 6; text: (c.index + 1) + "/" + c.count; font.capitalization: Font.MixedCase }
     }
-    Icon { name: "caret-right"; visible: c.count > 1; color: Theme.dim }
+    Icon { name: "caret-right"; visible: c.count > 1; color: Theme.subtext0; font.pixelSize: Theme.iconMd }
   }
+  UiRing { shown: c.focused; inset: true; r: Theme.radiusInner }
 }

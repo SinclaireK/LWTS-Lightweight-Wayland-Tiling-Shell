@@ -6,8 +6,8 @@ import qs.core
 Item {
   id: b
   property var segments: []
-  property real dotSize: 5
-  property real gap: 3
+  property real dotSize: Math.round(5 * Theme.geo)
+  property real gap: Math.round(3 * Theme.geo)
   readonly property int n: Math.max(4, Math.floor((width + gap) / (dotSize + gap)))
   readonly property real total: segments.reduce((a, s) => a + Math.max(0, s.v), 0)
   implicitHeight: dotSize

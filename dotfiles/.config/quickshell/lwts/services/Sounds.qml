@@ -16,8 +16,8 @@ Singleton {
   id: root
   readonly property string lib: Quickshell.env("HOME") + "/.local/share/sounds/lwts"
   readonly property bool on: Prefs.get("sound_theme", "lwts") !== "off"
-  readonly property string pack: Prefs.get("sound_pack", "keys")
-  readonly property int volume: Number(Prefs.get("sound_volume", 80))
+  readonly property string pack: "lwts"   // one pack (user): soft mix of Glass and Retro, quiet and short, never shrill
+  readonly property int volume: Number(Prefs.get("sound_volume", 50))
   readonly property var muted: Prefs.get("sound_muted", [])
   // the events the shell itself plays: [id, label, group]
   readonly property var events: [
@@ -26,21 +26,29 @@ Singleton {
     ["audio-volume-change", "Volume change", "Actions"], ["screen-capture", "Screenshot", "Actions"],
     ["desktop-login", "Shell started after boot", "Session"],
     ["window-open", "Window opened", "Windows"], ["window-close", "Window closed", "Windows"],
-    ["workspace-change", "Workspace switched", "Workspaces"], ["monitor-focus", "Moved to another monitor", "Workspaces"]]
-  readonly property var groups: ["Notifications", "Power", "Actions", "Session", "Windows", "Workspaces"]
+    ["workspace-change", "Workspace switched", "Workspaces"], ["monitor-focus", "Moved to another monitor", "Workspaces"],
+    ["lock-engaged", "Screen locked", "Session"], ["unlock", "Screen unlocked", "Session"], ["overview-open", "Overview opened", "Windows"], ["window-resize", "Window resized", "Windows"],
+    ["task-check", "Task checked", "Notes"], ["task-add", "Task added", "Notes"], ["trash", "Moved to trash", "Files"], ["trash-empty", "Trash emptied", "Files"]]
+  readonly property var groups: ["Notifications", "Power", "Actions", "Session", "Windows", "Workspaces", "Notes", "Files"]
   // the window and workspace sounds fire all day: they stay off until the user switches them on (sound_enabled)
   readonly property var offByDefault: ["window-open", "window-close", "workspace-change", "monitor-focus"]
   // packs = a default sound for every event (Settings -> System sounds -> Pack): keys = piano / synth, glass = soft macOS / iOS-like, retro = 8-bit
   readonly property var packs: ({
+    // LWTS: Nothing-style blips and soft crackles (gen_nothing.py -> nothing-*.oga), peaks -14..-22 dBFS, frequent events quietest
+    lwts:  { "message-new-instant": "nothing-notify", "dialog-warning": "nothing-warn", "power-plug": "nothing-plug", "power-unplug": "nothing-unplug",
+             "audio-volume-change": "nothing-tick", "screen-capture": "nothing-capture", "desktop-login": "nothing-login",
+             "window-open": "nothing-open", "window-close": "nothing-close", "workspace-change": "nothing-ws", "monitor-focus": "nothing-monitor",
+             "lock-engaged": "nothing-lock", "unlock": "nothing-unlock", "overview-open": "nothing-overview", "window-resize": "nothing-resize",
+             "task-check": "nothing-check", "task-add": "nothing-add", "trash": "nothing-trash", "trash-empty": "nothing-empty" },
     keys:  { "message-new-instant": "piano-rise", "dialog-warning": "piano-low-alert", "power-plug": "piano-fifth-up", "power-unplug": "piano-fifth-down",
              "audio-volume-change": "piano-tick", "screen-capture": "pluck-snap", "desktop-login": "piano-arpeggio-up",
              "window-open": "pluck-e5", "window-close": "pluck-c5", "workspace-change": "ep-g4", "monitor-focus": "ep-c5" },
     glass: { "message-new-instant": "glass-tap", "dialog-warning": "low-fall", "power-plug": "ping-up", "power-unplug": "soft-pop",
-             "audio-volume-change": "wood-tick", "screen-capture": "snap-click", "desktop-login": "sparkle-up",
+             "audio-volume-change": "wood-tick", "screen-capture": "snap-click", "desktop-login": "purr-low",
              "window-open": "tiny-tink", "window-close": "keycap-tap", "workspace-change": "purr-low", "monitor-focus": "funk-thud" },
     retro: { "message-new-instant": "blip-rise", "dialog-warning": "alarm-two-tone", "power-plug": "coin-up", "power-unplug": "coin-down",
              "audio-volume-change": "tick", "screen-capture": "shutter", "desktop-login": "melody-up",
-             "window-open": "ping", "window-close": "soft-fall", "workspace-change": "arp-up", "monitor-focus": "double-ping" } })
+             "window-open": "ping", "window-close": "soft-fall", "workspace-change": "ping", "monitor-focus": "double-ping" } })
   function defaultOf(event) { const m = packs[pack] || packs.keys; return m[event] ? lib + "/" + m[event] + ".oga" : "" }
 
   // per-event choice: "off" (muted) | "" (default sound) | a file path; stored as `sound_map = ["event=path"]`
@@ -75,7 +83,7 @@ Singleton {
   readonly property bool notes: Prefs.get("sound_notes", false) === true
   readonly property var files: {   // [[path, label]]
     const used = Object.values(map), order = p => p === "custom" ? 0 : p === pack ? 1 : p === "keys" ? 2 : p === "glass" ? 3 : 4;
-    const tag = { keys: "Keys", glass: "Glass", retro: "Retro" };
+    const tag = { lwts: "LWTS", keys: "Keys", glass: "Glass", retro: "Retro" };
     return all.filter(x => x.kind !== "note" || notes || used.indexOf(x.path) >= 0)
               .sort((a, b) => order(a.pack) - order(b.pack) || a.name.localeCompare(b.name))
               .map(x => [x.path, x.pack === "custom" ? "\u2605 " + x.name : tag[x.pack] + " \u00B7 " + x.name.replace(/-([a-g])s(\d)$/, "-$1#$2").replace(/-/g, " ")]);
@@ -109,8 +117,14 @@ Singleton {
     target: Compositor
     function onWindowOpened() { if (root.ready && root.on && root.rate("window-open", 150)) root.play("window-open") }
     function onWindowClosed() { if (root.ready && root.on && root.rate("window-close", 150)) root.play("window-close") }
+    function onWindowResized() { if (root.ready && root.on && root.rate("window-resize", 180)) root.play("window-resize") }
     function onFocusedWorkspaceIdChanged() { if (root.ready && root.on && root.rate("workspace-change", 120)) root.play("workspace-change") }
     function onOutputFocused() { if (root.ready && root.on && root.rate("monitor-focus", 300)) root.play("monitor-focus") }
+    function onOverviewOpenChanged() { if (root.ready && root.on && Compositor.overviewOpen && root.rate("overview-open", 300)) root.play("overview-open") }
+  }
+  Connections {   // session lock: engaged / released (Lock.locked is set when the compositor confirms the lock)
+    target: Lock
+    function onLockedChanged() { if (root.ready && root.on) root.play(Lock.locked ? "lock-engaged" : "unlock") }
   }
   Connections {
     target: UPower

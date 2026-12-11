@@ -31,7 +31,7 @@ Item {
     }
   }
   Rectangle {   // the unread / attention dot, same language as the bar badges
-    width: 5; height: 5; radius: 3; color: ai.ink
+    width: Math.round(5 * Theme.geo); height: Math.round(5 * Theme.geo); radius: Math.round(3 * Theme.geo); color: ai.ink
     opacity: ai.attention ? 1 : 0
     anchors { top: parent.top; right: parent.right; topMargin: -1; rightMargin: -2 }
     Behavior on opacity { NumberAnimation { duration: Motion.duration } }

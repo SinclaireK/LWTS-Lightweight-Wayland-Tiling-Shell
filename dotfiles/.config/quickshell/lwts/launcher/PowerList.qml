@@ -15,7 +15,7 @@ Item {
   clip: true
   width: Math.round(128 * Theme.scale)          // place() sets it to the button's width
   readonly property real headH: Math.round(22 * Theme.scale) + 8
-  height: headH + (pcol.implicitHeight + 8 - headH) * k
+  height: headH + (pcol.implicitHeight + Math.round(8 * Theme.geo) - headH) * k
   function place(btn) {   // sit exactly over the POWER button: the same row, the menu grows down from it
     const p = btn.mapToItem(pl.parent, 0, 0);
     width = btn.width + 8; x = p.x - 4; y = p.y - 4
@@ -27,7 +27,7 @@ Item {
   }
   ColumnLayout {
     id: pcol
-    anchors { top: parent.top; left: parent.left; right: parent.right; margins: 4 }
+    anchors { top: parent.top; left: parent.left; right: parent.right; margins: Math.round(4 * Theme.geo) }
     spacing: 0
     MouseArea {   // the head row = the POWER button itself; click / Left / Esc folds
       Layout.fillWidth: true
@@ -39,7 +39,7 @@ Item {
         border.width: pl.qs.focusId === "p:menu" ? 2 : 0; border.color: Theme.ring
       }
       RowLayout {
-        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+        anchors { fill: parent; leftMargin: Math.round(8 * Theme.geo); rightMargin: Math.round(8 * Theme.geo) }
         UiCaption { text: "Power"; color: Theme.text }
         Item { Layout.fillWidth: true }
         UiCaption {
@@ -78,7 +78,7 @@ Item {
           }
         }
         RowLayout {
-          anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+          anchors { fill: parent; leftMargin: Math.round(8 * Theme.geo); rightMargin: Math.round(8 * Theme.geo) }
           UiCaption { text: pr.modelData.label; color: qs.holding === pr.modelData.id ? Theme.red : (pr.focused || pr.containsMouse ? Theme.text : Theme.dim) }
           Item { Layout.fillWidth: true }
           UiCaption {

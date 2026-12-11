@@ -34,22 +34,22 @@ Scope {
 
       Rectangle {
         id: plate
-        width: 560; height: Math.min(win.height * 0.6, 460)
+        width: Math.round(560 * Theme.geo); height: Math.min(win.height * 0.6, Math.round(460 * Theme.geo))
         x: (parent.width - width) / 2; y: parent.height / 4
         radius: Theme.radius
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Math.max(Theme.opacityL0, 0.92))
-        border.width: 1; border.color: Theme.line
+        border.width: 1; border.color: Theme.glassLine   // glass plate: frame as opaque as the fill (Theme.glassLine)
         MouseArea { anchors.fill: parent }
         ColumnLayout {
-          anchors { fill: parent; margins: 8 }
-          spacing: 8
+          anchors { fill: parent; margins: Math.round(8 * Theme.geo) }
+          spacing: Math.round(8 * Theme.geo)
           RowLayout {
-            Layout.fillWidth: true; Layout.leftMargin: 10
+            Layout.fillWidth: true; Layout.leftMargin: Math.round(10 * Theme.geo)
             TextInput {
               id: search
-              Layout.fillWidth: true; Layout.preferredHeight: 40
+              Layout.fillWidth: true; Layout.preferredHeight: Math.round(40 * Theme.geo)
               verticalAlignment: TextInput.AlignVCenter
-              color: Theme.text; font.family: Theme.font; font.pixelSize: 16 * Theme.scale
+              color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle2
               focus: true; enabled: tab.editing === 0
               onVisibleChanged: if (visible) forceActiveFocus()
               onTextChanged: { tab.sel = 0; tab.query = text }
@@ -62,9 +62,9 @@ Scope {
               Text { visible: search.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Notes"; color: Theme.dim; font: search.font }
             }
             Rectangle {
-              Layout.preferredWidth: add.implicitWidth + 16; Layout.preferredHeight: 26; Layout.rightMargin: 4; radius: Theme.radiusCtl
+              Layout.preferredWidth: add.implicitWidth + Math.round(16 * Theme.geo); Layout.preferredHeight: Math.round(26 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); radius: Theme.radiusCtl
               color: addHov.containsMouse ? Theme.fillHover : "transparent"; border.width: 1; border.color: Theme.edge
-              Text { id: add; anchors.centerIn: parent; text: "+ New"; color: Theme.text; font.family: Theme.font; font.pixelSize: 12 * Theme.scale }
+              Text { id: add; anchors.centerIn: parent; text: "+ New"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tCallout }
               MouseArea { id: addHov; anchors.fill: parent; hoverEnabled: true; onClicked: tab.create() }
             }
           }

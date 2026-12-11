@@ -23,7 +23,7 @@ Variants {
     implicitWidth: screen.width; implicitHeight: screen.height   // the window is mapped under the lock, where it gets no size of its own: a thin stretched strip otherwise
     mask: Region {}
 
-    readonly property bool main: screen.name === ((Quickshell.screens.find(s => s.name === Prefs.get("primary_monitor", "")) || Quickshell.screens.find(s => s.name === "DP-2" || s.name === "eDP-1") || Quickshell.screens[0]) || ({ name: "" })).name
+    readonly property bool main: !!screen && screen.name === ((Quickshell.screens.find(s => s.name === Prefs.get("primary_monitor", "")) || Quickshell.screens.find(s => s.name === "DP-2" || s.name === "eDP-1") || Quickshell.screens[0]) || ({ name: "" })).name
 
     Loader {   // fresh on every unlock: starts grown (the lock's last frame), then folds into the bar while the blur melts away
       id: ld
@@ -38,9 +38,9 @@ Variants {
         hideContent: !Lock.pre
         Loader {   // the clock and the player come up with the plate (the real surface draws the same picture): not after the lock engaged
           anchors.fill: parent
-          active: Lock.pre && win.main
+          active: Lock.pre && (win.main || Prefs.get("lock_style", "mac") !== "plate")   // Mac look: the other monitors show the clock too
           asynchronous: true
-          sourceComponent: LockContent { ui: true }
+          sourceComponent: LockContent { ui: win.main }
           onLoaded: stg.afterFrames(2, () => Lock.startOpening())
         }
       }

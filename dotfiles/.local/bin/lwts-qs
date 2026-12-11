@@ -1,0 +1,17 @@
+#!/usr/bin/luajit
+-- Start the LWTS shell lean: no transparent huge pages (THP "always" + khugepaged blew ~300 MB of sparse heap into 2 MB pages)
+-- and few malloc arenas (qs runs ~70 threads; each arena keeps its own freed memory). Then exec qs in place.
+local ffi = require("ffi")
+ffi.cdef[[ int prctl(int, unsigned long, unsigned long, unsigned long, unsigned long);
+           int setenv(const char*, const char*, int);
+           int execvp(const char*, char* const*); ]]
+ffi.C.prctl(41, 1, 0, 0, 0)   -- PR_SET_THP_DISABLE, inherited by exec and children
+ffi.C.setenv("MALLOC_ARENA_MAX", "2", 0)
+local argv = { "qs", "-c", "lwts" }
+for i = 1, #arg do argv[#argv + 1] = arg[i] end
+local c = ffi.new("char*[?]", #argv + 1)
+local keep = {}
+for i, s in ipairs(argv) do keep[i] = ffi.new("char[?]", #s + 1, s); c[i - 1] = keep[i] end
+c[#argv] = nil
+ffi.C.execvp("qs", c)
+io.stderr:write("lwts-qs: exec qs failed\n"); os.exit(1)

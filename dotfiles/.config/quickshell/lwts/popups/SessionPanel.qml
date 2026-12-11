@@ -95,11 +95,11 @@ ColumnLayout {
     property string text
     property color tone: Theme.text
     property bool on: true
-    implicitWidth: bl.implicitWidth + 16; implicitHeight: Math.round(22 * Theme.scale)
+    implicitWidth: bl.implicitWidth + Math.round(16 * Theme.geo); implicitHeight: Math.round(22 * Theme.scale)
     hoverEnabled: true; cursorShape: Qt.PointingHandCursor
     Rectangle { anchors.fill: parent; radius: Theme.radiusCtl; color: bb.containsMouse ? Theme.fillHover : "transparent" }
     Text { id: bl; anchors.centerIn: parent; text: bb.text
-           font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
+           font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond
            color: bb.on ? bb.tone : Theme.dim }
   }
 
@@ -116,7 +116,7 @@ ColumnLayout {
     Rectangle { anchors.fill: parent; radius: Theme.radiusCtl
                 color: pb.containsMouse ? Theme.fillHover : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.05) }
     Text { anchors.centerIn: parent; text: pb.text; color: pb.tone
-           font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale) }
+           font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tSecond }
   }
 
   // ---- idle: the timer on the left, the power rectangle on the right ----------------------------------------------------------------
@@ -135,20 +135,20 @@ ColumnLayout {
         spacing: Math.round(8 * Theme.scale)
         Item {   // the number + its unit
           id: heroBox
-          Layout.preferredWidth: heroItem.width + 5 + heroUnit.implicitWidth; Layout.fillHeight: true
+          Layout.preferredWidth: heroItem.width + Math.round(5 * Theme.geo) + heroUnit.implicitWidth; Layout.fillHeight: true
           Item {
             id: heroItem
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(heroText.implicitWidth, heroEdit.visible ? heroEdit.contentWidth + 4 : 0); height: heroText.implicitHeight
+            width: Math.max(heroText.implicitWidth, heroEdit.visible ? heroEdit.contentWidth + Math.round(4 * Theme.geo) : 0); height: heroText.implicitHeight
             Text { id: heroText; visible: !p.editing
                    text: String(p.dragMin >= 0 ? p.dragMin : tmr.nextMinutes); color: Theme.text
-                   font.family: Theme.dot; font.pixelSize: Math.round(26 * Theme.scale); font.features: { "tnum": 1 }; font.hintingPreference: Font.PreferNoHinting }
+                   font.family: Theme.numFont(Theme.tLarge); font.pixelSize: Theme.numPx(Theme.tLarge); renderType: Text.NativeRendering; font.features: { "tnum": 1 }; font.hintingPreference: Font.PreferNoHinting }
             TextInput {
               id: heroEdit
               visible: p.editing
               width: Math.max(contentWidth + 4, Math.round(26 * Theme.scale)); height: parent.height
               color: Theme.accent; selectionColor: Theme.accent; selectedTextColor: Theme.surface
-              font.family: Theme.dot; font.pixelSize: Math.round(26 * Theme.scale); font.features: { "tnum": 1 }
+              font.family: Theme.numFont(Theme.tLarge); font.pixelSize: Theme.numPx(Theme.tLarge); renderType: Text.NativeRendering; font.features: { "tnum": 1 }
               maximumLength: 3; inputMethodHints: Qt.ImhDigitsOnly; validator: IntValidator { bottom: 1; top: 999 }
               onAccepted: p.endEdit(true)
               onActiveFocusChanged: if (!activeFocus && p.editing) p.endEdit(true)
@@ -180,7 +180,7 @@ ColumnLayout {
                 Rectangle { anchors.fill: parent; radius: Math.max(0, Theme.radiusCtl - 2)
                             color: p.tAct === modelData[0] ? Theme.fillHover : (parent.containsMouse ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.05) : "transparent") }
                 Text { anchors.centerIn: parent; text: modelData[1]; color: p.tAct === modelData[0] ? Theme.text : Theme.dim
-                       font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(9 * Theme.scale) }
+                       font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tCaption }
               }
             }
           }
@@ -209,7 +209,7 @@ ColumnLayout {
         Rectangle { anchors.fill: parent; radius: Theme.radiusCtl
                     color: startBtn.containsMouse || p.idx === p.timerIdx ? Theme.fillHover : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.05) }
         Text { anchors.centerIn: parent; text: "Start"; color: Theme.text
-               font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale) }
+               font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.tBody }
       }
     }
 
@@ -260,7 +260,7 @@ ColumnLayout {
     id: runCol
     visible: p.tRun
     Layout.fillWidth: true
-    spacing: 6
+    spacing: Math.round(6 * Theme.geo)
     RowLayout {
       Layout.fillWidth: true
       UiCaption { text: "Timer · " + tmr.label(tmr.paused ? tmr.pausedAction : tmr.action); color: Theme.text }
@@ -268,7 +268,7 @@ ColumnLayout {
       UiCaption { text: tmr.paused ? "paused" : "at " + Qt.formatTime(new Date(tmr.until), "HH:mm"); color: tmr.paused ? Theme.accent : Theme.dim }
     }
     RowLayout {   // -5 | the countdown | +5
-      Layout.fillWidth: true; spacing: 6
+      Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
       Plate { text: "-5"; square: true; onClicked: tmr.add(-5) }
       Item {
         Layout.fillWidth: true; Layout.preferredHeight: Math.round(36 * Theme.scale)
@@ -276,7 +276,7 @@ ColumnLayout {
           anchors.centerIn: parent
           text: tmr.paused ? tmr.clock(tmr.pausedSec) : tmr.leftText
           color: Theme.text; opacity: tmr.paused ? 0.5 : 1
-          font.family: Theme.dot; font.pixelSize: Math.round(36 * Theme.scale); font.features: { "tnum": 1 }; font.hintingPreference: Font.PreferNoHinting
+          font.family: Theme.numFont(Math.round(36 * Theme.scale)); font.pixelSize: Theme.numPx(Math.round(36 * Theme.scale)); renderType: Text.NativeRendering; font.features: { "tnum": 1 }; font.hintingPreference: Font.PreferNoHinting
         }
       }
       Plate { text: "+5"; square: true; onClicked: tmr.add(5) }
@@ -287,7 +287,7 @@ ColumnLayout {
       litColor: tmr.paused ? Theme.dim : Theme.accent
     }
     RowLayout {   // pause and cancel: plates like START
-      Layout.fillWidth: true; spacing: 6
+      Layout.fillWidth: true; spacing: Math.round(6 * Theme.geo)
       Plate { text: tmr.paused ? "Resume" : "Pause"; wide: true; onClicked: tmr.paused ? tmr.resume() : tmr.pause() }
       Plate { text: "Cancel"; wide: true; tone: Theme.red; onClicked: tmr.cancel() }
     }

@@ -37,7 +37,7 @@ Singleton {
                 panel: "net", need: () => Networking.devices.values.some(d => d.type === DeviceType.Wifi) },
     sysmon:   { icon: "gauge", label: () => "System", on: () => false, act: () => {}, panel: "sysmon", toggleless: true },
     // the rest of the bar, so everything it shows is reachable from the keyboard (Enter opens the same drop the bar icon does)
-    mixer:    { icon: "sliders-horizontal", label: () => "Mixer", status: () => Math.round(Audio.volume * 100) + "%",
+    mixer:    { icon: "sliders-horizontal", label: () => "Mixer", status: () => Audio.pct(Audio.volume) + "%",
                 on: () => false, act: () => {}, panel: "audio", toggleless: true },
     net:      { icon: "network", label: () => "Network",
                 status: () => { const d = Networking.devices.values.find(d => d.connected); return d ? (d.name || "") : "Offline" },
@@ -73,7 +73,7 @@ Singleton {
                                   "shot", "picker", "ocr", "timer", "batteries", "focus", "sleep", "stream", "speed"]   // + own widgets x_*
   function tileOnly(id) { const t = all[id]; return !!t && !!t.toggleless && !t.drill }   // no on/off = no text form (the tray is its own row)
   function textOnly(id) { const t = all[id]; return !!t && !!t.drill }                       // the tray icons line
-  // Tiles are laid out in the user's own rows (qs_tile_rows = ["speed,picker,focus", "x_weather,ocr"]; Settings -> Layout: drop a tile
+  // Tiles are laid out in the user's own rows (qs_tile_rows = ["speed,picker,focus", "x_custom,ocr"]; Settings -> Layout: drop a tile
   // on another = same row, between rows = a new row). In a row the tiles share the width; an "icon" tile (qs_tile_sizes "id:icon")
   // is a square that widens at most to 1.5 squares, the others take the rest. A tile alone in its row is simply wide.
   // Tiles not placed yet go two per row. A row that cannot hold its tiles (min 88 px a normal tile) wraps.

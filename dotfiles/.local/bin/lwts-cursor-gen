@@ -1,0 +1,165 @@
+#!/usr/bin/luajit
+-- LWTS cursor themes derived from the real Adwaita cursors (/usr/share/icons/Adwaita):
+--   lwts-black = Adwaita as is (black body, white outline), lwts-white = the same inverted (grey tones only, colours kept).
+-- Every size is resampled (area average) from Adwaita's 96 px images, so sizes can be anything: 16 small / 20 normal / 28 large (+ extras).
+local bit = require("bit")
+local HOME = os.getenv("HOME") or ""
+local SRC = "/usr/share/icons/Adwaita/cursors"
+local SIZES = { 16, 20, 24, 28, 32, 40, 48, 64, 96 }
+local BASE = 96
+local floor, min, max = math.floor, math.min, math.max
+
+local function rd(s, p) local a, b, c, d = s:byte(p, p + 3); return a + b * 256 + c * 65536 + d * 16777216 end
+local function u32(n) return string.char(bit.band(n, 255), bit.band(bit.rshift(n, 8), 255), bit.band(bit.rshift(n, 16), 255), bit.band(bit.rshift(n, 24), 255)) end
+
+-- returns { [nominal] = { {w,h,hx,hy,delay,pix}, ... } } (pix = string of premultiplied BGRA)
+local function parse(path)
+  local f = assert(io.open(path, "rb")); local s = f:read("*a"); f:close()
+  local n = rd(s, 13)
+  local by = {}
+  for i = 0, n - 1 do
+    local t, sub, off = rd(s, 17 + i * 12), rd(s, 21 + i * 12), rd(s, 25 + i * 12)
+    if t == 0xfffd0002 then
+      local w, h, hx, hy, dl = rd(s, off + 17), rd(s, off + 21), rd(s, off + 25), rd(s, off + 29), rd(s, off + 33)
+      by[sub] = by[sub] or {}
+      table.insert(by[sub], { w = w, h = h, hx = hx, hy = hy, delay = dl, pix = s:sub(off + 37, off + 36 + w * h * 4) })
+    end
+  end
+  return by
+end
+
+local function resample(fr, T)
+  local S = fr.w
+  local out, k = {}, S / T
+  local px = fr.pix
+  for y = 0, T - 1 do
+    local y0, y1 = y * k, (y + 1) * k
+    for x = 0, T - 1 do
+      local x0, x1 = x * k, (x + 1) * k
+      local B, G, R, A, W = 0, 0, 0, 0, 0
+      for sy = floor(y0), min(S - 1, math.ceil(y1) - 1) do
+        local wy = min(y1, sy + 1) - max(y0, sy)
+        for sx = floor(x0), min(S - 1, math.ceil(x1) - 1) do
+          local w = wy * (min(x1, sx + 1) - max(x0, sx))
+          local p = (sy * S + sx) * 4 + 1
+          local b, g, r, a = px:byte(p, p + 3)
+          B, G, R, A, W = B + b * w, G + g * w, R + r * w, A + a * w, W + w
+        end
+      end
+      out[#out + 1] = string.char(floor(B / W + 0.5), floor(G / W + 0.5), floor(R / W + 0.5), floor(A / W + 0.5))
+    end
+  end
+  return table.concat(out)
+end
+
+local function invert(pix)                              -- grey tones only; premultiplied in/out
+  local out = {}
+  for p = 1, #pix, 4 do
+    local b, g, r, a = pix:byte(p, p + 3)
+    if a > 0 then
+      local cb, cg, cr = min(255, b * 255 / a), min(255, g * 255 / a), min(255, r * 255 / a)
+      if math.abs(cr - cg) < 28 and math.abs(cg - cb) < 28 then
+        local v = 255 - (cr + cg + cb) / 3
+        local pm = floor(v * a / 255 + 0.5)
+        b, g, r = pm, pm, pm
+      end
+    end
+    out[#out + 1] = string.char(b, g, r, a)
+  end
+  return table.concat(out)
+end
+
+-- Adwaita hotspots are loose (arrow ~2 px off the tip, hand ~2-3 px left/below the fingertip, at 24 px): snap them to the real tip
+local function snap(name, frames)
+  for _, fr in ipairs(frames) do
+    local w, px = fr.w, fr.pix
+    local top, xs = nil, {}
+    for y = 0, fr.h - 1 do
+      for x = 0, w - 1 do if px:byte((y * w + x) * 4 + 4) >= 128 then xs[#xs + 1] = x end end
+      if #xs > 0 then top = y; break end
+    end
+    if top then
+      if name == "pointer" or name == "grab" then fr.hx, fr.hy = floor((xs[1] + xs[#xs]) / 2), top + 3   -- finger tip, a little inside
+      elseif fr.hx < 20 and fr.hy < 20 then fr.hx, fr.hy = xs[1] + 1, top + 1 end                        -- arrow tip
+    end
+  end
+end
+
+-- white variant: widen to the same silhouette as the black one. The old light outline (R1 px at 96) becomes body, a new thin dark outline (R2 px) grows outside.
+local R1, R2 = 4, 2
+local function chamfer(inside, S, wantInside)              -- distance (4-neighbour chamfer) to the nearest pixel of the opposite kind
+  local INF = 1e9
+  local d = {}
+  for i = 0, S * S - 1 do d[i] = (inside[i] == wantInside) and 0 or INF end
+  for y = 0, S - 1 do for x = 0, S - 1 do
+    local i = y * S + x
+    if d[i] > 0 then
+      if x > 0 then d[i] = min(d[i], d[i - 1] + 1) end
+      if y > 0 then d[i] = min(d[i], d[i - S] + 1) end
+    end
+  end end
+  for y = S - 1, 0, -1 do for x = S - 1, 0, -1 do
+    local i = y * S + x
+    if x < S - 1 then d[i] = min(d[i], d[i + 1] + 1) end
+    if y < S - 1 then d[i] = min(d[i], d[i + S] + 1) end
+  end end
+  return d
+end
+local function widen(fr)
+  local S, px = fr.w, fr.pix
+  local inside = {}
+  for i = 0, S * S - 1 do inside[i] = px:byte(i * 4 + 4) >= 128 end
+  local dIn = chamfer(inside, S, false)                    -- inside pixels: distance to the outside
+  local dOut = chamfer(inside, S, true)                    -- outside pixels: distance to the body
+  local out = {}
+  for i = 0, S * S - 1 do
+    local b, g, r, a = px:byte(i * 4 + 1, i * 4 + 4)
+    if inside[i] then
+      if dIn[i] <= R1 and math.abs(r - g) < 28 and math.abs(g - b) < 28 then b, g, r, a = 255, 255, 255, 255 end
+    elseif dOut[i] <= R2 then
+      b, g, r, a = 0, 0, 0, 255
+    end
+    out[#out + 1] = string.char(b, g, r, a)
+  end
+  return out
+end
+
+local function write(path, frames, invertIt)           -- frames at BASE -> every size
+  local chunks = {}
+  for _, T in ipairs(SIZES) do
+    for _, fr in ipairs(frames) do
+      local src = fr
+      if invertIt then src = { w = fr.w, h = fr.h, pix = table.concat(widen({ w = fr.w, h = fr.h, pix = invert(fr.pix) })) } end
+      local pix = T == fr.w and src.pix or resample(src, T)
+      local hx, hy = min(T - 1, floor((fr.hx + 0.5) * T / fr.w)), min(T - 1, floor((fr.hy + 0.5) * T / fr.w))
+      chunks[#chunks + 1] = { T, u32(36) .. u32(0xfffd0002) .. u32(T) .. u32(1) .. u32(T) .. u32(T) .. u32(hx) .. u32(hy) .. u32(fr.delay) .. pix }
+    end
+  end
+  local head, body, off = { "Xcur", u32(16), u32(0x10000), u32(#chunks) }, {}, 16 + #chunks * 12
+  for _, c in ipairs(chunks) do head[#head + 1] = u32(0xfffd0002) .. u32(c[1]) .. u32(off); body[#body + 1] = c[2]; off = off + #c[2] end
+  local f = assert(io.open(path, "wb")); f:write(table.concat(head), table.concat(body)); f:close()
+end
+
+local THEMES = { { dir = "lwts-black", name = "LWTS Black", inv = false }, { dir = "lwts-white", name = "LWTS White", inv = true } }
+local list = io.popen("ls -1 " .. SRC)
+local names = {}
+for n in list:lines() do names[#names + 1] = n end
+list:close()
+for _, th in ipairs(THEMES) do
+  local dir = HOME .. "/.local/share/icons/" .. th.dir
+  os.execute("mkdir -p '" .. dir .. "/cursors' && rm -f '" .. dir .. "'/cursors/*")
+  for _, n in ipairs(names) do
+    local link = io.popen("readlink '" .. SRC .. "/" .. n .. "'"):read("*l")
+    if link and link ~= "" then
+      os.execute(string.format("ln -sf '%s' '%s/cursors/%s'", link, dir, n))
+    else
+      local by = parse(SRC .. "/" .. n)
+      local fr = by[BASE] or by[96]
+      snap(n, fr)
+      write(dir .. "/cursors/" .. n, fr, th.inv)
+    end
+  end
+  local ix = assert(io.open(dir .. "/index.theme", "w"))
+  ix:write("[Icon Theme]\nName=" .. th.name .. "\nComment=Adwaita cursors, resampled; sizes 20/24/32\nInherits=Adwaita\n"); ix:close()
+  print("ok", dir)
+end

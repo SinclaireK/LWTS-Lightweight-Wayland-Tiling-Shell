@@ -49,7 +49,13 @@ Singleton {
   onGameChanged: {
     Theme.playing = game; Theme.game = game && gameOn("game_transparency"); Theme.lite = game && gameOn("game_bar_margins");
     if (gameOn("game_power")) applyProfile(game ? "performance" : profile);
+    // windows the shell does not draw: Alacritty + the MangoHud background go opaque too (theme.py `lite`)
+    liteSync.restart();
   }
+  // one debounced call with the state at that moment (start-up "off" and an auto Lite "on" must not race);
+  // also clears a Lite left over from a crash or a restart
+  Timer { id: liteSync; interval: 400; onTriggered: Quickshell.execDetached(["theme", "lite", root.game && root.gameOn("game_transparency") ? "on" : "off"]) }
+  Component.onCompleted: liteSync.restart()
   // "Start with a Steam game": Lite while a Steam game window exists, back when the last closes; a Lite started by hand is left alone
   readonly property int steamGames: Compositor.windowList.filter(w => /^steam_app_\d+$/.test(w.app_id || "")).length
   property bool autoGame: false
@@ -100,7 +106,7 @@ Singleton {
   // power: lock is instant, the rest are confirmed by the UI (hold)
   function power(what) {
     if (what === "lock") { Lock.lock(); return }
-    if (what === "logout") { Compositor.logout(); return }
+    if (what === "logout") { Curtain.close("power", () => Compositor.logout()); return }   // reboot / power off: the curtain comes from logind (LockTriggers)
     const cmd = ({ sleep: ["bash", scripts + "/sleep-now.sh"],
                    reboot: ["systemctl", "reboot"],
                    poweroff: ["systemctl", "poweroff"] })[what];

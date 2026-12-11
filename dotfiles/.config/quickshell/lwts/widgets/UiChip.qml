@@ -1,4 +1,4 @@
-// Quiet text switch (launcher v2): a mono-caps label, bright when on, dim when off; no box, no dot. Click / Enter = act, right click = details.
+// Bar / launcher chip (spec 3, .ui-chip): mono 10, height 20, subtext1; hover surface1; active = surface1 + overlay0 border + text. Click / Enter = act, right click = details.
 // `focusedChip` = keyboard focus (ring), `hint` = the Alt-letter shown instead of the label while Alt is held.
 import QtQuick
 import qs.core
@@ -11,29 +11,26 @@ MouseArea {
   property string hint: ""
   signal act()
   signal details()
-  property int padX: 8
+  property int padX: Theme.sp8
   implicitWidth: lbl.implicitWidth + padX * 2
-  implicitHeight: Math.round(20 * Theme.scale)
+  implicitHeight: Theme.hXs
   hoverEnabled: true
   cursorShape: Qt.PointingHandCursor
   acceptedButtons: Qt.LeftButton | Qt.RightButton
   onClicked: m => m.button === Qt.RightButton ? details() : act()
   Rectangle {
-    anchors { fill: parent; margins: 1 }
-    radius: Theme.radiusCtl
-    color: c.containsMouse ? Theme.fillHover : "transparent"
-    border.width: c.focusedChip ? 2 : 0; border.color: Theme.ring
-    Behavior on color { ColorAnimation { duration: Motion.duration } }
+    anchors.fill: parent
+    radius: Theme.radiusInner
+    color: c.pressed ? Theme.surface2 : c.on || c.containsMouse ? Theme.surface1 : "transparent"
+    border.width: Theme.borderW; border.color: c.on ? Theme.overlay0 : "transparent"
+    Behavior on color { ColorAnimation { duration: Motion.fast } }
   }
-  Text {
+  UiCaption {
     id: lbl
     anchors.centerIn: parent
-    width: parent.width - 4; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+    width: parent.width - Theme.sp4; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
     text: c.hint !== "" ? c.hint : c.text
-    color: c.hint !== "" ? Theme.accent : c.on ? Theme.text : Theme.dim
-    opacity: c.on || c.hint !== "" ? 1 : 0.7
-    font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(10 * Theme.scale)
-    font.weight: c.hint !== "" ? Font.Bold : Font.Normal
-    Behavior on color { ColorAnimation { duration: Motion.duration } }
+    color: c.hint !== "" ? Theme.text : c.on || c.containsMouse ? Theme.text : Theme.subtext1
   }
+  UiRing { shown: c.focusedChip; r: Theme.radiusInner }
 }

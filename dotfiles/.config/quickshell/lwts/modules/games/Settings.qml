@@ -48,7 +48,7 @@ Scope {
     readonly property string home: Quickshell.env("HOME")
     readonly property string envTool: home + "/.config/quickshell/lwts/scripts/game-env.lua"
     // groups of ready options: {n: variable, v: value (on/off row) | p: [[value, label]] (pick row), l: label, d: description, hw: amd|intel|nvidia (optional)};
-    // a group shows only when its package / graphics card exists. Names come from the Proton-CachyOS README, DXVK, vkd3d-proton, Mesa and NVIDIA docs
+    // a group shows only when its package / graphics card exists. Names come from the Proton-CachyOS README, DXVK, vkd3d-proton, Mesa and NVIDIA docs (~/Projects/LWTS/ai/env_research.md)
     readonly property var envGroups: [
       ["Launch wrappers", "", [
         { n: "LWTS_MANGOHUD", p: [["1", "On"], ["dlsym", "On, for OpenGL games (--dlsym)"]], l: "MangoHud overlay", d: "Shows FPS and frame time in the game; look is set in Overlay. With Gamescope it becomes Gamescope's own overlay", hw: "mangohud" },
@@ -297,10 +297,10 @@ Scope {
   readonly property var gpuRows: [
     tab("GPU"),
     header("Tuning"),
-    slider("GPU clock, min", "Lowest engine clock under load", span(Number(gpuInfo.lim_smin) || 500, Number(gpuInfo.lim_smax) || 2950, 50), "MHz", () => dv("smin"), v => setDraft("smin", v)),
-    slider("GPU clock, max", "Highest engine clock", span(Number(gpuInfo.lim_smin) || 500, Number(gpuInfo.lim_smax) || 2950, 50), "MHz", () => dv("smax"), v => setDraft("smax", v)),
-    slider("Memory clock", "VRAM; the driver allows up to " + gi("lim_mmax") + " MHz", span(Number(gpuInfo.lim_mmin) || 674, Number(gpuInfo.lim_mmax) || 1075, 25), "MHz", () => dv("mclk"), v => setDraft("mclk", v)),
-    slider("Voltage offset", "Negative = cooler and quieter, too low = crashes", span(-200, 0, 5), "mV", () => dv("vo"), v => setDraft("vo", v)),
+    slider("GPU clock, min", "Lowest engine clock under load", span(Number(gpuInfo.lim_smin) || 500, Number(gpuInfo.lim_smax) || 2950, 10), "MHz", () => dv("smin"), v => setDraft("smin", v)),
+    slider("GPU clock, max", "Highest engine clock", span(Number(gpuInfo.lim_smin) || 500, Number(gpuInfo.lim_smax) || 2950, 10), "MHz", () => dv("smax"), v => setDraft("smax", v)),
+    slider("Memory clock", "VRAM; the driver allows up to " + gi("lim_mmax") + " MHz", span(Number(gpuInfo.lim_mmin) || 674, Number(gpuInfo.lim_mmax) || 1075, 5), "MHz", () => dv("mclk"), v => setDraft("mclk", v)),
+    slider("Voltage offset", "Negative = cooler and quieter, too low = crashes", span(-200, 0, 1), "mV", () => dv("vo"), v => setDraft("vo", v)),
     slider("Power limit", "Allowed " + gi("lim_wmin") + " – " + gi("lim_wmax") + " W, driver default " + gi("cap_default") + " W", span(Number(gpuInfo.lim_wmin) || 198, Number(gpuInfo.lim_wmax) || 242, 1), "W", () => dv("cap"), v => setDraft("cap", v)),
     gpuCountdown > 0
       ? { type: "action", label: "Keep these settings?", desc: "Reverts by itself in " + gpuCountdown + " s", buttons: [["Keep", () => gpuKeep()], ["Revert", () => gpuRevert("Reverted")]] }
@@ -390,9 +390,9 @@ Scope {
        cycle("Record a log", "", mangoKeys([["Shift_L+F2", "Left Shift + F2"], ["Shift_R+F2", "Right Shift + F2"], ["Control_L+F2", "Ctrl + F2"]]),
              () => Prefs.get("mango_bind_log", ""), v => mangoSet("mango_bind_log", v))],
       [header("Style"),
-       slider("Font size", "Overlay text", [14, 16, 18, 20, 24, 28], "px",
+       slider("Font size", "Overlay text", span(12, 32, 1), "px",
               () => Number(Prefs.get("mango_font", 20)), v => mangoSet("mango_font", v)),
-       Object.assign(slider("Backdrop", "Opacity of the plate behind the text", [0, 0.25, 0.45, 0.65, 0.85], "",
+       Object.assign(slider("Backdrop", "Opacity of the plate behind the text", span(0, 85, 1).map(x => x / 100), "",
               () => Number(Prefs.get("mango_alpha", 0.45)), v => mangoSet("mango_alpha", v)), { format: v => Math.round(v * 100) + "%" })],
       [tab("Launch options"), header("When a game starts"),
        choice("Lite mode while playing", "Turns Lite on when a Steam game window opens and off when the last one closes (set what Lite does in Power -> Lite mode)",

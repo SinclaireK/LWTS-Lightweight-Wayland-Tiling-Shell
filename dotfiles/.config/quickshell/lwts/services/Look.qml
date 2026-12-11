@@ -16,20 +16,49 @@ Singleton {
   // default + 5 characters, each dark and light (LWTS_SPEC 8); + paired families only (light + dark): dark first, then light
   readonly property var palettes: basePalettes.concat(Modules.palettes)   // + the palettes of installed modules (services/Modules.qml)
   readonly property var basePalettes: [
-    // own gem palettes only; the old ones are in ~/.config/themes/palettes-archive/old-2026-11-17/
-    { id: "malachite-dark", label: "Malachite Dark", colors: ["#060c08","#e3eae5","#54cc8e"], ansi: ["#f38c8a","#79c37c","#c7ad45","#76b1fc","#da90d4","#15c5cd"] },
-    { id: "malachite-light", label: "Malachite Light", colors: ["#eef6f1","#16211a","#006d42"], ansi: ["#a23c3f","#23762c","#756203","#2463ae","#8c4287","#0a7176"] },
-    { id: "sapphire-dark", label: "Sapphire Dark", colors: ["#080a0f","#e4e8ef","#72a3fe"], ansi: ["#f38c8a","#79c37c","#c7ad45","#76b1fc","#da90d4","#15c5cd"] },
-    { id: "sapphire-light", label: "Sapphire Light", colors: ["#f0f4fa","#191e28","#2554b1"], ansi: ["#a23c3f","#23762c","#756203","#2463ae","#8c4287","#0a7176"] },
-    { id: "garnet-dark", label: "Garnet Dark", colors: ["#0f0808","#eee5e5","#ef7179"], ansi: ["#f38c8a","#79c37c","#c7ad45","#76b1fc","#da90d4","#15c5cd"] },
-    { id: "garnet-light", label: "Garnet Light", colors: ["#faf1f1","#271a1a","#a22236"], ansi: ["#a23c3f","#23762c","#756203","#2463ae","#8c4287","#0a7176"] },
-    { id: "amber-dark", label: "Amber Dark", colors: ["#0d0905","#ece7e1","#f5ae4b"], ansi: ["#f38c8a","#79c37c","#c7ad45","#76b1fc","#da90d4","#15c5cd"] },
-    { id: "amber-light", label: "Amber Light", colors: ["#f8f2ec","#241d14","#885703"], ansi: ["#a23c3f","#23762c","#756203","#2463ae","#8c4287","#0a7176"] },
-    { id: "amethyst-dark", label: "Amethyst Dark", colors: ["#0b090e","#e9e6ed","#c190f6"], ansi: ["#f38c8a","#79c37c","#c7ad45","#76b1fc","#da90d4","#15c5cd"] },
-    { id: "amethyst-light", label: "Amethyst Light", colors: ["#f5f2f9","#201c26","#703ca0"], ansi: ["#a23c3f","#23762c","#756203","#2463ae","#8c4287","#0a7176"] },
+    // moonstone (own) + coder palettes (2026-12-10); the .toml files in ~/.config/themes/palettes are the source, the old gem palettes are in palettes-archive/
+    { id: "moonstone-dark", label: "Moonstone Dark", colors: ["#10100f","#f1f0ec","#d71921"], ansi: ["#c45454","#4e9a6f","#b88b3b","#6f8fbf","#878680","#6b6b66"] },
+    { id: "moonstone-light", label: "Moonstone Light", colors: ["#f5f5f3","#121211","#d71921"], ansi: ["#a33d3d","#2e7d52","#996b1d","#3f6fa8","#5c5c58","#787873"] },
+    { id: "catppuccin-mocha", label: "Catppuccin Mocha", colors: ["#1e1e2e","#cdd6f4","#cba6f7"], ansi: ["#f38ba8","#a6e3a1","#f9e2af","#89b4fa","#f5c2e7","#94e2d5"] },
+    { id: "catppuccin-macchiato", label: "Catppuccin Macchiato", colors: ["#24273a","#cad3f5","#c6a0f6"], ansi: ["#ed8796","#a6da95","#eed49f","#8aadf4","#f5bde6","#8bd5ca"] },
+    { id: "catppuccin-latte", label: "Catppuccin Latte", colors: ["#eff1f5","#4c4f69","#8839ef"], ansi: ["#d20f39","#40a02b","#df8e1d","#1e66f5","#ea76cb","#179299"] },
+    { id: "tokyo-night", label: "Tokyo Night", colors: ["#1a1b26","#c0caf5","#7aa2f7"], ansi: ["#f7768e","#9ece6a","#e0af68","#7aa2f7","#bb9af7","#7dcfff"] },
+    { id: "tokyo-night-day", label: "Tokyo Night Day", colors: ["#e1e2e7","#3760bf","#2e7de9"], ansi: ["#f52a65","#587539","#8c6c3e","#2e7de9","#9854f1","#007197"] },
+    { id: "rose-pine", label: "Rosé Pine", colors: ["#191724","#e0def4","#c4a7e7"], ansi: ["#eb6f92","#31748f","#f6c177","#9ccfd8","#c4a7e7","#ebbcba"] },
+    { id: "rose-pine-moon", label: "Rosé Pine Moon", colors: ["#232136","#e0def4","#c4a7e7"], ansi: ["#eb6f92","#3e8fb0","#f6c177","#9ccfd8","#c4a7e7","#ea9a97"] },
+    { id: "rose-pine-dawn", label: "Rosé Pine Dawn", colors: ["#faf4ed","#575279","#907aa9"], ansi: ["#b4637a","#286983","#ea9d34","#56949f","#907aa9","#d7827e"] },
+    { id: "gruvbox-dark", label: "Gruvbox Dark", colors: ["#282828","#ebdbb2","#fe8019"], ansi: ["#fb4934","#b8bb26","#d79921","#6f8fbf","#a89984","#7c6f64"] },
+    { id: "gruvbox-light", label: "Gruvbox Light", colors: ["#fbf1c7","#282828","#af3a03"], ansi: ["#9d0006","#79740e","#b57614","#3f6fa8","#665c54","#7c6f64"] },
+    { id: "gruvbox-material", label: "Gruvbox Material", colors: ["#282828","#d4be98","#d8a657"], ansi: ["#ea6962","#a9b665","#d8a657","#7daea3","#d3869b","#89b482"] },
+    { id: "kanagawa-dark", label: "Kanagawa Dark", colors: ["#1f1f28","#dcd7ba","#7e9cd8"], ansi: ["#e46876","#76946a","#dca561","#6f8fbf","#9a978a","#727169"] },
+    { id: "kanagawa-light", label: "Kanagawa Light", colors: ["#f2ecbc","#1f1f28","#4d699b"], ansi: ["#c84053","#6f894e","#836f4a","#3f6fa8","#5e5b52","#716e61"] },
+    { id: "everforest-dark", label: "Everforest Dark", colors: ["#272e33","#d3c6aa","#a7c080"], ansi: ["#e67e80","#a7c080","#dbbc7f","#7fbbb3","#d699b6","#83c092"] },
+    { id: "everforest-light", label: "Everforest Light", colors: ["#fdf6e3","#5c6a72","#859701"], ansi: ["#f85552","#8da101","#dfa000","#3a94c5","#df69ba","#35a77c"] },
+    { id: "one-dark", label: "One Dark", colors: ["#282c34","#abb2bf","#61afef"], ansi: ["#e06c75","#98c379","#e5c07b","#61afef","#c678dd","#56b6c2"] },
+    { id: "one-light", label: "One Light", colors: ["#fafafa","#383a42","#4078f2"], ansi: ["#e45649","#50a14f","#c18401","#4078f2","#a626a4","#0184bc"] },
+    { id: "solarized-dark", label: "Solarized Dark", colors: ["#002b36","#839496","#268bd2"], ansi: ["#dc322f","#859900","#b58900","#268bd2","#d33682","#2aa198"] },
+    { id: "solarized-light", label: "Solarized Light", colors: ["#fdf6e3","#657b83","#268bd2"], ansi: ["#dc322f","#859900","#b58900","#268bd2","#d33682","#2aa198"] },
+    { id: "github-dark", label: "GitHub Dark", colors: ["#0d1117","#e6edf3","#58a6ff"], ansi: ["#ff7b72","#3fb950","#d29922","#58a6ff","#bc8cff","#39c5cf"] },
+    { id: "github-light", label: "GitHub Light", colors: ["#ffffff","#1f2328","#0969da"], ansi: ["#cf222e","#1a7f37","#9a6700","#0969da","#8250df","#1b7c83"] },
+    { id: "ayu-dark", label: "Ayu Dark", colors: ["#0b0e14","#bfbdb6","#e6b450"], ansi: ["#f07178","#aad94c","#e6b450","#59c2ff","#d2a6ff","#95e6cb"] },
+    { id: "ayu-light", label: "Ayu Light", colors: ["#fcfcfc","#5c6166","#d07634"], ansi: ["#f07171","#86b300","#f2ae49","#399ee6","#a37acc","#4cbf99"] },
+    { id: "flexoki-dark", label: "Flexoki Dark", colors: ["#100f0f","#cecdc3","#4385be"], ansi: ["#af3029","#66800b","#ad8301","#205ea6","#a02f6f","#24837b"] },
+    { id: "flexoki-light", label: "Flexoki Light", colors: ["#fffcf0","#100f0f","#205ea6"], ansi: ["#af3029","#66800b","#ad8301","#205ea6","#a02f6f","#24837b"] },
+    { id: "nord", label: "Nord", colors: ["#2e3440","#d8dee9","#88c0d0"], ansi: ["#bf616a","#a3be8c","#ebcb8b","#81a1c1","#b48ead","#88c0d0"] },
+    { id: "dracula", label: "Dracula", colors: ["#282a36","#f8f8f2","#bd93f9"], ansi: ["#ff5555","#50fa7b","#f1fa8c","#bd93f9","#ff79c6","#8be9fd"] },
+    { id: "monokai", label: "Monokai", colors: ["#272822","#f8f8f2","#f92672"], ansi: ["#f92672","#a6e22e","#e6db74","#66d9ef","#ae81ff","#a1efe4"] },
+    { id: "night-owl", label: "Night Owl", colors: ["#011627","#d6deeb","#82aaff"], ansi: ["#ef5350","#22da6e","#addb67","#82aaff","#c792ea","#21c7a8"] },
+    { id: "poimandres", label: "Poimandres", colors: ["#1b1e28","#a6accd","#5de4c7"], ansi: ["#d0679d","#5de4c7","#fffac2","#89ddff","#f087bd","#91b4d5"] },
+    { id: "oxocarbon", label: "Oxocarbon", colors: ["#161616","#f2f4f8","#78a9ff"], ansi: ["#ee5396","#42be65","#ffe97b","#33b1ff","#be95ff","#3ddbd9"] },
+    { id: "nightfox", label: "Nightfox", colors: ["#192330","#cdcecf","#719cd6"], ansi: ["#c94f6d","#81b29a","#dbc074","#719cd6","#9d79d6","#63cdcf"] },
+    { id: "cyberdream", label: "Cyberdream", colors: ["#16181a","#ffffff","#5ea1ff"], ansi: ["#ff6e5e","#5eff6c","#f1ff5e","#5ea1ff","#ff5ef1","#5ef1ff"] },
+    { id: "melange", label: "Melange", colors: ["#292522","#ece1d7","#e49b5d"], ansi: ["#d47766","#85b695","#ebc06d","#7f91b2","#b380b0","#89b3b6"] },
+    { id: "moonfly", label: "Moonfly", colors: ["#080808","#bdbdbd","#80a0ff"], ansi: ["#ff5454","#8cc85f","#e3c78a","#80a0ff","#cf87e8","#79dac8"] },
+    { id: "sonokai", label: "Sonokai", colors: ["#2c2e34","#e2e2e3","#76cce0"], ansi: ["#fc5d7c","#9ed072","#e7c664","#76cce0","#b39df3","#f39660"] },
+    { id: "iceberg", label: "Iceberg", colors: ["#161821","#c6c8d1","#84a0c6"], ansi: ["#e27878","#b4be82","#e2a478","#84a0c6","#a093c7","#89b8c2"] },
   ]
   // settings that have side effects beyond saving (the old rofi/settings.lua engine, now native).
-  // Callers pass "kind:arg": pp (power profile) | da (default app) | gs (game option toggle) | dm (dark mode)
+  // Callers pass "kind:arg": pp (power profile) | da (default app) | gs (game option toggle) | ag (AI agent) | dm (dark mode)
   function engine(info) {
     hyprTouched();
     const k = info.indexOf(":"), kind = k < 0 ? info : info.slice(0, k), arg = k < 0 ? "" : info.slice(k + 1);
@@ -52,7 +81,7 @@ Singleton {
   // the partner comes from the palette on screen (any path may have set it: picker, IPC, rofi), the saved pair is the fallback
   function toggleDark() {
     const pr = split ? null : pairs.find(x => x.includes(currentPalette));
-    themeSet(pr ? pr[Session.dark ? 0 : 1] : Session.dark ? Prefs.get("day_theme", "garnet-light") : Prefs.get("night_theme", "garnet-dark"))
+    themeSet(pr ? pr[Session.dark ? 0 : 1] : Session.dark ? Prefs.get("day_theme", "moonstone-light") : Prefs.get("night_theme", "moonstone-dark"))
   }
   // keep the schedule (daynight.lua reads day_theme / night_theme) inside the family on screen
   onCurrentPaletteChanged: {
@@ -61,19 +90,40 @@ Singleton {
       Prefs.setMany({ day_theme: pr[0], night_theme: pr[1] });
   }
   readonly property var scheduleKeys: ["darkmode_mode", "darkmode_night", "darkmode_day", "nightlight_mode", "nightlight_night", "nightlight_day"]
+  // niri blocks the user keeps in their own files (terminal-settings > PROTECT): the setter refuses and says why instead of silently doing nothing
+  function managedByFiles(keys) {
+    for (const k of keys) if (NiriConf.locked(k)) {
+      Quickshell.execDetached(["notify-send", "-a", "LWTS", "Managed by your niri files", "This setting is protected (terminal-settings > PROTECT). Change it in the niri file, or release it there."]);
+      return true;
+    }
+    return false;
+  }
   function oldSet(key, val) {
+    if (managedByFiles([key])) return;
     Prefs.set(key, val);
     if (scheduleKeys.includes(key)) Quickshell.execDetached(["/usr/bin/luajit", home + "/.config/themes/daynight.lua", "apply"]);   // plans the next switch (systemd timer)
     else if (key === "font" || key === "mono" || key === "bar_font" || key === "ui_scale" || key === "icon_theme") retheme.restart();
-    else if (key === "cursor_theme" || key === "cursor_size") {   // niri through NiriConf, GTK through gsettings, the rest through ~/.icons/default
-      const t = Prefs.get("cursor_theme", "breeze_cursors"), sz = Prefs.get("cursor_size", 24);
-      Quickshell.execDetached(["sh", "-c", 'mkdir -p ~/.icons/default && printf "[Icon Theme]\\nInherits=%s\\n" "$1" > ~/.icons/default/index.theme; '
-        + 'gsettings set org.gnome.desktop.interface cursor-theme "$1"; gsettings set org.gnome.desktop.interface cursor-size "$2"', "sh", t, String(sz)]);
-      NiriConf.apply();
+    else if (key === "cursor_tone") Quickshell.execDetached([home + "/.local/bin/lwts-cursor-palette"]);   // rebuilt under the other name -> applyCursor via cursor.name
+    else if (key === "cursor_theme" || key === "cursor_size") {
+      if (val === "lwts-auto") Quickshell.execDetached([home + "/.local/bin/lwts-cursor-palette"]);   // builds it if missing (then cursor.name -> applyCursor)
+      applyCursor();
     }
+  }
+  // niri through NiriConf, GTK through gsettings, the rest through ~/.icons/default; Prefs.cursorTheme resolves "lwts-auto" to lwts-auto-a|b
+  function applyCursor() {
+    const t = Prefs.cursorTheme, sz = Prefs.get("cursor_size", 24);
+    Quickshell.execDetached(["sh", "-c", 'mkdir -p ~/.icons/default && printf "[Icon Theme]\\nInherits=%s\\n" "$1" > ~/.icons/default/index.theme; '
+      + 'gsettings set org.gnome.desktop.interface cursor-theme "$1"; gsettings set org.gnome.desktop.interface cursor-size "$2"', "sh", t, String(sz)]);
+    NiriConf.apply();
+  }
+  // the palette cursor was rebuilt under the other name (theme switch): push it everywhere
+  Connections {
+    target: Prefs
+    function onCursorAutoNameChanged() { if (Prefs.get("cursor_theme", "") === "lwts-auto") Qt.callLater(root.applyCursor) }   // later: Prefs.cursorTheme re-evaluates after this handler
   }
   // input keys (Hyprland core/input.lua reads them from settings.toml): saved + applied live
   function setInput(obj) {
+    if (managedByFiles(Object.keys(obj))) return;
     Prefs.setMany(obj);
     const m = { kb_layout: "kb_layout", kb_options: "kb_options", mouse_speed: "sensitivity", mouse_dpi: "mouse_dpi", mouse_accel: "accel_profile",
                 kb_repeat_delay: "repeat_delay", kb_repeat_rate: "repeat_rate", natural_scroll: "natural_scroll",
@@ -101,6 +151,7 @@ Singleton {
     if (what === "transform") return ["transform", ({ 0: "normal", 1: "90", 2: "180", 3: "270", 4: "flipped", 5: "flipped-90", 6: "flipped-180", 7: "flipped-270" })[v] || String(v)];
     if (what === "vrr") return String(v) === "2" ? ["vrr", "--on-demand", "on"] : ["vrr", (v === 1 || v === "1" || v === true || v === "on") ? "on" : "off"];
     if (what === "position") { const p = String(v).split("x"); return ["position", "set", p[0], p[1]] }
+    if (what === "bitdepth") return v === "" || v === undefined ? null : ["max-bpc", String(v)];   // "" = driver default: config only (no live way back)
     if (what === "enabled") return [(v === 1 || v === "1" || v === true || v === "on") ? "on" : "off"];
     return null;
   }
@@ -110,9 +161,12 @@ Singleton {
     return (s === "" || s === undefined) ? (m.vrr ? 1 : 0) : (s === true || s === "true" ? 1 : Number(s) || 0);
   }
   function setDisplay(name, what, v) {
+    if (managedByFiles(["dsp_" + name.replace(/-/g, "_") + "_" + what])) return;
     const m = System.monitors.find(x => x.name === name), a = _outArgs(name, what, v);
+    if (m && what === "bitdepth" && !a) { Prefs.set("dsp_" + name.replace(/-/g, "_") + "_bitdepth", ""); NiriConf.apply(); return }   // driver default: takes effect at the next login
     if (!m || !a) return;
-    if (!displayUndo) displayUndo = { name, mode: m.mode, scale: m.scale, transform: m.transform, vrr: vrrMode(m), pos: m.x + "x" + m.y };
+    if (!displayUndo) displayUndo = { name, mode: m.mode, scale: m.scale, transform: m.transform, vrr: vrrMode(m), pos: m.x + "x" + m.y,
+                                      bitdepth: String(Prefs.get("dsp_" + name.replace(/-/g, "_") + "_bitdepth", "")) };
     pendingKeys = Object.assign(pendingKeys || {}, { [what]: v });
     Quickshell.execDetached(["niri", "msg", "output", name].concat(a));
     displayPending = name; displayDeadline = Date.now() + 12000; displayTimer.restart(); monRefresh.restart();
@@ -124,11 +178,11 @@ Singleton {
       for (const w in pendingKeys) o[k + w] = pendingKeys[w];
       Prefs.setMany(o); NiriConf.apply();
     }
-    displayPending = ""; displayTimer.stop(); displayUndo = null; pendingKeys = ({}); primaryUndo = null;
+    displayPending = ""; displayTimer.stop(); displayUndo = null; pendingKeys = ({}); primaryUndo = null; customUndo = null; confirmOn = "";
   }
   function _restoreDisplay() {
     const u = displayUndo; if (!u) return;
-    for (const [w, v] of [["mode", u.mode], ["scale", u.scale], ["transform", u.transform], ["vrr", u.vrr], ["position", u.pos]]) {
+    for (const [w, v] of [["mode", u.mode], ["scale", u.scale], ["transform", u.transform], ["vrr", u.vrr], ["position", u.pos], ["bitdepth", u.bitdepth]]) {
       const a = _outArgs(u.name, w, v); if (a) Quickshell.execDetached(["niri", "msg", "output", u.name].concat(a));
     }
     displayUndo = null; pendingKeys = ({});
@@ -144,17 +198,27 @@ Singleton {
     displayPending = name; displayDeadline = Date.now() + 12000; displayTimer.restart(); monRefresh.restart();
   }
   function undoPrimary() { if (!primaryUndo) return; Prefs.setMany(primaryUndo); primaryUndo = null; NiriConf.apply() }
-  function revertDisplay() { _restoreDisplay(); displayPending = ""; displayTimer.stop(); monRefresh.restart(); undoPrimary() }
-  Timer { id: displayTimer; interval: 12500; onTriggered: { root.displayPending = ""; monRefresh.restart(); root._restoreDisplay(); root.undoPrimary() } }
+  // any other change that needs the Keep / Revert dialog (display modes of modules/screens): its own undo, run on Revert or timeout
+  property var customUndo: null
+  property string displaySel: ""   // the monitor selected on Settings -> Displays (modules read it for per-monitor rows)
+  property string confirmOn: ""   // output the Keep / Revert dialog must use (one that stays on); "" = the focused one
+  function confirmChange(what, undo, onOutput) { customUndo = undo; confirmOn = onOutput || ""; displayPending = what; displayDeadline = Date.now() + 12000; displayTimer.restart() }
+  function undoCustom() { const u = customUndo; customUndo = null; confirmOn = ""; if (u) u() }
+  function revertDisplay() { _restoreDisplay(); displayPending = ""; displayTimer.stop(); monRefresh.restart(); undoPrimary(); undoCustom() }
+  Timer { id: displayTimer; interval: 12500; onTriggered: { root.displayPending = ""; monRefresh.restart(); root._restoreDisplay(); root.undoPrimary(); root.undoCustom() } }
   Timer { id: monRefresh; interval: 1500; onTriggered: System.refresh() }
   // every palette family has its wallpaper folder ~/Pictures/Wallpapers/<family>/ (gruvbox, rose-pine, ...):
   // switching the palette puts a random wallpaper from it (if the folder has any), the picker shows them first
-  function family(id) { return ["gruvbox", "rose-pine", "kanagawa", "everforest", "tokyo-night", "adwaita"].find(f => (id || "").startsWith(f)) || "" }
-  readonly property string familyDir: family(currentPalette) ? walls + "/" + family(currentPalette) : ""
+  readonly property var ownFamilies: ["moonstone"]   // our own gem palettes: their default wallpapers are baked into LWTS
+  function family(id) { return ownFamilies.concat(["gruvbox", "rose-pine", "kanagawa", "everforest", "tokyo-night", "catppuccin", "adwaita"]).find(f => (id || "").startsWith(f)) || "" }
+  // the default wallpapers of an own family (a dark + a light pattern, themes/wallgen.py) live in ~/.local/share/lwts/wallpapers/<family>/; the older families keep their folder in Pictures
+  readonly property string familyDir: !family(currentPalette) ? "" : ownFamilies.includes(family(currentPalette)) ? home + "/.local/share/lwts/wallpapers/" + family(currentPalette) : walls + "/" + family(currentPalette)
   // dark <-> light pairs: picking a palette makes its pair the day / night themes, so the Mode switch and the
   // schedule (settings.lua dm:toggle, daynight.lua) stay inside the chosen family
-  readonly property var pairs: [["malachite-light", "malachite-dark"], ["sapphire-light", "sapphire-dark"], ["garnet-light", "garnet-dark"],
-                                ["amber-light", "amber-dark"], ["amethyst-light", "amethyst-dark"]]
+  readonly property var pairs: [["moonstone-light", "moonstone-dark"], ["gruvbox-light", "gruvbox-dark"], ["kanagawa-light", "kanagawa-dark"],
+                                ["catppuccin-latte", "catppuccin-mocha"], ["tokyo-night-day", "tokyo-night"], ["rose-pine-dawn", "rose-pine"],
+                                ["everforest-light", "everforest-dark"], ["one-light", "one-dark"], ["solarized-light", "solarized-dark"],
+                                ["github-light", "github-dark"], ["ayu-light", "ayu-dark"], ["flexoki-light", "flexoki-dark"]]
   // Picker option "dark and light separately": day_theme / night_theme are chosen on their own, pairs are not enforced
   readonly property bool split: Prefs.get("palette_split", false) === true
   function isDark(p) {

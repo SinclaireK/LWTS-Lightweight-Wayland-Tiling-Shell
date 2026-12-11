@@ -37,38 +37,38 @@ Scope {
         Rectangle {
           id: blurPlate
           anchors.centerIn: parent
-          width: Math.max(320, col.implicitWidth + 40); height: col.implicitHeight + 40
+          width: Math.max(Math.round(320 * Theme.geo), col.implicitWidth + Math.round(40 * Theme.geo)); height: col.implicitHeight + Math.round(40 * Theme.geo)
           radius: Theme.radius
-          color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Math.max(Theme.opacityL0, 0.9))
-          border.width: 1; border.color: Theme.line
+          color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opWindow)
+          border.width: 1; border.color: Theme.glassLine   // glass plate: frame as opaque as the fill (Theme.glassLine)
           ColumnLayout {
             id: col
-            anchors { fill: parent; margins: 20 }
-            spacing: 12
-            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: Prompt.title; color: Theme.text; font.family: Theme.font; font.pixelSize: 16 * Theme.scale; font.weight: Font.Medium }
+            anchors { fill: parent; margins: Math.round(20 * Theme.geo) }
+            spacing: Math.round(12 * Theme.geo)
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: Prompt.title; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle2; font.weight: Font.Medium }
             Repeater {   // list
               model: Prompt.items
               Rectangle {
                 required property string modelData
                 required property int index
-                Layout.fillWidth: true; height: 34; radius: Theme.radiusInner
+                Layout.fillWidth: true; height: Math.round(34 * Theme.geo); radius: Theme.radiusInner
                 color: Prompt.sel === index ? Theme.tint : "transparent"
-                Text { anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: 12 } text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: 14 * Theme.scale }
+                Text { anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: Math.round(12 * Theme.geo) } text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
                 MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: Prompt.sel = index; onClicked: Prompt.accept(index) }
               }
             }
             RowLayout {   // Yes / No
               visible: Prompt.items.length === 0
               Layout.alignment: Qt.AlignRight
-              spacing: 10
+              spacing: Math.round(10 * Theme.geo)
               Repeater {
                 model: ["No", "Yes"]
                 Rectangle {
                   required property string modelData
                   required property int index
-                  width: 90; height: 34; radius: Theme.radiusInner
+                  width: Math.round(90 * Theme.geo); height: Math.round(34 * Theme.geo); radius: Theme.radiusInner
                   color: Prompt.sel === index ? Theme.accent : Theme.fill
-                  Text { anchors.centerIn: parent; text: modelData; color: Prompt.sel === index ? Theme.accentInk : Theme.text; font.family: Theme.font; font.pixelSize: 14 * Theme.scale }
+                  Text { anchors.centerIn: parent; text: modelData; color: Prompt.sel === index ? Theme.accentInk : Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
                   MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: Prompt.sel = index; onClicked: Prompt.accept(index) }
                 }
               }

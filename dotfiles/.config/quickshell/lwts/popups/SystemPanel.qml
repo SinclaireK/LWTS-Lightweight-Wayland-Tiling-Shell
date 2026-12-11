@@ -16,7 +16,7 @@ FocusScope {
   signal pinChanged(bool v)
   property bool pinned: false   // Popups: while pinned the drop ignores click-away and mouse-leave
   readonly property bool keepOpen: pinned
-  implicitWidth: 360
+  implicitWidth: Math.round(360 * Theme.geo)
   implicitHeight: col.implicitHeight
   readonly property real dropWidth: implicitWidth + 24   // Popups: 12 px margin each side
   property string tab: "net"   // net | bt | power | stats | stats
@@ -37,9 +37,9 @@ FocusScope {
   ColumnLayout {
     id: col
     width: p.width
-    spacing: 6
+    spacing: Math.round(6 * Theme.geo)
     RowLayout {
-      Layout.fillWidth: true; spacing: 8
+      Layout.fillWidth: true; spacing: Math.round(8 * Theme.geo)
       UiSegmented { visible: p.tabs.length > 1; options: p.tabs; current: p.tab; onPicked: id => p.setTab(id) }
       UiCaption { visible: p.tabs.length < 2; text: "Network"; color: Theme.text }
       Item { Layout.fillWidth: true }

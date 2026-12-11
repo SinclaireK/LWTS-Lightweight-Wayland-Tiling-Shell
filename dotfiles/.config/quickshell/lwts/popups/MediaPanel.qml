@@ -12,7 +12,7 @@ import qs.widgets
 
 ColumnLayout {
   id: p
-  spacing: 8
+  spacing: Math.round(8 * Theme.geo)
   focus: true
   readonly property bool wantsKeys: true
   signal closeMe()
@@ -59,21 +59,21 @@ ColumnLayout {
 
   component Btn: UiIconButton {}   // the shared icon button (widgets/UiIconButton.qml)
 
-  UiCaption { visible: !p.player; text: "Nothing playing"; Layout.margins: 4 }
+  UiCaption { visible: !p.player; text: "Nothing playing"; Layout.margins: Math.round(4 * Theme.geo) }
 
   RowLayout {   // hero: where the track is, in dots; the player on the right (several = click / Tab switches)
     visible: !!p.player
-    Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 8
+    Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(8 * Theme.geo)
     UiNum { text: p.player ? p.fmt(p.player.position) : ""; size: Math.round(34 * Theme.scale) }
-    UiCaption { visible: !!p.player && p.player.lengthSupported && p.player.length > 0; text: "/ " + (p.player ? p.fmt(p.player.length) : ""); Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 6 }
+    UiCaption { visible: !!p.player && p.player.lengthSupported && p.player.length > 0; text: "/ " + (p.player ? p.fmt(p.player.length) : ""); Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: Math.round(6 * Theme.geo) }
     Item { Layout.fillWidth: true }
     MouseArea {
-      implicitWidth: who.implicitWidth + 16; implicitHeight: who.implicitHeight + 8; Layout.alignment: Qt.AlignTop
+      implicitWidth: who.implicitWidth + Math.round(16 * Theme.geo); implicitHeight: who.implicitHeight + Math.round(8 * Theme.geo); Layout.alignment: Qt.AlignTop
       enabled: p.players.length > 1; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
       onClicked: p.nextPlayer()
       Row {
-        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: 3; color: Theme.text; opacity: p.player && p.player.isPlaying ? 1 : 0.16 }
+        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Math.round(6 * Theme.geo)
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo); color: Theme.text; opacity: p.player && p.player.isPlaying ? 1 : 0.16 }
         UiCaption { id: who; text: p.player ? p.player.identity : ""; color: Theme.text }
         UiCaption { visible: p.players.length > 1; text: (p.players.indexOf(p.player) + 1) + "/" + p.players.length }
       }
@@ -90,20 +90,20 @@ ColumnLayout {
 
   RowLayout {   // what plays: cover, title, artist (mono caps)
     visible: !!p.player
-    Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 12
+    Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(12 * Theme.geo)
     Rectangle {
-      Layout.preferredWidth: 48; Layout.preferredHeight: 48
+      Layout.preferredWidth: Math.round(48 * Theme.geo); Layout.preferredHeight: Math.round(48 * Theme.geo)
       radius: Theme.radiusInner; color: "transparent"; border.width: 1; border.color: Theme.edge; clip: true
-      Icon { anchors.centerIn: parent; name: "music-note"; color: Theme.dim; visible: cover.status !== Image.Ready; font.pixelSize: 20 }
+      Icon { anchors.centerIn: parent; name: "music-note"; color: Theme.dim; visible: cover.status !== Image.Ready; font.pixelSize: Theme.tTitle }
       Image { id: cover; anchors.fill: parent; anchors.margins: 1; source: p.player ? p.player.trackArtUrl : ""
               fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(96, 96) }
       MouseArea { anchors.fill: parent; onWheel: w => p.vol(w.angleDelta.y > 0 ? 0.05 : -0.05) }
     }
     ColumnLayout {
-      Layout.fillWidth: true; spacing: 4
+      Layout.fillWidth: true; spacing: Math.round(4 * Theme.geo)
       Text { Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.text
              text: p.player ? (p.player.trackTitle || p.player.identity) : ""
-             font.family: Theme.font; font.pixelSize: Math.round(14 * Theme.scale) }
+             font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
       UiCaption { Layout.fillWidth: true; elide: Text.ElideRight; visible: text !== ""
                   text: p.player ? [p.player.trackArtist, p.player.trackAlbum].filter(x => x).join(" - ") : "" }
     }
@@ -111,7 +111,7 @@ ColumnLayout {
 
   RowLayout {   // controls
     visible: !!p.player
-    Layout.fillWidth: true; spacing: 4
+    Layout.fillWidth: true; spacing: Math.round(4 * Theme.geo)
     Btn { icon: "shuffle"; visible: p.player && p.player.shuffleSupported; on: p.player && p.player.shuffle
           onClicked: p.player.shuffle = !p.player.shuffle }
     Item { Layout.fillWidth: true }
@@ -127,9 +127,9 @@ ColumnLayout {
   UiDotLine { visible: p.hasVol; Layout.fillWidth: true; Layout.topMargin: 2 }
   RowLayout {   // the player's own volume, if it has one: key | track | percent (fixed columns, like Audio)
     visible: p.hasVol
-    Layout.fillWidth: true; Layout.leftMargin: 4; Layout.rightMargin: 4; spacing: 10
-    UiCaption { text: "Volume"; Layout.preferredWidth: 56 }
+    Layout.fillWidth: true; Layout.leftMargin: Math.round(4 * Theme.geo); Layout.rightMargin: Math.round(4 * Theme.geo); spacing: Math.round(10 * Theme.geo)
+    UiCaption { text: "Volume"; Layout.preferredWidth: Math.round(56 * Theme.geo) }
     Slider { Layout.fillWidth: true; value: p.volume; onMoved: v => p.setVol(v) }
-    UiCaption { text: Math.round(p.volume * 100) + "%"; color: Theme.text; Layout.preferredWidth: 34; horizontalAlignment: Text.AlignRight }
+    UiCaption { text: Math.round(p.volume * 100) + "%"; color: Theme.text; Layout.preferredWidth: Math.round(34 * Theme.geo); horizontalAlignment: Text.AlignRight }
   }
 }

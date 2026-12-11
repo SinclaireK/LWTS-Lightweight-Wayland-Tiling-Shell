@@ -49,7 +49,7 @@ var rules = [
   ["browser", /helium|firefox|chrom|brave|vivaldi|librewolf|zen-browser|epiphany|qutebrowser|webkit|msedge|opera/],
   ["terminal", /alacritty|kitty|foot|wezterm|konsole|xterm|tmux|screen|^(ba|z|fi)?sh$|fish|ssh|login|getty|agetty|nu$/],
   ["game", /steam|lutris|wine|proton|gamescope|heroic|dota|minecraft|bottles|retroarch|pcsx|ryujinx|yuzu|reaper|mangohud|gamemode|stalker|gamma|anomaly|xrengine/],
-  ["chat", /telegram|discord|signal|element|slack|thunderbird|vesktop|teams|zoom|skype|whatsapp|matrix|evolution|geary/],
+  ["chat", /telegram|discord|serein|signal|element|slack|thunderbird|vesktop|teams|zoom|skype|whatsapp|matrix|evolution|geary/],
   ["video", /^mpv|vlc|obs|ffmpeg|totem|celluloid|haruna|kdenlive|handbrake|youtube|vidcap/],
   ["music", /spotify|mpd|ncmpcpp|cmus|rhythmbox|lollypop|easyeffects|playerctl|amberol|deadbeef/],
   ["editor", /^(n?vim|vi|nano|emacs|micro|helix|hx|gedit|kate|geany|obsidian|typora|sublime|marktext)$/],

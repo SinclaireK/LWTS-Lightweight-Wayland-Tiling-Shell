@@ -32,59 +32,59 @@ Scope {
       Rectangle {
         id: blurPlate
         anchors.centerIn: parent
-        width: 380; height: col.implicitHeight + 32
+        width: Math.round(380 * Theme.geo); height: col.implicitHeight + Math.round(32 * Theme.geo)
         radius: Theme.radius
-        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Math.max(Theme.opacityL0, 0.92))
-        border.width: 1; border.color: Theme.line
+        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.opWindow)
+        border.width: 1; border.color: Theme.glassLine   // glass plate: frame as opaque as the fill (Theme.glassLine)
         ColumnLayout {
           id: col
-          anchors { fill: parent; margins: 16 }
-          spacing: 12
-          Text { text: "Authentication required"; color: Theme.text; font.family: Theme.font; font.pixelSize: 15 * Theme.scale; font.weight: Font.Medium }
-          Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: root.flow ? root.flow.message : ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: 14 * Theme.scale }
+          anchors { fill: parent; margins: Math.round(16 * Theme.geo) }
+          spacing: Math.round(12 * Theme.geo)
+          Text { text: "Authentication required"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle3; font.weight: Font.Medium }
+          Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: root.flow ? root.flow.message : ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
           Text {   // which account answers (when polkit offers several)
             visible: root.flow && root.flow.identities.length > 1
             text: root.flow && root.flow.selectedIdentity ? "as " + root.flow.selectedIdentity.displayName : ""
-            color: Theme.dim; font.family: Theme.font; font.pixelSize: 13 * Theme.scale
+            color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tBody
           }
           Rectangle {
-            Layout.fillWidth: true; height: 34; radius: Theme.radiusInner
+            Layout.fillWidth: true; height: Math.round(34 * Theme.geo); radius: Theme.radiusInner
             color: "transparent"   // Nothing: an outlined field
             border.width: root.flow && root.flow.supplementaryIsError ? 2 : field.activeFocus ? 2 : 1
             border.color: root.flow && root.flow.supplementaryIsError ? Theme.red : field.activeFocus ? Theme.ring : Theme.edge
             TextInput {
               id: field
-              anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+              anchors { fill: parent; leftMargin: Math.round(12 * Theme.geo); rightMargin: Math.round(12 * Theme.geo) }
               verticalAlignment: TextInput.AlignVCenter
               echoMode: root.flow && root.flow.responseVisible ? TextInput.Normal : TextInput.Password
               passwordCharacter: "•"
-              color: Theme.text; font.family: Theme.font; font.pixelSize: 15 * Theme.scale
+              color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle3
               enabled: root.flow && root.flow.isResponseRequired
               focus: true
               onVisibleChanged: if (visible) forceActiveFocus()
               Keys.onReturnPressed: { root.flow.submit(text); text = "" }
               Keys.onEnterPressed: { root.flow.submit(text); text = "" }
               Keys.onEscapePressed: root.flow.cancelAuthenticationRequest()
-              Text { visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: root.flow ? root.flow.inputPrompt : ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: 15 * Theme.scale }
+              Text { visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: root.flow ? root.flow.inputPrompt : ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
             }
           }
           Text {
             visible: text !== ""
             text: root.flow ? root.flow.supplementaryMessage : ""
             color: root.flow && root.flow.supplementaryIsError ? Theme.red : Theme.dim
-            font.family: Theme.font; font.pixelSize: 13 * Theme.scale
+            font.family: Theme.font; font.pixelSize: Theme.tBody
           }
           RowLayout {
             Layout.alignment: Qt.AlignRight
-            spacing: 10
+            spacing: Math.round(10 * Theme.geo)
             Rectangle {
-              width: 84; height: 30; radius: Theme.radiusCtl; color: "transparent"; border.width: 1; border.color: Theme.edge
-              Text { anchors.centerIn: parent; text: "Cancel"; color: Theme.text; font.family: Theme.font; font.pixelSize: 14 * Theme.scale }
+              width: Math.round(84 * Theme.geo); height: Math.round(30 * Theme.geo); radius: Theme.radiusCtl; color: "transparent"; border.width: 1; border.color: Theme.edge
+              Text { anchors.centerIn: parent; text: "Cancel"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.flow.cancelAuthenticationRequest() }
             }
             Rectangle {
-              width: 110; height: 30; radius: Theme.radiusCtl; color: Theme.accent
-              Text { anchors.centerIn: parent; text: "Authenticate"; color: Theme.accentInk; font.family: Theme.font; font.pixelSize: 14 * Theme.scale }
+              width: Math.round(110 * Theme.geo); height: Math.round(30 * Theme.geo); radius: Theme.radiusCtl; color: Theme.accent
+              Text { anchors.centerIn: parent; text: "Authenticate"; color: Theme.accentInk; font.family: Theme.font; font.pixelSize: Theme.tTitle3 }
               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.flow.submit(field.text); field.text = "" } }
             }
           }

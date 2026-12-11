@@ -1,4 +1,4 @@
-// One segment of a joined control (the selection is a sliding pill drawn by the owner under the row; hover = a light wash over it).
+// One segment of a joined control (the selection is a sliding pill drawn by the owner under the row; hover = a surface0 wash). Inter 340, 12 px.
 import QtQuick
 import qs.core
 
@@ -7,14 +7,14 @@ MouseArea {
   property string text
   property bool on: false
   property bool focusedChip: false
-  implicitWidth: label.implicitWidth + 18; implicitHeight: 24
+  implicitWidth: label.implicitWidth + Theme.sp8 * 2; implicitHeight: Theme.hSm - Theme.sp2 * 2
   cursorShape: Qt.PointingHandCursor
   hoverEnabled: true
-  Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.radiusCtl
-              color: !(g.containsMouse || g.focusedChip) ? "transparent" : g.on ? Qt.rgba(1, 1, 1, 0.12) : Theme.fillHover   // keys get the same wash
-              Behavior on color { ColorAnimation { duration: Motion.duration } } }
-  Text { id: label; anchors.centerIn: parent; text: g.text; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Math.round(11 * Theme.scale)
-         verticalAlignment: Text.AlignVCenter
-         color: g.on ? Theme.accentInk : Theme.text
-         Behavior on color { ColorAnimation { duration: Motion.duration * 1.5 } } }
+  Rectangle { anchors.fill: parent; radius: Math.max(0, Theme.radiusInner - Theme.sp2)
+              color: (g.containsMouse || g.focusedChip) && !g.on ? Theme.surface0 : "transparent"
+              Behavior on color { ColorAnimation { duration: Motion.fast } } }
+  Text { id: label; anchors.centerIn: parent; text: g.text; font.family: Theme.font; font.weight: Theme.wUi; font.variableAxes: Theme.ax(Theme.wUi); font.pixelSize: Theme.tCallout
+         color: g.on || g.containsMouse || g.focusedChip ? Theme.text : Theme.subtext0
+         Behavior on color { ColorAnimation { duration: Motion.fast } } }
+  UiRing { shown: g.focusedChip; r: Math.max(0, Theme.radiusInner - Theme.sp2) }
 }

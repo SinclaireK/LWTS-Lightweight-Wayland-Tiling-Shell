@@ -28,9 +28,11 @@ Row {
   // what is drawn: copied from the live state at once, or between fade-out and fade-in
   property string kind; property bool level; property bool off; property string icon; property string label; property string next
   function apply() { const n = now(); kind = n.kind; level = n.level; off = n.off; icon = n.icon; label = n.label; next = n.next }
-  Component.onCompleted: apply()
+  Component.onCompleted: { apply(); measure() }
   onKeyChanged: {
-    if (!OsdState.shown || Motion.duration === 0) { swap.stop(); opacity = 1; apply() }
+    // layout -> layout (EN -> RU) and workspace -> workspace swap at once: the fade-out / fade-in read as a flicker (user 2026-11-26)
+    const k = now().kind, same = k === kind && (k === "layout" || k === "workspace" || k === "caps");   // caps on <-> off too
+    if (!OsdState.shown || Motion.duration === 0 || same) { swap.stop(); opacity = 1; apply() }
     else swap.restart()
   }
   readonly property string liveIcon: Audio.icon
@@ -42,33 +44,59 @@ Row {
     NumberAnimation { target: c; property: "opacity"; to: 1; duration: Motion.duration; easing.type: Motion.type; easing.bezierCurve: Motion.curve }
   }
 
-  readonly property real value: kind === "brightness" ? OsdState.brightness : kind === "micvol" ? Audio.micVolume : Math.min(1, Audio.volume / (Prefs.get("audio_overdrive", false) ? 1.5 : 1))
-  spacing: 8
+  readonly property real value: kind === "brightness" ? OsdState.brightness : kind === "micvol" ? Audio.micVolume : Math.min(1, Audio.volume / Audio.maxVolume)
+  spacing: Math.round(8 * Theme.geo)
   height: Prefs.barHeight
 
+  TextMetrics { id: tm; font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.barPx - 2 }
+  property real keyTextW: 0   // measured imperatively (a binding that sets tm.text loops)
+  function measure() { let m = 0; for (const t of Compositor.layoutNames.concat(["Caps Lock off", "Caps Lock on"])) { tm.text = t; m = Math.max(m, tm.advanceWidth) } keyTextW = Math.ceil(m) }
+  Connections { target: Compositor; function onLayoutNamesChanged() { c.measure() } }
+  readonly property real keyW: keyTextW + Theme.barPx + 8 + 2   // icon + spacing + the widest text
   component Label: Text {
     anchors.verticalCenter: parent.verticalCenter
     font.family: Theme.label; font.capitalization: Font.AllUppercase; font.pixelSize: Theme.barPx - 2   // Nothing: mono caps
     color: c.off ? Theme.red : Theme.text
   }
 
-  Icon { anchors.verticalCenter: parent.verticalCenter; fill: true; color: c.off ? Theme.red : Theme.text; name: c.icon }
+  Icon { visible: c.kind !== "workspace"; anchors.verticalCenter: parent.verticalCenter; fill: true; color: c.off ? Theme.red : Theme.text; name: c.icon }
+  Row {   // workspace switch (user 2026-11-26): rings for the workspaces, the active one stretches into a pill; even gaps,
+          // the stretch eases (the old pill shrinks while the new one grows: the motion reads as a move without uneven spacing)
+    id: wsRow
+    visible: c.kind === "workspace"
+    anchors.verticalCenter: parent.verticalCenter
+    spacing: Math.round(7 * Theme.geo)
+    readonly property var wss: Compositor.workspacesOn(Compositor.focusedOutput)
+    Repeater {
+      model: wsRow.wss.length
+      Rectangle {
+        required property int index
+        readonly property bool on: !!wsRow.wss[index] && wsRow.wss[index].active
+        anchors.verticalCenter: parent.verticalCenter
+        width: on ? Math.round(18 * Theme.geo) : Math.round(6 * Theme.geo); height: Math.round(6 * Theme.geo); radius: Math.round(3 * Theme.geo)
+        color: on ? Theme.text : "transparent"
+        border.width: on ? 0 : 1; border.color: Qt.rgba(Theme.dim.r, Theme.dim.g, Theme.dim.b, 0.8)
+        Behavior on width { NumberAnimation { duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.dropCurve } }
+        Behavior on color { ColorAnimation { duration: Motion.fast } }
+      }
+    }
+  }
   DotMeter {   // Nothing style: 20 dots instead of the 120px track; the live value, no fade while the volume moves
     visible: c.level
     anchors.verticalCenter: parent.verticalCenter
     value: Math.max(0, Math.min(1, c.value))
-    hot: c.kind === "volume" && Prefs.get("audio_overdrive", false) ? 1 / 1.5 : 2   // overdrive: dots past 100% volume turn to the accent
+    hot: c.kind === "volume" && Prefs.get("audio_overdrive", false) ? 1 / Audio.maxVolume : 2   // overdrive: dots past 100% volume turn to the accent
   }
   UiNum {   // dot-matrix level number
-    visible: c.level; width: 30
+    visible: c.level; width: Math.round(30 * Theme.geo)
     anchors.verticalCenter: parent.verticalCenter
     horizontalAlignment: Text.AlignRight
-    font.pixelSize: Math.round(Theme.barPx * 1.3)
-    text: Math.round((c.kind === "brightness" ? OsdState.brightness : c.kind === "micvol" ? Audio.micVolume : Audio.volume) * 100)
+    size: Math.round(Theme.barPx * 1.3)
+    text: (c.kind === "volume" ? Audio.pct(Audio.volume) : Math.round((c.kind === "brightness" ? OsdState.brightness : Audio.micVolume) * 100))
   }
-  Label { visible: !c.level; text: c.label }
-  Label {   // layout: what comes next
-    visible: c.next !== ""
+  Label { visible: !c.level && c.kind !== "workspace"; text: c.label }
+  Label {   // layout: what comes next (off: the OSD is one fixed narrow width now, user 2026-11-26)
+    visible: false && c.next !== ""
     text: "⇄ " + c.next; color: Theme.dim; font.pixelSize: Theme.barPx - 3; font.weight: Font.Normal
   }
 }

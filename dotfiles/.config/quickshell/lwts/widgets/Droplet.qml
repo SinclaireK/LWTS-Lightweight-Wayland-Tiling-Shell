@@ -10,13 +10,13 @@ import qs.core
 Item {
   id: drop
   default property alias content: inner.data
-  property real fullWidth: 400
+  property real fullWidth: Math.round(400 * Theme.geo)
   property real contentWidth: fullWidth   // the target width when fullWidth itself is animated: the content never reflows per frame
   // a new content width while open (quick settings <-> settings): the new content fades up instead of reflowing
   property real swapIn: 1
   onContentWidthChanged: if (settled) swapFade.restart()
   NumberAnimation { id: swapFade; target: drop; property: "swapIn"; from: 0; to: 1; duration: Motion.off ? 0 : 340 }   // linear driver, eased below
-  property real fullHeight: 200
+  property real fullHeight: Math.round(200 * Theme.geo)
   property bool flip: false
   property bool plate: false         // no bar to flow from: a plain rounded plate (launcher on another monitor)
   property real p: 0                 // spring 0..1 (overshoots a little)
@@ -38,8 +38,11 @@ Item {
   readonly property real fl: flushLeft || plate ? 0 : f
   readonly property real fr: flushRight || plate ? 0 : f
   readonly property real r: Theme.radius          // bottom corners
-  readonly property real w: fullWidth * (0.6 + 0.4 * p)
-  readonly property real h: Math.max(0, fullHeight * p)
+  property bool growWidth: true      // false = full width at once, only the height flows out of the bar (Spotlight in the bar, user 2026-11-26)
+  // whole pixels: a fractional edge left a half-covered pixel row where the blur region (whole pixels) showed un-dimmed glass
+  // = the thin coloured line along the top / bottom of plates (user 2026-12-01)
+  readonly property real w: Math.round(fullWidth * (growWidth ? 0.6 + 0.4 * p : 1))
+  readonly property real h: Math.round(Math.max(0, fullHeight * p))
   // glass: the bar's blur region takes the body (not the fillets) with these corners
   readonly property Item body: bodyBox
   readonly property real rTop: plate || flip ? r : 0
@@ -78,11 +81,11 @@ Item {
     }
   }
 
-  Rectangle { visible: drop.plate; anchors.fill: parent; radius: drop.r; color: drop.fill; border.width: 1; border.color: Theme.line }
+  Rectangle { visible: drop.plate; anchors.fill: parent; radius: drop.r; color: drop.fill; border.width: 1; border.color: Theme.glassLine }   // glass plate frame (Theme.glassLine)
 
   property real contentIn: (!closeAnim.running && drop.p > 0.35) ? 1 : 0   // the content fades in once the plate is mostly out
   Behavior on contentIn { NumberAnimation { duration: Motion.fit(Motion.normal); easing.type: Motion.type; easing.bezierCurve: Motion.fadeCurve } }
-  readonly property real fxPad: 28   // room outside the drop (away from the bar, and to the sides)
+  readonly property real fxPad: Math.round(28 * Theme.geo)   // room outside the drop (away from the bar, and to the sides)
   Item {   // the plate only (the content does not move, it fades)
     id: fx
     x: -drop.fxPad; y: drop.flip ? -drop.fxPad : 0
