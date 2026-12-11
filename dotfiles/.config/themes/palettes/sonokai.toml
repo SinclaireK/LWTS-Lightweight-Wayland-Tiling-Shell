@@ -1,0 +1,33 @@
+# LWTS palette Sonokai (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Sonokai"
+mode = "dark"
+
+background = "#2c2e34"
+foreground = "#e2e2e3"
+accent = "#76cce0"
+tertiary = "#b39df3"
+selection = "#3b3e48"
+
+ansi = ["#181a1c", "#fc5d7c", "#9ed072", "#e7c664", "#76cce0", "#b39df3", "#f39660", "#e2e2e3"]
+ansi_bright = ["#7f8490", "#fc5d7c", "#9ed072", "#e7c664", "#76cce0", "#b39df3", "#f39660", "#e2e2e3"]
+
+[roles]
+crust = "#1d1e22"
+mantle = "#25272c"
+mantle_hi = "#313339"
+base = "#2c2e34"
+surface0 = "#35373d"
+surface1 = "#3c3e44"
+surface2 = "#424449"
+overlay0 = "#494b50"
+overlay1 = "#5f6065"
+overlay2 = "#7a7b7f"
+subtext0 = "#97989b"
+subtext1 = "#b9b9bc"
+text_body = "#cfd0d1"
+text = "#e2e2e3"
+accent = "#76cce0"
+accent_fg = "#1d1e22"
+success = "#9ed072"
+warning = "#e7c664"
+error = "#fc5d7c"

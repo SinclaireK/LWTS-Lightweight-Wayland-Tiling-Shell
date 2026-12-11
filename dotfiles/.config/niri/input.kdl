@@ -1,0 +1,6 @@
+// ---- keyboard layout per window; focus-follows-mouse lives in focus.kdl (LWTS float mode switches it); the rest of input is generated in lwts.kdl ----
+input {
+    keyboard {
+        track-layout "window"
+    }
+}

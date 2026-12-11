@@ -1,0 +1,33 @@
+# LWTS palette Moonfly (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Moonfly"
+mode = "dark"
+
+background = "#080808"
+foreground = "#bdbdbd"
+accent = "#80a0ff"
+tertiary = "#cf87e8"
+selection = "#323437"
+
+ansi = ["#323437", "#ff5454", "#8cc85f", "#e3c78a", "#80a0ff", "#cf87e8", "#79dac8", "#c6c6c6"]
+ansi_bright = ["#949494", "#ff5189", "#36c692", "#bfbf97", "#74b2ff", "#ae81ff", "#85dc85", "#e4e4e4"]
+
+[roles]
+crust = "#050505"
+mantle = "#070707"
+mantle_hi = "#0d0d0d"
+base = "#080808"
+surface0 = "#111111"
+surface1 = "#181818"
+surface2 = "#1e1e1e"
+overlay0 = "#252525"
+overlay1 = "#3b3b3b"
+overlay2 = "#565656"
+subtext0 = "#7a7a7a"
+subtext1 = "#989898"
+text_body = "#acacac"
+text = "#bdbdbd"
+accent = "#80a0ff"
+accent_fg = "#050505"
+success = "#8cc85f"
+warning = "#e3c78a"
+error = "#ff5454"

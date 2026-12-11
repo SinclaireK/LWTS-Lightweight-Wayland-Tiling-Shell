@@ -1,0 +1,12 @@
+// Manual overrides that must beat LWTS. Included AFTER lwts.kdl (generated from Settings), so anything written here wins.
+// niri merge rules: a single option here replaces the same option from LWTS; input touchpad / mouse / trackpoint sections
+// are replaced WHOLE (write the full block); window-rule / output entries add up. Example:  layout { gaps 4 }
+// LWTS Settings keeps showing its own value for anything overridden here. Delete a line to give control back to LWTS.
+
+// Telegram media viewer: the global blur rule (lwts.kdl) blurs the video frame and offsets it (blurred copy on top, sharp frame shifted down). No blur for this window only.
+window-rule {
+    match app-id=r#"^org\.telegram\.desktop$"# title=r#"^Media viewer$"#
+    background-effect {
+        blur false
+    }
+}

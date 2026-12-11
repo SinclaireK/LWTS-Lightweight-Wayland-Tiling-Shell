@@ -29,7 +29,7 @@ local MODES = { manual = true, sun = true, time = true }
 local DEFAULTS = {
   nightlight_mode = "manual", nightlight_night = "21:00", nightlight_day = "07:00", nightlight_temp = 4000,
   darkmode_mode = "manual", darkmode_night = "20:00", darkmode_day = "07:00",
-  day_theme = "garnet-light", night_theme = "garnet-dark",
+  day_theme = "moonstone-light", night_theme = "moonstone-dark",
   -- optional per period ("" = keep): wallpaper file name in ~/Pictures/Wallpapers, recolor off|soft|full
   day_wallpaper = "", night_wallpaper = "", day_recolor = "", night_recolor = "",
   latitude = 49.99, longitude = 36.23,  -- Kharkiv

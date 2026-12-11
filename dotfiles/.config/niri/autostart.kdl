@@ -1,0 +1,12 @@
+// ---- startup ----
+// The shell (bar, launcher, lock, wallpaper, polkit agent, notifications, clipboard history, idle) is ONE process.
+spawn-at-startup "awww-daemon"
+
+spawn-at-startup "awww-daemon" "--namespace" "backdrop"   // overview backdrop (themes/backdrop.py)
+
+spawn-at-startup "lwts-qs"   // = qs -c lwts without THP and with 2 malloc arenas (RAM diet 2026-12-08: 630 -> ~240 MB)
+
+spawn-at-startup "wl-clip-persist" "--clipboard" "regular" "-e" "-f" "(?i)^(?!(?:image|audio|video|font|model)/|application/x-gtk).+"
+
+// Helium: the first window after login took ~2.5 s (cold disk cache, mostly the 300 MB binary). Read it into the page cache in the background, idle priority.
+spawn-sh-at-startup "sleep 20; cd /opt/helium-browser-bin && find . -type f ! -name chromedriver -print0 | nice -n 19 ionice -c3 xargs -0 cat > /dev/null 2>&1; find ~/.config/net.imput.helium -type f -size -60M ! -path '*/Service Worker/*' ! -path '*/Crash Reports/*' -print0 | nice -n 19 ionice -c3 xargs -0 cat > /dev/null 2>&1"

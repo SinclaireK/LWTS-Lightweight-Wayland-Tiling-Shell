@@ -1,0 +1,55 @@
+# LWTS auto-sort. Files in the ROOT of a watched folder go to a subfolder by the first matching rule.
+# No match = the file stays. Edit here or in Settings > Auto-sort.
+# Rule fields (all that are given must match): name = globs (* ?), ext = extensions, min_mb / max_mb, nexus = true (Nexus Mods archive names).
+enabled = true
+settle_ms = 3000
+
+[[root]]
+path = "~/Downloads"
+on = true
+
+[[root]]
+path = "~/Pictures"
+on = true
+
+[[root]]
+path = "~/Documents"
+on = true
+
+[[rule]]
+root = "Downloads"
+to = "3D Print"
+ext = ["gcode"]
+
+[[rule]]
+root = "Downloads"
+to = "FO4"
+ext = ["zip", "7z", "rar"]
+nexus = true
+
+[[rule]]
+root = "Downloads"
+to = "Software"
+ext = ["exe", "msi", "deb", "appimage", "apk", "rpm", "flatpakref"]
+
+[[rule]]
+root = "Downloads"
+to = "Study"
+name = ["лб*", "пз*", "лр*", "мк*", "кр*"]
+ext = ["pdf", "docx", "doc"]
+
+[[rule]]
+root = "Downloads"
+to = "Videos"
+ext = ["mp4", "mov", "mkv", "webm", "avi"]
+
+[[rule]]
+root = "Downloads"
+to = "Images"
+ext = ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
+
+[[rule]]
+root = "Pictures"
+to = "Photos"
+name = ["photo_*"]
+ext = ["jpg", "jpeg"]

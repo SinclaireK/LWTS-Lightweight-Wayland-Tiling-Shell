@@ -1,0 +1,33 @@
+# LWTS palette Iceberg (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Iceberg"
+mode = "dark"
+
+background = "#161821"
+foreground = "#c6c8d1"
+accent = "#84a0c6"
+tertiary = "#a093c7"
+selection = "#272c42"
+
+ansi = ["#1e2132", "#e27878", "#b4be82", "#e2a478", "#84a0c6", "#a093c7", "#89b8c2", "#c6c8d1"]
+ansi_bright = ["#6b7089", "#e98989", "#c0ca8e", "#e9b189", "#91acd1", "#ada0d3", "#95c4ce", "#d2d4de"]
+
+[roles]
+crust = "#0e1015"
+mantle = "#13141c"
+mantle_hi = "#1b1d26"
+base = "#161821"
+surface0 = "#1f212a"
+surface1 = "#262831"
+surface2 = "#2b2d36"
+overlay0 = "#32343d"
+overlay1 = "#474952"
+overlay2 = "#62646d"
+subtext0 = "#81838c"
+subtext1 = "#a0a2ab"
+text_body = "#b5b7c0"
+text = "#c6c8d1"
+accent = "#84a0c6"
+accent_fg = "#0e1015"
+success = "#b4be82"
+warning = "#e2a478"
+error = "#e27878"

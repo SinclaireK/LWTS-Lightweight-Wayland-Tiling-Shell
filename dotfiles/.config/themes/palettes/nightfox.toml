@@ -1,0 +1,33 @@
+# LWTS palette Nightfox (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Nightfox"
+mode = "dark"
+
+background = "#192330"
+foreground = "#cdcecf"
+accent = "#719cd6"
+tertiary = "#9d79d6"
+selection = "#2b3b51"
+
+ansi = ["#393b44", "#c94f6d", "#81b29a", "#dbc074", "#719cd6", "#9d79d6", "#63cdcf", "#dfdfe0"]
+ansi_bright = ["#475072", "#d16983", "#8ebaa4", "#e0c989", "#86abdc", "#baa1e2", "#7ad4d6", "#e4e4e5"]
+
+[roles]
+crust = "#10171f"
+mantle = "#151e29"
+mantle_hi = "#1e2835"
+base = "#192330"
+surface0 = "#222c38"
+surface1 = "#29323e"
+surface2 = "#2f3843"
+overlay0 = "#363e49"
+overlay1 = "#4b535d"
+overlay2 = "#666d74"
+subtext0 = "#878b91"
+subtext1 = "#a6a9ad"
+text_body = "#bbbdbf"
+text = "#cdcecf"
+accent = "#719cd6"
+accent_fg = "#10171f"
+success = "#81b29a"
+warning = "#dbc074"
+error = "#c94f6d"

@@ -1,0 +1,41 @@
+// niri-lwts fork only (branch float-core in ~/.local/src/ref/urayde-niri). NOT included by default:
+// stock niri and older fork builds do not know these nodes and would report a config error.
+// Enable (only while the fork build runs): add  include "fork.kdl"  to config-lwts.kdl.
+
+layout {
+    // the title bar itself (on/skin/colours) is written by the shell into lwts.kdl; this is the fallback when it is not
+    titlebar {
+        on
+    }
+}
+
+// games and launchers: never a title bar, even when floating
+window-rule {
+    match app-id=r#"^steam_app_.*"#
+    titlebar false
+}
+window-rule {
+    match app-id=r#"^gamescope"#
+    titlebar false
+}
+
+// floating windows get niri's own border (rounded like the tiles, around the tile with its bar): this beats the rule
+// in rules.kdl that switched it off while the shell drew the frame (float_bars = "shell"). Included last, so it wins.
+window-rule {
+    match is-floating=true
+    border {
+        on
+    }
+}
+
+// Telegram draws its own bar with working buttons: no compositor bar on top of it
+window-rule {
+    match app-id=r#"^org\.telegram\.desktop$"#
+    titlebar false
+}
+
+// windows of the LWTS shell itself (Settings, Clips, ...) have their own QML header (drag, minimize, maximize, close)
+window-rule {
+    match app-id=r#"^org\.quickshell$"#
+    titlebar false
+}

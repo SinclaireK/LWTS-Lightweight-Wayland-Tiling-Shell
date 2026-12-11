@@ -1,0 +1,33 @@
+# LWTS palette Monokai (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Monokai"
+mode = "dark"
+
+background = "#272822"
+foreground = "#f8f8f2"
+accent = "#f92672"
+tertiary = "#a6e22e"
+selection = "#49483e"
+
+ansi = ["#3e3d32", "#f92672", "#a6e22e", "#e6db74", "#66d9ef", "#ae81ff", "#a1efe4", "#f8f8f2"]
+ansi_bright = ["#75715e", "#ff669d", "#beed5f", "#f0e68c", "#8de4f5", "#c6a6ff", "#b8f4ec", "#f9f8f5"]
+
+[roles]
+crust = "#191a16"
+mantle = "#21221d"
+mantle_hi = "#2d2e28"
+base = "#272822"
+surface0 = "#31322c"
+surface1 = "#3a3b35"
+surface2 = "#40413b"
+overlay0 = "#484943"
+overlay1 = "#62625c"
+overlay2 = "#81817b"
+subtext0 = "#9a9a94"
+subtext1 = "#c4c5bf"
+text_body = "#e0e1db"
+text = "#f8f8f2"
+accent = "#f92672"
+accent_fg = "#191a16"
+success = "#a6e22e"
+warning = "#e6db74"
+error = "#f92672"

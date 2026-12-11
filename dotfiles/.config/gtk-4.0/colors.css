@@ -1,24 +1,87 @@
-@define-color accent_color #ef7179;
-@define-color accent_fg_color #0f0808;
-@define-color accent_bg_color #ef7179;
-@define-color window_bg_color #0b0606;
-@define-color window_fg_color #eee5e5;
-@define-color headerbar_bg_color #0b0606;
-@define-color headerbar_fg_color #eee5e5;
-@define-color headerbar_backdrop_color @headerbar_bg_color;
-@define-color popover_bg_color #211a1a;
-@define-color popover_fg_color #eee5e5;
-@define-color view_bg_color #0f0808;
-@define-color view_fg_color #eee5e5;
-@define-color card_bg_color #211a1a;
-@define-color card_fg_color #eee5e5;
-@define-color dialog_bg_color #211a1a;
-@define-color sidebar_bg_color transparent;
-@define-color sidebar_fg_color @window_fg_color;
-@define-color sidebar_border_color transparent;
-@define-color sidebar_backdrop_color transparent;
-.sidebar-pane { background-color: rgba(11, 6, 6, 0.88); }
-.navigation-sidebar, placessidebar, .sidebar-pane scrolledwindow { background-color: transparent; }
-window.view, window.view:backdrop, window.background.view { background-color: transparent; }
-.sidebar-pane headerbar, .sidebar-pane toolbarview, .sidebar-pane .top-bar, .sidebar-pane .toolbar { background-color: transparent; box-shadow: none; }
-.content-pane, .content-pane headerbar, .content-pane .view, .content-pane listview, .content-pane gridview, .content-pane columnview, .content-pane scrolledwindow { background-color: #0f0808; }
+/* Rendered by ~/.config/themes/render.lua from templates/gtk-colors.css into gtk-4.0/colors.css and gtk-3.0/colors.css: edit the template.
+   Palette: Moonstone Dark (dark). libadwaita + adw-gtk3 named colours mapped to the LWTS ramp (core/Theme.qml), not Material roles. */
+
+/* LWTS ramp */
+@define-color lw_crust #080808;
+@define-color lw_mantle #161615;
+@define-color lw_base #10100f;
+@define-color lw_surface0 #1b1b1a;
+@define-color lw_surface1 #252523;
+@define-color lw_surface2 #2b2b28;
+@define-color lw_overlay0 #333330;
+@define-color lw_overlay1 #4e4e4a;
+@define-color lw_overlay2 #6b6b66;
+@define-color lw_subtext0 #878680;
+@define-color lw_subtext1 #b8b7b0;
+@define-color lw_body #d9d8d2;
+@define-color lw_text #f1f0ec;
+@define-color lw_mark #d71921;
+@define-color lw_mark_fg #f1f0ec;
+@define-color lw_ok #4e9a6f;
+@define-color lw_warn #b88b3b;
+@define-color lw_err #c45454;
+
+/* derived like Theme.qml: line / edge / fill / hover / tint / ring (alpha of text) */
+@define-color lw_line alpha(@lw_text, 0.12);
+@define-color lw_edge alpha(@lw_text, 0.24);
+@define-color lw_fill alpha(@lw_text, 0.07);
+@define-color lw_hover alpha(@lw_text, 0.12);
+@define-color lw_tint alpha(@lw_text, 0.14);
+@define-color lw_ring alpha(@lw_text, 0.45);
+
+/* accent = monochrome "on" (Theme.accent = text); the palette accent is only lw_mark */
+@define-color accent_color @lw_text;
+@define-color accent_bg_color @lw_text;
+@define-color accent_fg_color @lw_base;
+
+@define-color destructive_color @lw_err;
+@define-color destructive_bg_color @lw_err;
+@define-color destructive_fg_color @lw_crust;
+@define-color success_color @lw_ok;
+@define-color success_bg_color @lw_ok;
+@define-color success_fg_color @lw_crust;
+@define-color warning_color @lw_warn;
+@define-color warning_bg_color @lw_warn;
+@define-color warning_fg_color @lw_crust;
+@define-color error_color @lw_err;
+@define-color error_bg_color @lw_err;
+@define-color error_fg_color @lw_crust;
+
+/* one field: window, view and headerbar share the base; panes split by 1px lines */
+@define-color window_bg_color @lw_base;
+@define-color window_fg_color @lw_body;
+@define-color view_bg_color @lw_base;
+@define-color view_fg_color @lw_body;
+@define-color headerbar_bg_color @lw_base;
+@define-color headerbar_fg_color @lw_text;
+@define-color headerbar_border_color @lw_line;
+@define-color headerbar_backdrop_color @lw_base;
+@define-color headerbar_shade_color @lw_line;
+@define-color headerbar_darker_shade_color @lw_edge;
+
+@define-color sidebar_bg_color @lw_mantle;
+@define-color sidebar_fg_color @lw_body;
+@define-color sidebar_backdrop_color @lw_mantle;
+@define-color sidebar_border_color @lw_line;
+@define-color sidebar_shade_color @lw_line;
+@define-color secondary_sidebar_bg_color @lw_base;
+@define-color secondary_sidebar_fg_color @lw_body;
+@define-color secondary_sidebar_backdrop_color @lw_base;
+@define-color secondary_sidebar_border_color @lw_line;
+@define-color secondary_sidebar_shade_color @lw_line;
+
+/* raised things step up the ramp */
+@define-color card_bg_color @lw_surface0;
+@define-color card_fg_color @lw_body;
+@define-color card_shade_color @lw_line;
+@define-color thumbnail_bg_color @lw_surface0;
+@define-color thumbnail_fg_color @lw_body;
+@define-color popover_bg_color @lw_mantle;
+@define-color popover_fg_color @lw_body;
+@define-color popover_shade_color @lw_line;
+@define-color dialog_bg_color @lw_mantle;
+@define-color dialog_fg_color @lw_body;
+
+@define-color shade_color alpha(@lw_crust, 0.36);
+@define-color scrollbar_outline_color transparent;
+@define-color borders @lw_line;

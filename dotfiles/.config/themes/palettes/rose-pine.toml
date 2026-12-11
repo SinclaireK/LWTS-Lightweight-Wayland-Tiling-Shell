@@ -1,0 +1,33 @@
+# LWTS palette Rosé Pine (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Rosé Pine"
+mode = "dark"
+
+background = "#191724"
+foreground = "#e0def4"
+accent = "#c4a7e7"
+tertiary = "#ebbcba"
+selection = "#403d52"
+
+ansi = ["#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4"]
+ansi_bright = ["#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4"]
+
+[roles]
+crust = "#100f17"
+mantle = "#15141f"
+mantle_hi = "#1f1d2a"
+base = "#191724"
+surface0 = "#23212e"
+surface1 = "#2b2937"
+surface2 = "#312f3d"
+overlay0 = "#393745"
+overlay1 = "#514f5e"
+overlay2 = "#6f6d7d"
+subtext0 = "#868496"
+subtext1 = "#afadc1"
+text_body = "#cac8dd"
+text = "#e0def4"
+accent = "#c4a7e7"
+accent_fg = "#100f17"
+success = "#9ccfd8"
+warning = "#f6c177"
+error = "#eb6f92"

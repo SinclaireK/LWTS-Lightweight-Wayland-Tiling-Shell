@@ -1,0 +1,33 @@
+# LWTS palette One Light (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "One Light"
+mode = "light"
+
+background = "#fafafa"
+foreground = "#383a42"
+accent = "#4078f2"
+tertiary = "#a626a4"
+selection = "#e5e5e6"
+
+ansi = ["#383a42", "#e45649", "#50a14f", "#c18401", "#4078f2", "#a626a4", "#0184bc", "#a0a1a7"]
+ansi_bright = ["#4f525e", "#e45649", "#50a14f", "#c18401", "#4078f2", "#a626a4", "#0184bc", "#fafafa"]
+
+[roles]
+crust = "#e7e7e8"
+mantle = "#f2f2f3"
+mantle_hi = "#eeeeef"
+base = "#fafafa"
+surface0 = "#fdfdfd"
+surface1 = "#eceded"
+surface2 = "#e3e3e4"
+overlay0 = "#cfd0d2"
+overlay1 = "#b0b1b4"
+overlay2 = "#8f9095"
+subtext0 = "#707277"
+subtext1 = "#57595f"
+text_body = "#46484f"
+text = "#383a42"
+accent = "#4078f2"
+accent_fg = "#000000"
+success = "#50a14f"
+warning = "#c18401"
+error = "#e45649"

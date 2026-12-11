@@ -1,0 +1,33 @@
+# LWTS palette Gruvbox Material (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Gruvbox Material"
+mode = "dark"
+
+background = "#282828"
+foreground = "#d4be98"
+accent = "#d8a657"
+tertiary = "#89b482"
+selection = "#45403d"
+
+ansi = ["#3c3836", "#ea6962", "#a9b665", "#d8a657", "#7daea3", "#d3869b", "#89b482", "#d4be98"]
+ansi_bright = ["#7c6f64", "#ea6962", "#a9b665", "#d8a657", "#7daea3", "#d3869b", "#89b482", "#ddc7a1"]
+
+[roles]
+crust = "#1a1a1a"
+mantle = "#222222"
+mantle_hi = "#2d2d2b"
+base = "#282828"
+surface0 = "#31302e"
+surface1 = "#373632"
+surface2 = "#3d3a35"
+overlay0 = "#44403a"
+overlay1 = "#585247"
+overlay2 = "#726958"
+subtext0 = "#9f9075"
+subtext1 = "#b7a485"
+text_body = "#c7b28f"
+text = "#d4be98"
+accent = "#d8a657"
+accent_fg = "#1a1a1a"
+success = "#a9b665"
+warning = "#d8a657"
+error = "#ea6962"

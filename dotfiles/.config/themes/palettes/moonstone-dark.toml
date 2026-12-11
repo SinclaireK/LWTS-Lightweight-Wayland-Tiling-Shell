@@ -1,0 +1,33 @@
+# Moonstone dark (2026-12-09): the spec Neutral dark palette under the old Moonstone name (user ordered it); original in backup/files/themes/palettes/moonstone-dark.toml.before-redesign: hex from ai/design/style-sheet.html [data-palette=neutral][data-theme=dark]; the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Moonstone Dark"
+mode = "dark"
+
+background = "#10100f"
+foreground = "#f1f0ec"
+accent = "#d71921"
+tertiary = "#b8b7b0"
+selection = "#252523"
+
+ansi = ["#252523", "#c45454", "#4e9a6f", "#b88b3b", "#6f8fbf", "#878680", "#6b6b66", "#b8b7b0"]
+ansi_bright = ["#585855", "#cf7b7a", "#77b08e", "#c6a467", "#90a7ca", "#a2a09b", "#8c8c88", "#c6c5bf"]
+
+[roles]
+crust = "#080808"
+mantle = "#161615"
+mantle_hi = "#191918"
+base = "#10100f"
+surface0 = "#1b1b1a"
+surface1 = "#252523"
+surface2 = "#2b2b28"
+overlay0 = "#333330"
+overlay1 = "#4e4e4a"
+overlay2 = "#6b6b66"
+subtext0 = "#878680"
+subtext1 = "#b8b7b0"
+text_body = "#d9d8d2"
+text = "#f1f0ec"
+accent = "#d71921"
+accent_fg = "#f1f0ec"
+success = "#4e9a6f"
+warning = "#b88b3b"
+error = "#c45454"

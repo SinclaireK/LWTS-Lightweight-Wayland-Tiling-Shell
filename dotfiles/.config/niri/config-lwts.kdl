@@ -1,0 +1,10 @@
+// Used only by niri-lwts (~/.local/src/ref/urayde-niri, branch lwts-late-render): urayde tearing + KWin-like late render.
+include "config-tearing.kdl"
+
+debug {
+    // KWin-like: niri picks the render margin itself (journal: "late render"). Fixed instead: late-render-us N. Live reload.
+    late-render-auto
+}
+
+// niri-lwts fork only: floating title bar, per-window rules (see fork.kdl)
+include "fork.kdl"

@@ -1,24 +1,87 @@
-@define-color accent_color {{colors.primary.default.hex}};
-@define-color accent_fg_color {{colors.on_primary.default.hex}};
-@define-color accent_bg_color {{colors.primary.default.hex}};
-@define-color window_bg_color {{colors.surface_dim.default.hex}};
-@define-color window_fg_color {{colors.on_surface.default.hex}};
-@define-color headerbar_bg_color {{colors.surface_dim.default.hex}};
-@define-color headerbar_fg_color {{colors.on_surface.default.hex}};
-@define-color headerbar_backdrop_color @headerbar_bg_color;
-@define-color popover_bg_color {{colors.surface_container.default.hex}};
-@define-color popover_fg_color {{colors.on_surface.default.hex}};
-@define-color view_bg_color {{colors.surface.default.hex}};
-@define-color view_fg_color {{colors.on_surface.default.hex}};
-@define-color card_bg_color {{colors.surface_container.default.hex}};
-@define-color card_fg_color {{colors.on_surface.default.hex}};
-@define-color dialog_bg_color {{colors.surface_container.default.hex}};
-@define-color sidebar_bg_color transparent;
-@define-color sidebar_fg_color @window_fg_color;
-@define-color sidebar_border_color transparent;
-@define-color sidebar_backdrop_color transparent;
-.sidebar-pane { background-color: rgba({{colors.surface_dim.default.red}}, {{colors.surface_dim.default.green}}, {{colors.surface_dim.default.blue}}, {{ui.opacity}}); }
-.navigation-sidebar, placessidebar, .sidebar-pane scrolledwindow { background-color: transparent; }
-window.view, window.view:backdrop, window.background.view { background-color: transparent; }
-.sidebar-pane headerbar, .sidebar-pane toolbarview, .sidebar-pane .top-bar, .sidebar-pane .toolbar { background-color: transparent; box-shadow: none; }
-.content-pane, .content-pane headerbar, .content-pane .view, .content-pane listview, .content-pane gridview, .content-pane columnview, .content-pane scrolledwindow { background-color: {{colors.surface.default.hex}}; }
+/* Rendered by ~/.config/themes/render.lua from templates/gtk-colors.css into gtk-4.0/colors.css and gtk-3.0/colors.css: edit the template.
+   Palette: {{ theme.name }} ({{ mode }}). libadwaita + adw-gtk3 named colours mapped to the LWTS ramp (core/Theme.qml), not Material roles. */
+
+/* LWTS ramp */
+@define-color lw_crust {{ colors.lw_crust.default.hex }};
+@define-color lw_mantle {{ colors.lw_mantle.default.hex }};
+@define-color lw_base {{ colors.lw_base.default.hex }};
+@define-color lw_surface0 {{ colors.lw_surface0.default.hex }};
+@define-color lw_surface1 {{ colors.lw_surface1.default.hex }};
+@define-color lw_surface2 {{ colors.lw_surface2.default.hex }};
+@define-color lw_overlay0 {{ colors.lw_overlay0.default.hex }};
+@define-color lw_overlay1 {{ colors.lw_overlay1.default.hex }};
+@define-color lw_overlay2 {{ colors.lw_overlay2.default.hex }};
+@define-color lw_subtext0 {{ colors.lw_subtext0.default.hex }};
+@define-color lw_subtext1 {{ colors.lw_subtext1.default.hex }};
+@define-color lw_body {{ colors.lw_text_body.default.hex }};
+@define-color lw_text {{ colors.lw_text.default.hex }};
+@define-color lw_mark {{ colors.lw_accent.default.hex }};
+@define-color lw_mark_fg {{ colors.lw_accent_fg.default.hex }};
+@define-color lw_ok {{ colors.lw_success.default.hex }};
+@define-color lw_warn {{ colors.lw_warning.default.hex }};
+@define-color lw_err {{ colors.lw_error.default.hex }};
+
+/* derived like Theme.qml: line / edge / fill / hover / tint / ring (alpha of text) */
+@define-color lw_line alpha(@lw_text, 0.12);
+@define-color lw_edge alpha(@lw_text, 0.24);
+@define-color lw_fill alpha(@lw_text, 0.07);
+@define-color lw_hover alpha(@lw_text, 0.12);
+@define-color lw_tint alpha(@lw_text, 0.14);
+@define-color lw_ring alpha(@lw_text, 0.45);
+
+/* accent = monochrome "on" (Theme.accent = text); the palette accent is only lw_mark */
+@define-color accent_color @lw_text;
+@define-color accent_bg_color @lw_text;
+@define-color accent_fg_color @lw_base;
+
+@define-color destructive_color @lw_err;
+@define-color destructive_bg_color @lw_err;
+@define-color destructive_fg_color @lw_crust;
+@define-color success_color @lw_ok;
+@define-color success_bg_color @lw_ok;
+@define-color success_fg_color @lw_crust;
+@define-color warning_color @lw_warn;
+@define-color warning_bg_color @lw_warn;
+@define-color warning_fg_color @lw_crust;
+@define-color error_color @lw_err;
+@define-color error_bg_color @lw_err;
+@define-color error_fg_color @lw_crust;
+
+/* one field: window, view and headerbar share the base; panes split by 1px lines */
+@define-color window_bg_color @lw_base;
+@define-color window_fg_color @lw_body;
+@define-color view_bg_color @lw_base;
+@define-color view_fg_color @lw_body;
+@define-color headerbar_bg_color @lw_base;
+@define-color headerbar_fg_color @lw_text;
+@define-color headerbar_border_color @lw_line;
+@define-color headerbar_backdrop_color @lw_base;
+@define-color headerbar_shade_color @lw_line;
+@define-color headerbar_darker_shade_color @lw_edge;
+
+@define-color sidebar_bg_color @lw_mantle;
+@define-color sidebar_fg_color @lw_body;
+@define-color sidebar_backdrop_color @lw_mantle;
+@define-color sidebar_border_color @lw_line;
+@define-color sidebar_shade_color @lw_line;
+@define-color secondary_sidebar_bg_color @lw_base;
+@define-color secondary_sidebar_fg_color @lw_body;
+@define-color secondary_sidebar_backdrop_color @lw_base;
+@define-color secondary_sidebar_border_color @lw_line;
+@define-color secondary_sidebar_shade_color @lw_line;
+
+/* raised things step up the ramp */
+@define-color card_bg_color @lw_surface0;
+@define-color card_fg_color @lw_body;
+@define-color card_shade_color @lw_line;
+@define-color thumbnail_bg_color @lw_surface0;
+@define-color thumbnail_fg_color @lw_body;
+@define-color popover_bg_color @lw_mantle;
+@define-color popover_fg_color @lw_body;
+@define-color popover_shade_color @lw_line;
+@define-color dialog_bg_color @lw_mantle;
+@define-color dialog_fg_color @lw_body;
+
+@define-color shade_color alpha(@lw_crust, 0.36);
+@define-color scrollbar_outline_color transparent;
+@define-color borders @lw_line;

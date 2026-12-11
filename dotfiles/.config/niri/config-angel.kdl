@@ -1,0 +1,15 @@
+// Used only by angel-niri (fork, ~/.local/src/angel). Vanilla niri rejects minimize-window.
+// Tearing here is not a window rule: set-tearing names the game output; only a fullscreen window on it tears.
+include "config.kdl"
+
+spawn-sh-at-startup "sleep 2; niri msg action set-tearing --output DP-2; niri msg action set-minimize-fade --on true"
+
+binds {
+    Mod+M hotkey-overlay-title="Minimize window" { minimize-window; }
+}
+
+// urayde tearing (ported 2026-11-26): games tear while visible, also when the app asks via wp-tearing-control
+window-rule {
+    match app-id=r#"^(steam_app_.*|dota2)$"#
+    allow-tearing true
+}

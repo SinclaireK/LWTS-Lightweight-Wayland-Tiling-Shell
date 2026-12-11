@@ -1,0 +1,33 @@
+# LWTS palette Cyberdream (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Cyberdream"
+mode = "dark"
+
+background = "#16181a"
+foreground = "#ffffff"
+accent = "#5ea1ff"
+tertiary = "#bd5eff"
+selection = "#3c4048"
+
+ansi = ["#16181a", "#ff6e5e", "#5eff6c", "#f1ff5e", "#5ea1ff", "#ff5ef1", "#5ef1ff", "#ffffff"]
+ansi_bright = ["#3c4048", "#ff6e5e", "#5eff6c", "#f1ff5e", "#5ea1ff", "#ff5ef1", "#5ef1ff", "#ffffff"]
+
+[roles]
+crust = "#0e1011"
+mantle = "#131416"
+mantle_hi = "#1d1f21"
+base = "#16181a"
+surface0 = "#222425"
+surface1 = "#2b2d2f"
+surface2 = "#323435"
+overlay0 = "#3b3d3f"
+overlay1 = "#57595a"
+overlay2 = "#7a7b7c"
+subtext0 = "#969798"
+subtext1 = "#c5c6c6"
+text_body = "#e5e5e5"
+text = "#ffffff"
+accent = "#5ea1ff"
+accent_fg = "#0e1011"
+success = "#5eff6c"
+warning = "#f1ff5e"
+error = "#ff6e5e"

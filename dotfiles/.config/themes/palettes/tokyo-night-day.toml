@@ -1,0 +1,33 @@
+# LWTS palette Tokyo Night Day (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Tokyo Night Day"
+mode = "light"
+
+background = "#e1e2e7"
+foreground = "#3760bf"
+accent = "#2e7de9"
+tertiary = "#9854f1"
+selection = "#b7c1e3"
+
+ansi = ["#b4b5b9", "#f52a65", "#587539", "#8c6c3e", "#2e7de9", "#9854f1", "#007197", "#6172b0"]
+ansi_bright = ["#a1a6c5", "#f52a65", "#587539", "#8c6c3e", "#2e7de9", "#9854f1", "#007197", "#3760bf"]
+
+[roles]
+crust = "#d0d5e3"
+mantle = "#dadde5"
+mantle_hi = "#d7dae5"
+base = "#e1e2e7"
+surface0 = "#f0f1f3"
+surface1 = "#d5d9e4"
+surface2 = "#cdd2e2"
+overlay0 = "#bcc5de"
+overlay1 = "#a0b1d8"
+overlay2 = "#849bd1"
+subtext0 = "#3f66c1"
+subtext1 = "#3c64c0"
+text_body = "#3962c0"
+text = "#3760bf"
+accent = "#2e7de9"
+accent_fg = "#000000"
+success = "#587539"
+warning = "#8c6c3e"
+error = "#f52a65"

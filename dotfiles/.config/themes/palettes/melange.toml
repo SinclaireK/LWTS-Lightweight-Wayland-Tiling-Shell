@@ -1,0 +1,33 @@
+# LWTS palette Melange (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Melange"
+mode = "dark"
+
+background = "#292522"
+foreground = "#ece1d7"
+accent = "#e49b5d"
+tertiary = "#b380b0"
+selection = "#403a36"
+
+ansi = ["#34302c", "#d47766", "#85b695", "#ebc06d", "#7f91b2", "#b380b0", "#89b3b6", "#ece1d7"]
+ansi_bright = ["#867462", "#e08b7a", "#9bc6aa", "#f0cd8a", "#8fa3c4", "#c493c2", "#9cc4c7", "#f5ede4"]
+
+[roles]
+crust = "#1b1816"
+mantle = "#231f1d"
+mantle_hi = "#2f2b27"
+base = "#292522"
+surface0 = "#332e2b"
+surface1 = "#3b3632"
+surface2 = "#403c38"
+overlay0 = "#48433f"
+overlay1 = "#605a55"
+overlay2 = "#7d7670"
+subtext0 = "#989089"
+subtext1 = "#beb5ac"
+text_body = "#d7cdc4"
+text = "#ece1d7"
+accent = "#e49b5d"
+accent_fg = "#1b1816"
+success = "#85b695"
+warning = "#ebc06d"
+error = "#d47766"

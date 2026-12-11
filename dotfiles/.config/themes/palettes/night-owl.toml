@@ -1,0 +1,33 @@
+# LWTS palette Night Owl (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Night Owl"
+mode = "dark"
+
+background = "#011627"
+foreground = "#d6deeb"
+accent = "#82aaff"
+tertiary = "#addb67"
+selection = "#1d3b53"
+
+ansi = ["#1d3b53", "#ef5350", "#22da6e", "#addb67", "#82aaff", "#c792ea", "#21c7a8", "#d6deeb"]
+ansi_bright = ["#637777", "#ef5350", "#22da6e", "#ffeb95", "#82aaff", "#c792ea", "#7fdbca", "#ffffff"]
+
+[roles]
+crust = "#010e19"
+mantle = "#011321"
+mantle_hi = "#071c2d"
+base = "#011627"
+surface0 = "#0c2031"
+surface1 = "#142839"
+surface2 = "#1b2e3f"
+overlay0 = "#233646"
+overlay1 = "#3d4e5e"
+overlay2 = "#5d6c7b"
+subtext0 = "#768493"
+subtext1 = "#a1adba"
+text_body = "#bec8d5"
+text = "#d6deeb"
+accent = "#82aaff"
+accent_fg = "#010e19"
+success = "#22da6e"
+warning = "#addb67"
+error = "#ef5350"
