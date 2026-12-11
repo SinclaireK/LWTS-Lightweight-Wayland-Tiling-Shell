@@ -1,0 +1,33 @@
+# LWTS palette GitHub Light (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "GitHub Light"
+mode = "light"
+
+background = "#ffffff"
+foreground = "#1f2328"
+accent = "#0969da"
+tertiary = "#8250df"
+selection = "#ddf4ff"
+
+ansi = ["#24292f", "#cf222e", "#1a7f37", "#9a6700", "#0969da", "#8250df", "#1b7c83", "#6e7781"]
+ansi_bright = ["#57606a", "#a40e26", "#116329", "#7d4e00", "#218bff", "#a475f9", "#3192aa", "#8c959f"]
+
+[roles]
+crust = "#e9e9ea"
+mantle = "#f6f6f6"
+mantle_hi = "#f2f2f2"
+base = "#ffffff"
+surface0 = "#ffffff"
+surface1 = "#eff0f0"
+surface2 = "#e4e5e5"
+overlay0 = "#cecfd0"
+overlay1 = "#aaabad"
+overlay2 = "#848689"
+subtext0 = "#696c6f"
+subtext1 = "#484b4f"
+text_body = "#31353a"
+text = "#1f2328"
+accent = "#0969da"
+accent_fg = "#ffffff"
+success = "#1a7f37"
+warning = "#9a6700"
+error = "#cf222e"

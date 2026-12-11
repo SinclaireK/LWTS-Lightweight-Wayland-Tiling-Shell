@@ -1,0 +1,33 @@
+# LWTS palette Tokyo Night (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Tokyo Night"
+mode = "dark"
+
+background = "#1a1b26"
+foreground = "#c0caf5"
+accent = "#7aa2f7"
+tertiary = "#bb9af7"
+selection = "#283457"
+
+ansi = ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6"]
+ansi_bright = ["#414868", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"]
+
+[roles]
+crust = "#111219"
+mantle = "#161720"
+mantle_hi = "#1f202c"
+base = "#1a1b26"
+surface0 = "#222430"
+surface1 = "#292b39"
+surface2 = "#2e303f"
+overlay0 = "#353747"
+overlay1 = "#484c60"
+overlay2 = "#61667f"
+subtext0 = "#7f86a4"
+subtext1 = "#9ca4c9"
+text_body = "#b0b9e1"
+text = "#c0caf5"
+accent = "#7aa2f7"
+accent_fg = "#111219"
+success = "#9ece6a"
+warning = "#e0af68"
+error = "#f7768e"

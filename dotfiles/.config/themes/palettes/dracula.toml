@@ -1,0 +1,33 @@
+# LWTS palette Dracula (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Dracula"
+mode = "dark"
+
+background = "#282a36"
+foreground = "#f8f8f2"
+accent = "#bd93f9"
+tertiary = "#ff79c6"
+selection = "#44475a"
+
+ansi = ["#21222c", "#ff5555", "#50fa7b", "#f1fa8c", "#bd93f9", "#ff79c6", "#8be9fd", "#f8f8f2"]
+ansi_bright = ["#6272a4", "#ff6e6e", "#69ff94", "#ffffa5", "#d6acff", "#ff92df", "#a4ffff", "#ffffff"]
+
+[roles]
+crust = "#1a1b23"
+mantle = "#22242e"
+mantle_hi = "#2e303c"
+base = "#282a36"
+surface0 = "#32343f"
+surface1 = "#3b3d47"
+surface2 = "#41434d"
+overlay0 = "#494b54"
+overlay1 = "#62646b"
+overlay2 = "#818387"
+subtext0 = "#9a9b9d"
+subtext1 = "#c5c5c3"
+text_body = "#e1e1dd"
+text = "#f8f8f2"
+accent = "#bd93f9"
+accent_fg = "#1a1b23"
+success = "#50fa7b"
+warning = "#f1fa8c"
+error = "#ff5555"

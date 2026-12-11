@@ -1,0 +1,33 @@
+# LWTS palette Everforest Light (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Everforest Light"
+mode = "light"
+
+background = "#fdf6e3"
+foreground = "#5c6a72"
+accent = "#859701"
+tertiary = "#3a94c5"
+selection = "#e6e2cc"
+
+ansi = ["#5c6a72", "#f85552", "#8da101", "#dfa000", "#3a94c5", "#df69ba", "#35a77c", "#939f91"]
+ansi_bright = ["#829181", "#f85552", "#8da101", "#dfa000", "#3a94c5", "#df69ba", "#35a77c", "#a6b0a0"]
+
+[roles]
+crust = "#ede8d8"
+mantle = "#f7f0de"
+mantle_hi = "#f3eedc"
+base = "#fdf6e3"
+surface0 = "#fefbf1"
+surface1 = "#f2ecdb"
+surface2 = "#eae5d5"
+overlay0 = "#dad7ca"
+overlay1 = "#c0c1b8"
+overlay2 = "#a4a9a5"
+subtext0 = "#647178"
+subtext1 = "#616e75"
+text_body = "#5e6c73"
+text = "#5c6a72"
+accent = "#859701"
+accent_fg = "#000000"
+success = "#8da101"
+warning = "#dfa000"
+error = "#f85552"

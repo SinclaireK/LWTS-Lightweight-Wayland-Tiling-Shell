@@ -1,0 +1,33 @@
+# Moonstone light (2026-12-09): the spec Neutral light palette under the old Moonstone name (user ordered it); original in backup/files/themes/palettes/moonstone-light.toml.before-redesign: hex from ai/design/style-sheet.html [data-palette=neutral][data-theme=light]; the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Moonstone Light"
+mode = "light"
+
+background = "#f5f5f3"
+foreground = "#121211"
+accent = "#d71921"
+tertiary = "#3b3b38"
+selection = "#e6e6e4"
+
+ansi = ["#e6e6e4", "#a33d3d", "#2e7d52", "#996b1d", "#3f6fa8", "#5c5c58", "#787873", "#3b3b38"]
+ansi_bright = ["#b1b1af", "#7f3232", "#276242", "#77551a", "#345882", "#4a4a46", "#5e5e5a", "#31312e"]
+
+[roles]
+crust = "#dedede"
+mantle = "#ebebea"
+mantle_hi = "#e5e5e3"
+base = "#f5f5f3"
+surface0 = "#fcfcfa"
+surface1 = "#e6e6e4"
+surface2 = "#d8d8d5"
+overlay0 = "#c4c4c0"
+overlay1 = "#9e9e99"
+overlay2 = "#787873"
+subtext0 = "#5c5c58"
+subtext1 = "#3b3b38"
+text_body = "#252523"
+text = "#121211"
+accent = "#d71921"
+accent_fg = "#fcfcfa"
+success = "#2e7d52"
+warning = "#996b1d"
+error = "#a33d3d"

@@ -1,0 +1,285 @@
+/* LWTS theme for Spicetify: the shell palette and ramp, Inter + Martian Mono, LWTS radii, 1 px outlines, colour only as a mark,
+   and no upsell / ad / promo clutter. Native Spotify layout.
+   Rendered by ~/.config/themes/render.lua from templates/lwts-spicetify.css: edit the template, not this file.
+   Palette: {{ theme.name }} ({{ mode }}) */
+
+:root {
+  /* LWTS ramp (core/Theme.qml) */
+  --lw-crust: {{ colors.lw_crust.default.hex }};
+  --lw-mantle: {{ colors.lw_mantle.default.hex }};
+  --lw-base: {{ colors.lw_base.default.hex }};
+  --lw-surface0: {{ colors.lw_surface0.default.hex }};
+  --lw-surface1: {{ colors.lw_surface1.default.hex }};
+  --lw-surface2: {{ colors.lw_surface2.default.hex }};
+  --lw-overlay0: {{ colors.lw_overlay0.default.hex }};
+  --lw-overlay1: {{ colors.lw_overlay1.default.hex }};
+  --lw-overlay2: {{ colors.lw_overlay2.default.hex }};
+  --lw-subtext0: {{ colors.lw_subtext0.default.hex }};
+  --lw-subtext1: {{ colors.lw_subtext1.default.hex }};
+  --lw-body: {{ colors.lw_text_body.default.hex }};
+  --lw-text: {{ colors.lw_text.default.hex }};
+  --lw-mark: {{ colors.lw_accent.default.hex }};        /* THE accent: liked heart, active track, toggles on */
+  --lw-mark-fg: {{ colors.lw_accent_fg.default.hex }};
+  --lw-ok: {{ colors.lw_success.default.hex }};
+  --lw-warn: {{ colors.lw_warning.default.hex }};
+  --lw-err: {{ colors.lw_error.default.hex }};
+
+  /* derived like Theme.qml */
+  --lw-line: color-mix(in srgb, var(--lw-text) 12%, transparent);
+  --lw-edge: color-mix(in srgb, var(--lw-text) 24%, transparent);
+  --lw-fill: color-mix(in srgb, var(--lw-text) 7%, transparent);
+  --lw-hover: color-mix(in srgb, var(--lw-text) 12%, transparent);
+  --lw-tint: color-mix(in srgb, var(--lw-text) 14%, transparent);
+  --lw-ring: color-mix(in srgb, var(--lw-text) 45%, transparent);
+
+  /* shape + type */
+  --lw-r-check: {{ lwts.radius_check }};
+  --lw-r-ctl: {{ lwts.radius_ctl }};
+  --lw-r-card: {{ lwts.radius_card }};
+  --lw-r-window: {{ lwts.radius_window }};
+  --lw-r-pill: {{ lwts.radius_pill }};
+  --lw-sans: "{{ ui.font }}", "Inter", "Noto Sans", sans-serif;
+  --lw-mono: "{{ ui.mono }}", "Martian Mono", monospace;
+  --lw-dot: "Handjet", "{{ ui.mono }}", monospace;
+
+  /* dot matrix on the content area (Theme.dotMatrix, UiDotBackdrop: 1 px dot, 16 px step), on the solid base */
+  --lw-dots: radial-gradient(circle at 8px 8px, color-mix(in srgb, var(--lw-text) {{ lwts.dot }}, transparent) 1px, transparent 1.5px) 0 0 / 16px 16px, var(--lw-base);
+
+  /* Encore type + shape */
+  --encore-body-font-stack: var(--lw-sans) !important;
+  --encore-title-font-stack: var(--lw-sans) !important;
+  --encore-variable-font-stack: var(--lw-sans) !important;
+  --encore-corner-radius-smaller: var(--lw-r-check) !important;
+  --encore-corner-radius-base: var(--lw-r-ctl) !important;
+  --encore-corner-radius-larger: var(--lw-r-ctl) !important;
+  --encore-corner-radius-larger-2: var(--lw-r-card) !important;
+  --encore-corner-radius-larger-3: var(--lw-r-window) !important;
+  --encore-border-radius-rounded: var(--lw-r-pill) !important;
+}
+
+/* ---- Encore colour sets -> LWTS (doubled class = beats Spotify's own rules, which load after user.css) ---- */
+.encore-dark-theme.encore-dark-theme,
+.encore-dark-theme .encore-base-set.encore-base-set,
+.encore-dark-theme .encore-app-frame-set.encore-app-frame-set,
+.encore-dark-theme .encore-muted-accent-set.encore-muted-accent-set {
+  --background-base: transparent;
+  --background-highlight: var(--lw-fill);
+  --background-press: var(--lw-tint);
+  --background-elevated-base: var(--lw-mantle);
+  --background-elevated-highlight: var(--lw-surface0);
+  --background-elevated-press: var(--lw-surface1);
+  --background-tinted-base: var(--lw-fill);
+  --background-tinted-highlight: var(--lw-hover);
+  --background-tinted-press: var(--lw-tint);
+  --text-base: var(--lw-text);
+  --text-subdued: var(--lw-subtext1);
+  --text-bright-accent: var(--lw-mark);
+  --text-negative: var(--lw-err);
+  --text-warning: var(--lw-warn);
+  --text-positive: var(--lw-ok);
+  --text-announcement: var(--lw-body);
+  --essential-base: var(--lw-text);
+  --essential-subdued: var(--lw-overlay1);
+  --essential-bright-accent: var(--lw-mark);
+  --essential-negative: var(--lw-err);
+  --essential-warning: var(--lw-warn);
+  --essential-positive: var(--lw-ok);
+  --essential-announcement: var(--lw-body);
+  --decorative-base: var(--lw-text);
+  --decorative-subdued: var(--lw-line);
+}
+
+/* primary buttons (big play, CTAs): monochrome "on" fill = text colour with base ink, never green */
+.encore-dark-theme .encore-bright-accent-set.encore-bright-accent-set,
+.encore-dark-theme .encore-inverted-set.encore-inverted-set,
+.encore-dark-theme .encore-inverted-light-set.encore-inverted-light-set {
+  --background-base: var(--lw-text);
+  --background-highlight: var(--lw-subtext1);
+  --background-press: var(--lw-subtext0);
+  --background-elevated-base: var(--lw-text);
+  --background-elevated-highlight: var(--lw-subtext1);
+  --background-elevated-press: var(--lw-subtext0);
+  --background-tinted-base: var(--lw-text);
+  --background-tinted-highlight: var(--lw-subtext1);
+  --background-tinted-press: var(--lw-subtext0);
+  --text-base: var(--lw-base);
+  --text-subdued: var(--lw-base);
+  --text-bright-accent: var(--lw-base);
+  --essential-base: var(--lw-base);
+  --essential-subdued: var(--lw-base);
+  --essential-bright-accent: var(--lw-base);
+  --decorative-base: var(--lw-base);
+  --decorative-subdued: var(--lw-subtext0);
+}
+
+/* ---- solid base field (body), dotted main view; 1 px outline, LWTS window radius ---- */
+html, #main, .Root, .Root__top-container { background: transparent !important; }
+body { background: var(--lw-base) !important; }
+/* glass only where the dots are: sidebars, top nav and player bar are solid plates */
+.Root__nav-bar > *,
+.Root__right-sidebar > * { background: var(--lw-mantle) !important; }
+.Root__globalNav { background: var(--lw-base) !important; }
+.Root__main-view { background: var(--lw-dots) !important; }
+.Root__main-view .main-view-container,
+.Root__main-view [data-overlayscrollbars-viewport],
+.Root__main-view section { background-color: transparent !important; }
+/* panes keep Spotify's own tiles + clipping (an outline here was overdrawn by scrolled rows); only the radius is ours */
+.Root__main-view,
+.Root__nav-bar .main-yourLibraryX-library { border-radius: var(--lw-r-window) !important; }
+
+/* colour washes from cover art behind headers: gone, one field */
+.main-entityHeader-backgroundColor,
+.main-entityHeader-overlay,
+.main-actionBarBackground-background,
+.main-home-homeHeader,
+[data-testid="background-image"] {
+  background: transparent !important;
+  background-image: none !important;
+}
+/* sticky things over scrolled content: near-opaque mantle glass */
+.main-topBar-background { background: var(--lw-base) !important; }
+.main-trackList-trackListHeader { background: var(--lw-base) !important; }
+.main-topBar-overlay { background: transparent !important; }
+/* home: the cover-colour block behind the shortcut grid (dwp-home-header; hashed class, Spotify 1.3.12: recheck after updates) */
+.h1AjDPMDbQn9UTUl6owY { display: none !important; }
+/* playing equaliser is a green gif/svg: make it monochrome text-like */
+img[src*="equaliser-animated-green"],
+img[src*="equaliser-green"] { filter: grayscale(1) brightness(1.55); }
+
+/* cards: flat mantle, 1 px line, no shadows */
+.main-card-card {
+  background: transparent !important;
+  border-radius: var(--lw-r-card) !important;
+}
+.main-card-card:hover { background: var(--lw-fill) !important; }
+.main-cardImage-imageWrapper, .main-card-imageContainer { box-shadow: none !important; }
+.main-cardImage-image { border-radius: var(--lw-r-ctl); }
+.main-cardImage-circular { border-radius: 50% !important; }
+
+/* rows: grey tint on hover/selected, never colour */
+.main-trackList-trackListRow:hover,
+.main-yourLibraryX-listItem:hover { background-color: var(--lw-fill) !important; }
+.main-trackList-trackListRow[aria-selected="true"],
+.main-trackList-selected { background-color: var(--lw-tint) !important; }
+.main-trackList-trackListRow { border-radius: var(--lw-r-ctl) !important; }
+
+/* numbers in Martian Mono: durations, indexes, play counts */
+.main-trackList-rowDuration,
+.main-trackList-rowSectionIndex,
+.main-trackList-rowPlayCount,
+[data-testid="playback-position"],
+[data-testid="playback-duration"],
+.main-playbackBarRemainingTime-container {
+  font-family: var(--lw-mono) !important;
+  font-weight: 300;
+  font-size: 11px !important;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* section titles + header pretitle: caps, mono, quiet (like the shell captions) */
+.main-entityHeader-pretitle,
+.main-trackList-trackListHeaderRow {
+  font-family: var(--lw-mono) !important;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px !important;
+  color: var(--lw-subtext0) !important;
+}
+/* hero title: Handjet dot font, like the shell page titles */
+.main-entityHeader-title h1,
+[data-testid="entityTitle"] h1 { font-family: var(--lw-dot) !important; font-weight: 400 !important; letter-spacing: 0.02em; }
+
+/* ---- player bar like the shell media widget ---- */
+.Root__now-playing-bar,
+.main-nowPlayingBar-nowPlayingBar,
+[data-testid="now-playing-bar"] {
+  background: var(--lw-base) !important;
+}
+.main-nowPlayingWidget-coverArt img,
+.main-nowPlayingWidget-coverArt { border-radius: var(--lw-r-ctl) !important; }
+
+/* thin progress / volume: text fill on a line track, mark never; handle only on hover */
+.progress-bar {
+  --progress-bar-height: 2px !important;
+  --bg-color: var(--lw-line) !important;
+  --mg-color: var(--lw-edge) !important;
+  --fg-color: var(--lw-text) !important;
+  --is-active-fg-color: var(--lw-text) !important;
+}
+.progress-bar__slider { box-shadow: none !important; width: 10px !important; height: 10px !important; margin-left: -5px !important; }
+
+/* transport buttons: monochrome; play/pause = text disc with base ink */
+[data-testid="control-button-playpause"] {
+  background: var(--lw-text) !important;
+  color: var(--lw-base) !important;
+}
+[data-testid="control-button-playpause"]:hover { background: var(--lw-subtext1) !important; }
+/* active shuffle/repeat: the mark dot under the icon is Spotify's own; keep it, tint it */
+[data-testid="control-button-shuffle"][aria-checked="true"],
+[data-testid="control-button-repeat"][aria-checked="true"] { color: var(--lw-mark) !important; }
+
+/* ---- fields, menus, tooltips ---- */
+.main-globalNav-searchInputContainer input,
+input[data-testid="search-input"] {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--lw-edge) !important;
+  border-radius: var(--lw-r-pill) !important;
+}
+input[data-testid="search-input"]:focus { box-shadow: inset 0 0 0 1px var(--lw-ring) !important; }
+.main-contextMenu-menu {
+  background: var(--lw-mantle) !important;
+  border: 1px solid var(--lw-line);
+  border-radius: var(--lw-r-card) !important;
+  box-shadow: none !important;
+}
+.main-contextMenu-menuItemButton { border-radius: var(--lw-r-ctl) !important; }
+.main-contextMenu-menuItemButton:hover,
+.main-contextMenu-menuItemButton:focus { background: var(--lw-fill) !important; }
+
+/* links: no colour, 1 px underline */
+a:hover { text-decoration-color: var(--lw-edge); }
+
+/* thin scrollbars */
+.os-scrollbar-handle { background: var(--lw-edge) !important; border-radius: var(--lw-r-pill) !important; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--lw-edge); border-radius: 3px; }
+
+::selection { background: var(--lw-tint); color: var(--lw-text); }
+:focus-visible { outline-color: var(--lw-ring) !important; }
+
+/* ---- declutter: upsell, ads, promos (hidden only; no client logic touched) ---- */
+.main-topBar-UpgradeButton,
+[data-testid="upsell-download-app-button"],
+[data-testid="whats-new-feed-button"],
+[data-testid="home-ads-container"],
+[data-testid="home-ad-card"],
+[data-testid="home-dsa-message-banner"],
+[data-testid="embedded-ad"],
+[data-testid="embedded-ad-carousel"],
+[data-testid="ad-companion-card"],
+[data-testid="canvas-ad-container"],
+[data-testid="survey-ad"],
+[data-testid="sponsored-recommendation-modal-trigger"],
+[data-testid="leavebehind-advertiser"],
+[data-testid="concert-promo"],
+[data-testid="artist-pick-merch-container"],
+[data-testid="premium-hero"],
+.Root__ads-container-desktop--is-hidden,
+.main-contextMenu-menuItem:has(> a[href*="/premium"]),
+.main-contextMenu-menuItem:has(> a[href*="spotify.com/download"]) {
+  display: none !important;
+}
+
+/* ---- type like the shell: captions in Martian Mono caps ---- */
+.main-card-cardMetadata,
+.main-yourLibraryX-listItem [data-encore-id="text"][class*="Subtitle"],
+.main-nowPlayingWidget-nowPlaying [data-encore-id="text"]:not([data-testid]) a[href*="/artist/"] { font-family: var(--lw-sans) !important; }
+.main-card-type,
+.main-buddyFeed-timestamp,
+.main-entityHeader-metaDataText {
+  font-family: var(--lw-mono) !important;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}

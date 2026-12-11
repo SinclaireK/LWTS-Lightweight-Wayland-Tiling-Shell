@@ -1,0 +1,33 @@
+# LWTS palette Nord (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Nord"
+mode = "dark"
+
+background = "#2e3440"
+foreground = "#d8dee9"
+accent = "#88c0d0"
+tertiary = "#b48ead"
+selection = "#434c5e"
+
+ansi = ["#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0"]
+ansi_bright = ["#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4"]
+
+[roles]
+crust = "#1e222a"
+mantle = "#272c36"
+mantle_hi = "#333945"
+base = "#2e3440"
+surface0 = "#373d48"
+surface1 = "#3d434f"
+surface2 = "#424854"
+overlay0 = "#494f5b"
+overlay1 = "#5e646f"
+overlay2 = "#777d89"
+subtext0 = "#999faa"
+subtext1 = "#b5bbc7"
+text_body = "#c8ced9"
+text = "#d8dee9"
+accent = "#88c0d0"
+accent_fg = "#1e222a"
+success = "#a3be8c"
+warning = "#ebcb8b"
+error = "#bf616a"

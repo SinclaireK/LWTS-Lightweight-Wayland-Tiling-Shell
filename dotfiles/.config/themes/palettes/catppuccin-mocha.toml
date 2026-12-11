@@ -1,0 +1,33 @@
+# LWTS palette Catppuccin Mocha (Claude, 2026-12-10): coder palette, colours from the upstream scheme (official ramp); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Catppuccin Mocha"
+mode = "dark"
+
+background = "#1e1e2e"
+foreground = "#cdd6f4"
+accent = "#cba6f7"
+tertiary = "#94e2d5"
+selection = "#45475a"
+
+ansi = ["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de"]
+ansi_bright = ["#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"]
+
+[roles]
+crust = "#11111b"
+mantle = "#181825"
+mantle_hi = "#232434"
+base = "#1e1e2e"
+surface0 = "#313244"
+surface1 = "#45475a"
+surface2 = "#585b70"
+overlay0 = "#6c7086"
+overlay1 = "#7f849c"
+overlay2 = "#9399b2"
+subtext0 = "#a6adc8"
+subtext1 = "#bac2de"
+text_body = "#c4cce9"
+text = "#cdd6f4"
+accent = "#cba6f7"
+accent_fg = "#11111b"
+success = "#a6e3a1"
+warning = "#f9e2af"
+error = "#f38ba8"

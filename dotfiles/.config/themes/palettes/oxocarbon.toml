@@ -1,0 +1,33 @@
+# LWTS palette Oxocarbon (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Oxocarbon"
+mode = "dark"
+
+background = "#161616"
+foreground = "#f2f4f8"
+accent = "#78a9ff"
+tertiary = "#be95ff"
+selection = "#262626"
+
+ansi = ["#262626", "#ee5396", "#42be65", "#ffe97b", "#33b1ff", "#be95ff", "#3ddbd9", "#dde1e6"]
+ansi_bright = ["#393939", "#ee5396", "#42be65", "#ffe97b", "#33b1ff", "#be95ff", "#08bdba", "#ffffff"]
+
+[roles]
+crust = "#0e0e0e"
+mantle = "#131313"
+mantle_hi = "#1d1d1d"
+base = "#161616"
+surface0 = "#212121"
+surface1 = "#2a2a2a"
+surface2 = "#303131"
+overlay0 = "#393a3a"
+overlay1 = "#545455"
+overlay2 = "#757577"
+subtext0 = "#8f9092"
+subtext1 = "#bcbdc0"
+text_body = "#d9dbdf"
+text = "#f2f4f8"
+accent = "#78a9ff"
+accent_fg = "#0e0e0e"
+success = "#42be65"
+warning = "#ffe97b"
+error = "#ee5396"

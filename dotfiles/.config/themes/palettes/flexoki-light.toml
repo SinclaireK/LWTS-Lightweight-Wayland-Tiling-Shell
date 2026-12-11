@@ -1,0 +1,33 @@
+# LWTS palette Flexoki Light (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Flexoki Light"
+mode = "light"
+
+background = "#fffcf0"
+foreground = "#100f0f"
+accent = "#205ea6"
+tertiary = "#5e409d"
+selection = "#dad8ce"
+
+ansi = ["#100f0f", "#af3029", "#66800b", "#ad8301", "#205ea6", "#a02f6f", "#24837b", "#cecdc3"]
+ansi_bright = ["#6f6e69", "#d14d41", "#879a39", "#d0a215", "#4385be", "#ce5d97", "#3aa99f", "#fffcf0"]
+
+[roles]
+crust = "#e7e4da"
+mantle = "#f5f3e7"
+mantle_hi = "#f1eee3"
+base = "#fffcf0"
+surface0 = "#fffef8"
+surface1 = "#eeebe0"
+surface2 = "#e2e0d5"
+overlay0 = "#cac8bf"
+overlay1 = "#a4a29b"
+overlay2 = "#7c7a74"
+subtext0 = "#5f5d59"
+subtext1 = "#3b3a38"
+text_body = "#242322"
+text = "#100f0f"
+accent = "#205ea6"
+accent_fg = "#fffef8"
+success = "#66800b"
+warning = "#ad8301"
+error = "#af3029"

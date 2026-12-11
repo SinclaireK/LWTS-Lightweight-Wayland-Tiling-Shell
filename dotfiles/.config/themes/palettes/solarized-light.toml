@@ -1,0 +1,33 @@
+# LWTS palette Solarized Light (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Solarized Light"
+mode = "light"
+
+background = "#fdf6e3"
+foreground = "#657b83"
+accent = "#268bd2"
+tertiary = "#b58900"
+selection = "#eee8d5"
+
+ansi = ["#073642", "#dc322f", "#859900", "#b58900", "#268bd2", "#d33682", "#2aa198", "#eee8d5"]
+ansi_bright = ["#586e75", "#cb4b16", "#859900", "#b58900", "#268bd2", "#6c71c4", "#2aa198", "#fdf6e3"]
+
+[roles]
+crust = "#eeead9"
+mantle = "#f7f1df"
+mantle_hi = "#f4efdd"
+base = "#fdf6e3"
+surface0 = "#fefbf1"
+surface1 = "#f2eddc"
+surface2 = "#ebe7d7"
+overlay0 = "#dcdbce"
+overlay1 = "#c3c7bf"
+overlay2 = "#a9b2ae"
+subtext0 = "#6d8188"
+subtext1 = "#6a7f86"
+text_body = "#677d84"
+text = "#657b83"
+accent = "#268bd2"
+accent_fg = "#000000"
+success = "#859900"
+warning = "#b58900"
+error = "#dc322f"

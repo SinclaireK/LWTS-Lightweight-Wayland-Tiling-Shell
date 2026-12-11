@@ -1,0 +1,62 @@
+// ---- window rules ----
+// floating utilities
+// LWTS Settings (MacSettings.qml): opens tiled like a normal window (user 2026-11-29; was floating)
+window-rule {
+    match title=r#"^LWTS Settings$"#
+    open-floating false
+}
+window-rule {
+    match app-id=r#"^(pavucontrol-qt|org\.pulseaudio\.pavucontrol|nm-connection-editor|blueman-manager|org\.gnome\.FileRoller)$"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"^(steam)$"# title=r#"^notificationtoasts.*"#
+    open-floating true
+    open-focused false
+    default-floating-position x=16 y=16 relative-to="bottom-right"
+}
+
+// screen sharing indicator and polkit-style dialogs float
+window-rule {
+    match title=r#".*is sharing (a window|your screen).*"#
+    open-floating true
+}
+
+// games: open on the main monitor (DP-2), adaptive sync while fullscreen
+window-rule {
+    match app-id=r#"^steam_app_.*"#
+    open-on-output "DP-2"
+    variable-refresh-rate true
+}
+
+// Fallout 4: force fullscreen on open, no borders/rounding/shadow even if Wine drops fullscreen after focus loss
+window-rule {
+    match app-id=r#"^steam_app_377160$"#
+    open-fullscreen true
+    border {
+        off
+    }
+    focus-ring {
+        off
+    }
+    geometry-corner-radius 0
+    shadow {
+        off
+    }
+}
+// LWTS Clips (overlays/ClipLibrary.qml): floating gallery, centred (2026-12-02)
+window-rule {
+    match title=r#"^LWTS Clips$"#
+    open-floating true
+    default-column-width { fixed 1280; }
+    default-window-height { fixed 960; }
+}
+
+// floating windows: no niri border; LWTS draws one frame around the window and its titlebar (overlays/FloatTitlebars.qml)
+window-rule {
+    match is-floating=true
+    border {
+        off
+    }
+}

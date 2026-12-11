@@ -1,15 +1,145 @@
-/* theme colours + shape: colors.css is rendered by ~/.config/themes/render.lua from the active palette */
+/* LWTS look for GTK 4 / libadwaita. Rendered by ~/.config/themes/render.lua from templates/lwts-gtk4.css into
+   gtk-4.0/gtk.css + gtk-dark.css (re-rendered on palette and radius change): edit the template, not this file.
+   Colours: colors.css (LWTS ramp). Rules = shell widgets (widgets/Ui*.qml): 1px lines, monochrome "on", lw_mark only for switch on. */
 @import url("colors.css");
 
-/* shape: same rounding as the shell (settings.toml rounding = 3) */
-window.background { border-radius: 3px; }
-headerbar { box-shadow: none; border-bottom: 1px solid alpha(@window_fg_color, 0.08); }
-button, entry, .card, popover > contents, row.activatable { border-radius: 3px; }
-.navigation-sidebar row, .sidebar-pane row { border-radius: 3px; margin: 1px 6px; min-height: 28px; }
-.navigation-sidebar row:selected { background: alpha(@accent_bg_color, 0.22); color: @window_fg_color; }
-.navigation-sidebar row:selected:hover { background: alpha(@accent_bg_color, 0.30); }
-listview > row, gridview > child { border-radius: 3px; }
-listview > row:selected, gridview > child:selected { background: alpha(@accent_bg_color, 0.25); color: @window_fg_color; }
-:focus-visible { outline-color: @accent_bg_color; }
-/* Nautilus accents in the shell's dot font (Nothing Ndot57 Caps); the file list and sidebar stay on the UI font for readability */
-window.view windowtitle label, window.view headerbar .title, window.view columnview > header button label { font-family: "Ndot57Caps"; font-size: 11px; letter-spacing: 0; }
+/* ---- shape: LWTS radii (settings.toml rounding preset) ---- */
+:root {
+  --window-radius: 5px;
+  --accent-color: @lw_text;
+  --border-color: @lw_line;
+  --border-opacity: 1;
+}
+button, entry, spinbutton, dropdown > button, combobox > button, .linked > button, searchbar entry,
+row.activatable, .navigation-sidebar > row, listview > row, gridview > child, columnview > listview > row,
+popover.menu modelbutton, toast, banner > revealer > widget { border-radius: 5px; }
+.linked > button, .linked > entry { border-radius: 0; }
+.linked:not(.vertical) > :first-child { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+.linked:not(.vertical) > :last-child { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+.card, .boxed-list, .boxed-list-separate > row, list.content, frame, .view.card, preferencesgroup .boxed-list { border-radius: 5px; }
+popover > contents, popover > arrow, popover.menu > contents, dialog-host > dialog.floating sheet, window.dialog, messagedialog, .osd, sheet { border-radius: 5px; }
+button.pill, button.circular, .pill { border-radius: 999px; }
+check { border-radius: 4px; }
+
+/* ---- floating surfaces: 1px line edge, no drop-shadow blob ---- */
+popover > contents, popover.menu > contents { box-shadow: 0 0 0 1px @lw_line, 0 4px 12px alpha(@lw_crust, 0.30); }
+headerbar, .top-bar, .bottom-bar { box-shadow: none; }
+headerbar { border-bottom: 1px solid @lw_line; }
+toolbarview > .top-bar headerbar, toolbarview > .top-bar.raised { box-shadow: none; }
+toolbarview > .top-bar.raised, toolbarview > .bottom-bar.raised { border-bottom: 1px solid @lw_line; }
+.sidebar-pane, .navigation-sidebar { border-right: none; }
+.sidebar-pane { box-shadow: inset -1px 0 @lw_line; }
+.card, .boxed-list, list.boxed-list { box-shadow: 0 0 0 1px @lw_line; }
+
+/* ---- buttons = UiButton: default 1px edge on a faint fill, flat = ghost, suggested = inverted text.
+   Low-specificity base (`button`) so the context resets below win (user CSS beats the theme at any specificity). ---- */
+button { background-color: @lw_fill; box-shadow: inset 0 0 0 1px @lw_edge; }
+/* ghost contexts: libadwaita draws these flat */
+button.flat, button.link, button.osd, button:disabled, headerbar button, .toolbar button, actionbar button, searchbar button,
+columnview > header button, windowcontrols > button, tabbar button, spinbutton > button, viewswitcher button, .response-area button,
+.navigation-sidebar button, .sidebar-pane button, .nautilus-pathbar button, toast button, .osd button {
+  background-color: transparent; box-shadow: none;
+}
+button:hover { background-color: @lw_hover; }
+button:active, button:checked { background-color: @lw_tint; }
+button.osd, .osd button { background-color: alpha(@lw_crust, 0.70); color: @lw_text; }
+button.osd:hover, .osd button:hover { background-color: alpha(@lw_crust, 0.85); }
+button.suggested-action, headerbar button.suggested-action { background-color: @lw_text; color: @lw_base; box-shadow: none; }
+button.suggested-action:hover { background-color: alpha(@lw_text, 0.88); }
+button.suggested-action:active { background-color: alpha(@lw_text, 0.76); }
+button.destructive-action, headerbar button.destructive-action { background-color: transparent; color: @lw_err; box-shadow: inset 0 0 0 1px alpha(@lw_err, 0.45); }
+button.destructive-action:hover { background-color: alpha(@lw_err, 0.12); }
+
+/* ---- fields = UiField: base fill, 1px overlay0, focus overlay1 ---- */
+entry, spinbutton, searchbar entry, .search entry {
+  background-color: @lw_base; box-shadow: inset 0 0 0 1px @lw_overlay0; outline-color: @lw_ring;
+}
+entry:hover, spinbutton:hover { box-shadow: inset 0 0 0 1px @lw_overlay1; }
+entry:focus-within, spinbutton:focus-within { box-shadow: inset 0 0 0 1px @lw_overlay1; outline: 2px solid @lw_ring; outline-offset: -2px; }
+entry.error, entry.error:focus-within { box-shadow: inset 0 0 0 1px @lw_err; outline-color: alpha(@lw_err, 0.6); }
+row.entry, row.spin, row.combo { background-color: transparent; }
+entry > placeholder, entry > text > placeholder, text > placeholder { color: @lw_overlay2; }
+
+/* ---- selection = tint, focus = ring ---- */
+:focus-visible { outline-color: @lw_ring; }
+selection, text > selection, label > selection, entry > text > selection { background-color: @lw_surface2; color: @lw_text; }
+.navigation-sidebar > row:selected, listview > row:selected, gridview > child:selected, columnview > listview > row:selected,
+list > row:selected, row.activatable:selected, flowbox > flowboxchild:selected {
+  background-color: @lw_tint; color: @lw_text;
+}
+.navigation-sidebar > row:selected:hover, listview > row:selected:hover, gridview > child:selected:hover { background-color: alpha(@lw_text, 0.20); }
+.navigation-sidebar > row:hover:not(:selected), listview > row:hover:not(:selected) { background-color: @lw_fill; }
+.navigation-sidebar > row { margin: 1px 6px; min-height: 28px; }
+gridview > child:selected .thumbnail, gridview > child:selected image { -gtk-icon-filter: none; }
+
+/* ---- toggles = UiToggle / UiCheck / UiRadio ---- */
+switch { background-color: @lw_surface2; box-shadow: inset 0 0 0 1px @lw_overlay1; border-radius: 999px; }
+switch:hover { box-shadow: inset 0 0 0 1px @lw_subtext0; }
+switch > slider { background-color: @lw_subtext1; box-shadow: none; border-radius: 999px; }
+switch:hover > slider { background-color: @lw_text; }
+switch:checked { background-color: @lw_mark; box-shadow: inset 0 0 0 1px @lw_mark; }
+switch:checked > slider { background-color: @lw_mark_fg; }
+switch:disabled { opacity: 0.5; }
+check, radio { background-color: @lw_surface1; box-shadow: inset 0 0 0 1px @lw_overlay1; }
+check:hover, radio:hover { background-color: @lw_surface2; box-shadow: inset 0 0 0 1px @lw_subtext0; }
+check:checked, check:indeterminate { background-color: @lw_text; color: @lw_base; box-shadow: inset 0 0 0 1px @lw_text; }
+radio:checked { background-color: transparent; color: @lw_text; box-shadow: inset 0 0 0 1px @lw_text; }
+
+/* ---- progress / sliders: text on line ---- */
+progressbar > trough, scale > trough, levelbar > trough { background-color: @lw_line; }
+progressbar > trough > progress, scale > trough > highlight { background-color: @lw_text; }
+scale > trough > slider { background-color: @lw_text; box-shadow: 0 0 0 1px @lw_base; }
+levelbar > trough > block.filled { background-color: @lw_text; }
+levelbar > trough > block.empty { background-color: @lw_line; }
+
+/* ---- marks: the palette accent only for unread / attention dots ---- */
+.needs-attention > label, stackswitcher > button.needs-attention > label, viewswitcherbutton.needs-attention indicatorbin > indicator { color: @lw_mark; }
+indicatorbin > indicator { background-color: @lw_mark; color: @lw_mark_fg; }
+.accent { color: @lw_text; }
+.error { color: @lw_err; }
+.warning { color: @lw_warn; }
+.success { color: @lw_ok; }
+
+/* ---- type: no bold anywhere (libadwaita bolds .heading / .title-* / headerbar titles) ---- */
+.heading, .title-3, .title-4, headerbar .title, windowtitle > .title, .caption-heading { font-weight: 400; }
+headerbar .title, windowtitle > .title { color: @lw_text; }
+windowtitle > .subtitle { color: @lw_subtext0; }
+.dim-label, .dimmed, label.subtitle, row .subtitle { color: @lw_subtext0; opacity: 1; }
+
+/* ---- captions = Martian Mono 10px 300, letter-spacing .08em, caps (group headers, column headers, caption-heading) ---- */
+preferencesgroup > box > box > box > label.heading, preferencesgroup .header .title label.heading, .caption-heading {
+  font-family: "Martian Mono", "Martian Mono", monospace; font-size: 10px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: @lw_subtext0;
+}
+columnview > header button label {
+  font-family: "Martian Mono", "Martian Mono", monospace; font-size: 10px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: @lw_subtext0;
+}
+
+/* ---- big titles only = Handjet, caps, 500 (Claude's decision): libadwaita .title-1/.title-2, statuspage + dialog titles ---- */
+.title-1, .title-2, statuspage > scrolledwindow .title, statuspage title label {
+  font-family: "Handjet", "Martian Mono", monospace; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: @lw_text;
+}
+.title-1 { font-size: 36px; }
+.title-2 { font-size: 27px; }
+
+/* ---- solid plates: sidebar = mantle (the content stays on the base) ---- */
+.sidebar-pane, .sidebar, .navigation-sidebar, placessidebar { background-color: @lw_mantle; }
+
+/* ---- Nautilus: dot-matrix title (Handjet, like the shell's numerals); file list and sidebar stay on the UI font ---- */
+.nautilus-window .sidebar-pane headerbar .title, .nautilus-window .sidebar-pane windowtitle > .title {
+  font-family: "Handjet", "Martian Mono", monospace; font-size: 17px; font-weight: 500; letter-spacing: 0.04em;
+}
+
+/* ---- dot matrix on the content area (UiDotBackdrop: 1 px dot, 16 px step) over the solid base.
+   Lists and the Nautilus file view go transparent so the dots show; text areas and popups stay solid. ---- */
+statuspage, preferencespage, toolbarview > scrolledwindow, toolbarview > scrolledwindow > viewport,
+.nautilus-list-view, .nautilus-grid-view, .nautilus-list-view > listview, .nautilus-grid-view > gridview,
+.nautilus-list-view scrolledwindow, .nautilus-grid-view scrolledwindow {
+  background-color: transparent;
+  background-image: radial-gradient(circle, alpha(@lw_text, 0.045) 1px, transparent 1.5px);
+  background-size: 16px 16px;
+  background-repeat: repeat;
+}
+
+/* ---- glass: the window is lw_base at the window opacity (Prefs.opWindow; niri blurs behind it, rule in niri/lwts.kdl).
+   Plates (sidebar, headerbar, popovers, dialogs) and text areas stay solid above it. ---- */
+window.background, window.background:backdrop { background-color: alpha(@lw_base, 0.88); }

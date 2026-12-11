@@ -1,0 +1,33 @@
+# LWTS palette Kanagawa dark (Claude, 2026-12-09): hex from ai/design/style-sheet.html [data-palette=kanagawa][data-theme=dark]; the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Kanagawa Dark"
+mode = "dark"
+
+background = "#1f1f28"
+foreground = "#dcd7ba"
+accent = "#7e9cd8"
+tertiary = "#c8c093"
+selection = "#2a2a37"
+
+ansi = ["#2a2a37", "#e46876", "#76946a", "#dca561", "#6f8fbf", "#9a978a", "#727169", "#c8c093"]
+ansi_bright = ["#565558", "#e28487", "#90a57e", "#dcb277", "#8aa1be", "#aaa796", "#8c8a7d", "#cdc69d"]
+
+[roles]
+crust = "#16161d"
+mantle = "#181820"
+mantle_hi = "#1a1a22"
+base = "#1f1f28"
+surface0 = "#262632"
+surface1 = "#2a2a37"
+surface2 = "#363646"
+overlay0 = "#434357"
+overlay1 = "#54546d"
+overlay2 = "#727169"
+subtext0 = "#9a978a"
+subtext1 = "#c8c093"
+text_body = "#d1ccb0"
+text = "#dcd7ba"
+accent = "#7e9cd8"
+accent_fg = "#16161d"
+success = "#76946a"
+warning = "#dca561"
+error = "#e46876"

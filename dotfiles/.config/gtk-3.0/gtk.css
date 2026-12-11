@@ -1,2 +1,71 @@
-/* theme colours: rendered by ~/.config/themes/render.lua from the active palette */
+/* LWTS look for GTK 3 (on adw-gtk3). Rendered by ~/.config/themes/render.lua from templates/lwts-gtk3.css into gtk-3.0/gtk.css
+   (re-rendered on palette and radius change): edit the template, not this file. Same rules as lwts-gtk4.css, GTK 3 node names. */
 @import url("colors.css");
+
+/* ---- shape ---- */
+button, entry, spinbutton, combobox > box > button, row.activatable, .sidebar row, placessidebar row, menu, .menu, popover menuitem, modelbutton { border-radius: 5px; }
+.linked > button, .linked > entry { border-radius: 0; }
+.linked:not(.vertical) > :first-child { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+.linked:not(.vertical) > :last-child { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+frame > border, .frame, list.content, .card { border-radius: 5px; }
+popover, menu, .csd.popup decoration, messagedialog.csd decoration, .osd { border-radius: 5px; }
+decoration, window.csd, .titlebar:not(headerbar), headerbar.titlebar { border-top-left-radius: 5px; border-top-right-radius: 5px; }
+window.csd > decoration { border-radius: 5px; }
+check { border-radius: 4px; }
+button.circular, .pill { border-radius: 999px; }
+
+/* ---- surfaces: 1px lines ---- */
+headerbar { box-shadow: none; border-bottom: 1px solid @lw_line; }
+popover, menu { border: 1px solid @lw_line; }
+frame > border, list.content { border-color: @lw_line; }
+separator { background-color: @lw_line; }
+.sidebar, placessidebar, stacksidebar { background-color: @lw_mantle; border-right: 1px solid @lw_line; }
+
+/* ---- buttons = UiButton (low-specificity base so the ghost contexts below win) ---- */
+button { background-color: @lw_fill; background-image: none; border-color: transparent; box-shadow: inset 0 0 0 1px @lw_edge; }
+button.flat, button.link, button.titlebutton, button:disabled, headerbar button, .titlebar button, .toolbar button, actionbar button,
+treeview header button, spinbutton > button, placessidebar button, .sidebar button, notebook > header button, scrollbar button, .osd button {
+  background-color: transparent; box-shadow: none;
+}
+button:hover { background-color: @lw_hover; }
+button:active, button:checked { background-color: @lw_tint; }
+button.suggested-action, headerbar button.suggested-action { background-color: @lw_text; background-image: none; color: @lw_base; box-shadow: none; }
+button.suggested-action:hover { background-color: alpha(@lw_text, 0.88); }
+button.suggested-action label { color: @lw_base; }
+button.destructive-action, headerbar button.destructive-action { background-color: transparent; background-image: none; color: @lw_err; box-shadow: inset 0 0 0 1px alpha(@lw_err, 0.45); }
+
+/* ---- fields = UiField ---- */
+entry, spinbutton:not(.vertical) { background-color: @lw_base; background-image: none; border-color: transparent; box-shadow: inset 0 0 0 1px @lw_overlay0; }
+entry:hover { box-shadow: inset 0 0 0 1px @lw_overlay1; }
+entry:focus, spinbutton:focus { box-shadow: inset 0 0 0 1px @lw_overlay1, inset 0 0 0 2px @lw_ring; }
+entry.error { box-shadow: inset 0 0 0 1px @lw_err; }
+
+/* ---- selection = tint / surface2, focus = ring ---- */
+*:focus { outline-color: @lw_ring; }
+selection, *:selected selection, entry selection, textview text selection, label selection { background-color: @lw_surface2; color: @lw_text; }
+row:selected, .view:selected, treeview.view:selected, iconview:selected, flowboxchild:selected, placessidebar row:selected, .sidebar row:selected {
+  background-color: @lw_tint; color: @lw_text;
+}
+row:selected label, treeview.view:selected { color: @lw_text; }
+
+/* ---- toggles ---- */
+switch { background-color: @lw_surface2; background-image: none; border: 1px solid @lw_overlay1; border-radius: 999px; }
+switch slider { background-color: @lw_subtext1; background-image: none; border: none; box-shadow: none; border-radius: 999px; }
+switch:checked { background-color: @lw_mark; border-color: @lw_mark; }
+switch:checked slider { background-color: @lw_mark_fg; }
+check, radio { background-color: @lw_surface1; background-image: none; border: 1px solid @lw_overlay1; box-shadow: none; }
+check:checked, check:indeterminate { background-color: @lw_text; border-color: @lw_text; color: @lw_base; }
+radio:checked { background-color: transparent; border-color: @lw_text; color: @lw_text; }
+
+/* ---- progress / scales ---- */
+progressbar trough, scale trough, levelbar trough { background-color: @lw_line; background-image: none; border: none; }
+progressbar progress, scale highlight { background-color: @lw_text; background-image: none; border: none; }
+scale slider { background-color: @lw_text; background-image: none; border: 1px solid @lw_base; }
+levelbar block.filled { background-color: @lw_text; }
+.dim-label { color: @lw_subtext0; opacity: 1; }
+
+/* ---- no bold: titles and headings 400 (adw-gtk3 bolds .title / .heading) ---- */
+.heading, .title, headerbar .title, .titlebar .title, label.title, label.heading { font-weight: 400; }
+
+/* ---- glass: window at the window opacity (Prefs.opWindow; niri blurs behind it). Sidebar and headerbar stay solid above it. ---- */
+window.background, window.background:backdrop { background-color: alpha(@lw_base, 0.88); }

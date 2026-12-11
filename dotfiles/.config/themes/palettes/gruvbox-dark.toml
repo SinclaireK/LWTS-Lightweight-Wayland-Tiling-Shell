@@ -1,0 +1,33 @@
+# LWTS palette Gruvbox dark (Claude, 2026-12-09): hex from ai/design/style-sheet.html [data-palette=gruvbox][data-theme=dark]; the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Gruvbox Dark"
+mode = "dark"
+
+background = "#282828"
+foreground = "#ebdbb2"
+accent = "#fe8019"
+tertiary = "#d5c4a1"
+selection = "#3c3836"
+
+ansi = ["#3c3836", "#fb4934", "#b8bb26", "#d79921", "#6f8fbf", "#a89984", "#7c6f64", "#d5c4a1"]
+ansi_bright = ["#686155", "#f76e54", "#c5c349", "#dcaa45", "#8ea2bc", "#b9aa90", "#988a78", "#dacaa5"]
+
+[roles]
+crust = "#1d2021"
+mantle = "#222222"
+mantle_hi = "#2e2c2b"
+base = "#282828"
+surface0 = "#32302f"
+surface1 = "#3c3836"
+surface2 = "#46403d"
+overlay0 = "#504945"
+overlay1 = "#665c54"
+overlay2 = "#7c6f64"
+subtext0 = "#a89984"
+subtext1 = "#d5c4a1"
+text_body = "#dfd0a8"
+text = "#ebdbb2"
+accent = "#fe8019"
+accent_fg = "#1d2021"
+success = "#b8bb26"
+warning = "#d79921"
+error = "#fb4934"

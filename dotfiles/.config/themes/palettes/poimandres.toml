@@ -1,0 +1,33 @@
+# LWTS palette Poimandres (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Poimandres"
+mode = "dark"
+
+background = "#1b1e28"
+foreground = "#a6accd"
+accent = "#5de4c7"
+tertiary = "#add7ff"
+selection = "#303340"
+
+ansi = ["#303340", "#d0679d", "#5de4c7", "#fffac2", "#89ddff", "#f087bd", "#91b4d5", "#e4f0fb"]
+ansi_bright = ["#506477", "#d0679d", "#5de4c7", "#fffac2", "#add7ff", "#f087bd", "#a6accd", "#ffffff"]
+
+[roles]
+crust = "#12141a"
+mantle = "#171a22"
+mantle_hi = "#1f222d"
+base = "#1b1e28"
+surface0 = "#222530"
+surface1 = "#282b37"
+surface2 = "#2c2f3c"
+overlay0 = "#313542"
+overlay1 = "#424656"
+overlay2 = "#575b6f"
+subtext0 = "#8086a0"
+subtext1 = "#9197b4"
+text_body = "#9da2c2"
+text = "#a6accd"
+accent = "#5de4c7"
+accent_fg = "#12141a"
+success = "#5de4c7"
+warning = "#fffac2"
+error = "#d0679d"

@@ -1,0 +1,326 @@
+/**
+ * @name LWTS
+ * @description LWTS look for Discord: the shell palette and ramp, Inter + Martian Mono, LWTS radii, 1 px outlines, colour only as a mark.
+ * @author LWTS
+ * @version 0.1.0
+ */
+
+/* Rendered by ~/.config/themes/render.lua from templates/lwts-discord.css on every theme switch: edit the template, not this file. */
+/* Palette: {{ theme.name }} ({{ mode }}) */
+
+:root {
+  /* LWTS ramp (core/Theme.qml) */
+  --lw-crust: {{ colors.lw_crust.default.hex }};
+  --lw-mantle: {{ colors.lw_mantle.default.hex }};
+  --lw-base: {{ colors.lw_base.default.hex }};
+  --lw-surface0: {{ colors.lw_surface0.default.hex }};
+  --lw-surface1: {{ colors.lw_surface1.default.hex }};
+  --lw-surface2: {{ colors.lw_surface2.default.hex }};
+  --lw-overlay0: {{ colors.lw_overlay0.default.hex }};
+  --lw-overlay1: {{ colors.lw_overlay1.default.hex }};
+  --lw-overlay2: {{ colors.lw_overlay2.default.hex }};
+  --lw-subtext0: {{ colors.lw_subtext0.default.hex }};
+  --lw-subtext1: {{ colors.lw_subtext1.default.hex }};
+  --lw-body: {{ colors.lw_text_body.default.hex }};
+  --lw-text: {{ colors.lw_text.default.hex }};
+  --lw-mark: {{ colors.lw_accent.default.hex }};        /* THE accent: dots, toggle on, unread, mentions only */
+  --lw-mark-fg: {{ colors.lw_accent_fg.default.hex }};
+  --lw-ok: {{ colors.lw_success.default.hex }};
+  --lw-warn: {{ colors.lw_warning.default.hex }};
+  --lw-err: {{ colors.lw_error.default.hex }};
+
+  /* derived like Theme.qml: line / edge / fill / hover / tint / ring */
+  --lw-line: color-mix(in srgb, var(--lw-text) 12%, transparent);
+  --lw-edge: color-mix(in srgb, var(--lw-text) 24%, transparent);
+  --lw-fill: color-mix(in srgb, var(--lw-text) 7%, transparent);
+  --lw-hover: color-mix(in srgb, var(--lw-text) 12%, transparent);
+  --lw-tint: color-mix(in srgb, var(--lw-text) 14%, transparent);
+  --lw-ring: color-mix(in srgb, var(--lw-text) 45%, transparent);
+
+  /* shape + type */
+  --lw-r-check: {{ lwts.radius_check }};
+  --lw-r-ctl: {{ lwts.radius_ctl }};
+  --lw-r-card: {{ lwts.radius_card }};
+  --lw-r-window: {{ lwts.radius_window }};
+  --lw-r-pill: {{ lwts.radius_pill }};
+  --lw-sans: "{{ ui.font }}", "Inter", "Noto Sans", sans-serif;
+  --lw-mono: "{{ ui.mono }}", "Martian Mono", monospace;
+  --lw-dot: "Handjet", "{{ ui.mono }}", monospace;
+
+  /* dot matrix on the content area (Theme.dotMatrix, UiDotBackdrop: 1 px dot, 16 px step), on the solid base */
+  --lw-dots: radial-gradient(circle at 8px 8px, color-mix(in srgb, var(--lw-text) {{ lwts.dot }}, transparent) 1px, transparent 1.5px) 0 0 / 16px 16px, var(--lw-base);
+}
+
+/* ---- Discord tokens -> LWTS (selector as Discord scopes them; profile themes keep their own colours) ---- */
+body,
+.theme-dark:not(.custom-user-profile-theme),
+.theme-light:not(.custom-user-profile-theme) {
+  /* type */
+  --font-primary: var(--lw-sans);
+  --font-display: var(--lw-sans);
+  --font-headline: var(--lw-sans);
+  --font-code: var(--lw-mono);
+
+  /* shape */
+  --radius-xs: var(--lw-r-ctl);
+  --radius-sm: var(--lw-r-ctl);
+  --radius-md: var(--lw-r-card);
+  --radius-lg: var(--lw-r-window);
+  --radius-xl: var(--lw-r-window);
+  --radius-xxl: var(--lw-r-window);
+
+  /* one field: the panes share the base, split by 1 px lines (Nothing), raised things step up the ramp */
+  --app-frame-background: var(--lw-base);
+  --app-frame-border: var(--lw-line);
+  --background-base-lowest: var(--lw-base);
+  --background-base-lower: var(--lw-base);
+  --background-base-low: var(--lw-base);
+  --background-surface-high: var(--lw-mantle);
+  --background-surface-higher: var(--lw-surface0);
+  --background-surface-highest: var(--lw-surface1);
+  --background-secondary-alt: var(--lw-base);
+  --background-accent: var(--lw-surface1);
+  --background-code: var(--lw-mantle);
+  --background-mod-subtle: var(--lw-fill);
+  --background-mod-muted: var(--lw-fill);
+  --background-mod-normal: var(--lw-hover);
+  --background-mod-strong: var(--lw-tint);
+  --background-brand: var(--lw-text);
+  --background-scrim: color-mix(in srgb, var(--lw-crust) 70%, transparent);
+  --background-scrim-lightbox: color-mix(in srgb, var(--lw-crust) 92%, transparent);
+  --background-feedback-critical: color-mix(in srgb, var(--lw-err) 14%, transparent);
+  --background-feedback-warning: color-mix(in srgb, var(--lw-warn) 14%, transparent);
+  --background-feedback-positive: color-mix(in srgb, var(--lw-ok) 14%, transparent);
+  --background-feedback-info: var(--lw-fill);
+  --background-feedback-notification: var(--lw-mark);
+  --background-code-addition: color-mix(in srgb, var(--lw-ok) 16%, transparent);
+  --background-code-deletion: color-mix(in srgb, var(--lw-err) 16%, transparent);
+  --background-gradient-chat: var(--lw-base);
+  --chat-background-default: var(--lw-base);
+  --card-background-default: var(--lw-mantle);
+  --card-secondary-bg: var(--lw-surface0);
+  --card-border-default: var(--lw-line);
+  --modal-background: var(--lw-mantle);
+  --modal-footer-background: transparent;
+
+  /* text: body for reading, text for titles, subtext for meta */
+  --text-strong: var(--lw-text);
+  --text-default: var(--lw-body);
+  --text-subtle: var(--lw-subtext1);
+  --text-muted: var(--lw-subtext0);
+  --text-link: var(--lw-text);
+  --text-brand: var(--lw-text);
+  --text-feedback-critical: var(--lw-err);
+  --text-feedback-warning: var(--lw-warn);
+  --text-feedback-positive: var(--lw-ok);
+  --text-feedback-info: var(--lw-body);
+  --channel-icon: var(--lw-subtext0);
+  --channel-text-area-placeholder: var(--lw-overlay2);
+
+  /* icons */
+  --icon-strong: var(--lw-text);
+  --icon-default: var(--lw-subtext1);
+  --icon-subtle: var(--lw-subtext0);
+  --icon-muted: var(--lw-overlay2);
+  --icon-link: var(--lw-text);
+  --icon-brand: var(--lw-text);
+  --icon-feedback-critical: var(--lw-err);
+  --icon-feedback-warning: var(--lw-warn);
+  --icon-feedback-positive: var(--lw-ok);
+  --icon-feedback-info: var(--lw-body);
+
+  /* interactive rows (channels, members, menu items): grey tint, never colour */
+  --interactive-text-default: var(--lw-subtext1);
+  --interactive-text-hover: var(--lw-text);
+  --interactive-text-active: var(--lw-text);
+  --interactive-icon-default: var(--lw-subtext1);
+  --interactive-icon-hover: var(--lw-text);
+  --interactive-icon-active: var(--lw-text);
+  --interactive-muted: var(--lw-overlay1);
+  --interactive-background-default: transparent;
+  --interactive-background-hover: var(--lw-fill);
+  --interactive-background-active: var(--lw-tint);
+  --interactive-background-selected: var(--lw-tint);
+  --interactive-accent-background-default: var(--lw-fill);
+  --interactive-accent-background-hover: var(--lw-hover);
+  --interactive-accent-background-selected: var(--lw-tint);
+
+  /* 1 px outlines */
+  --border-width: 1px;
+  --border-subtle: var(--lw-line);
+  --border-muted: var(--lw-line);
+  --border-normal: var(--lw-edge);
+  --border-strong: var(--lw-edge);
+  --border-focus: var(--lw-ring);
+  --border-feedback-critical: var(--lw-err);
+  --border-feedback-warning: var(--lw-warn);
+  --border-feedback-positive: var(--lw-ok);
+  --border-feedback-info: var(--lw-edge);
+
+  /* buttons: primary = monochrome "on" fill (text colour, base ink), secondary = outlined */
+  --control-brand-foreground: var(--lw-text);
+  --control-primary-background-default: var(--lw-text);
+  --control-primary-background-hover: var(--lw-subtext1);
+  --control-primary-background-active: var(--lw-subtext0);
+  --control-primary-border-default: transparent;
+  --control-primary-border-hover: transparent;
+  --control-primary-border-active: transparent;
+  --control-primary-text-default: var(--lw-base);
+  --control-primary-text-hover: var(--lw-base);
+  --control-primary-text-active: var(--lw-base);
+  --control-primary-icon-default: var(--lw-base);
+  --control-primary-icon-hover: var(--lw-base);
+  --control-primary-icon-active: var(--lw-base);
+  --control-secondary-background-default: transparent;
+  --control-secondary-background-hover: var(--lw-fill);
+  --control-secondary-background-active: var(--lw-tint);
+  --control-secondary-border-default: var(--lw-edge);
+  --control-secondary-border-hover: var(--lw-ring);
+  --control-secondary-border-active: var(--lw-ring);
+  --control-secondary-text-default: var(--lw-text);
+  --control-secondary-text-hover: var(--lw-text);
+  --control-secondary-text-active: var(--lw-text);
+  --control-secondary-icon-default: var(--lw-text);
+  --control-secondary-icon-hover: var(--lw-text);
+  --control-secondary-icon-active: var(--lw-text);
+  --redesign-button-tertiary-background: transparent;
+  --redesign-button-tertiary-text: var(--lw-text);
+
+  /* fields */
+  --input-background-default: transparent;
+  --input-border-default: var(--lw-edge);
+  --input-border-hover: var(--lw-ring);
+  --input-border-active: var(--lw-ring);
+  --input-text-default: var(--lw-text);
+  --input-placeholder-text-default: var(--lw-overlay2);
+  --input-icon-default: var(--lw-subtext0);
+
+  /* toggles: on = the mark */
+  --switch-background-default: transparent;
+  --switch-background-hover: var(--lw-fill);
+  --switch-background-active: var(--lw-tint);
+  --switch-border-default: var(--lw-edge);
+  --switch-border-hover: var(--lw-ring);
+  --switch-background-selected-default: var(--lw-mark);
+  --switch-background-selected-hover: var(--lw-mark);
+  --switch-border-selected-default: var(--lw-mark);
+  --switch-border-selected-hover: var(--lw-mark);
+  --switch-thumb-background-default: var(--lw-subtext1);
+  --switch-thumb-background-selected-default: var(--lw-mark-fg);
+
+  /* badges, mentions, unread: the mark */
+  --badge-notification-background: var(--lw-mark);
+  --badge-notification-text: var(--lw-mark-fg);
+  --badge-notification-border: transparent;
+  --badge-primary-background: var(--lw-text);
+  --badge-primary-border: transparent;
+  --badge-critical-background: var(--lw-err);
+  --badge-critical-text: var(--lw-base);
+  --mention-background: color-mix(in srgb, var(--lw-mark) 18%, transparent);
+  --mention-foreground: var(--lw-text);
+  --message-background-hover: var(--lw-fill);
+  --message-mentioned-background-default: color-mix(in srgb, var(--lw-mark) 8%, transparent);
+  --message-mentioned-background-hover: color-mix(in srgb, var(--lw-mark) 12%, transparent);
+  --message-highlight-background-default: var(--lw-fill);
+  --message-highlight-background-hover: var(--lw-hover);
+
+  /* status */
+  --status-online: var(--lw-ok);
+  --status-positive: var(--lw-ok);
+  --status-speaking: var(--lw-ok);
+  --status-warning: var(--lw-warn);
+  --status-danger: var(--lw-err);
+
+  /* thin scrollbars */
+  --scrollbar-auto-thumb: var(--lw-edge);
+  --scrollbar-auto-track: transparent;
+  --scrollbar-thin-thumb: var(--lw-edge);
+  --scrollbar-thin-track: transparent;
+  --scrollbar-auto-scrollbar-color-thumb: var(--lw-edge);
+  --scrollbar-auto-scrollbar-color-track: transparent;
+}
+
+/* ---- a few structural touches, on stable hooks only (elements, roles, class prefixes) ---- */
+
+/* message timestamps: Martian Mono, small, quiet */
+time,
+[class*="timestamp_"] {
+  font-family: var(--lw-mono);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+/* links: no colour, a 1 px underline (colour is only for marks) */
+[class*="markup_"] a,
+[class*="markup_"] a:hover {
+  color: var(--lw-text);
+  text-decoration: underline;
+  text-decoration-color: var(--lw-edge);
+  text-underline-offset: 2px;
+}
+[class*="markup_"] a:hover { text-decoration-color: var(--lw-text); }
+
+/* inline code + code blocks: mono on mantle, 1 px outline */
+[class*="markup_"] code {
+  font-family: var(--lw-mono);
+  border: 1px solid var(--lw-line);
+  border-radius: var(--lw-r-ctl);
+}
+
+/* selection: grey tint like the shell */
+::selection { background: var(--lw-tint); color: var(--lw-text); }
+
+/* keyboard focus: soft monochrome ring */
+:focus-visible { outline-color: var(--lw-ring) !important; }
+
+/* ---- solid regions; dots on the content area ---- */
+/* server rail, channel list, members, settings sidebar, top bar, channel header */
+nav[class*="guilds_"],
+[class*="sidebarList_"],
+[class*="sidebarRegion_"],
+[class*="membersWrap_"],
+[class*="membersWrap_"] [class*="members_"] { background: var(--lw-mantle) !important; }
+[class*="base_"] > [class*="bar_"],
+section[class*="title_"][aria-label],
+[class*="chat_"] > section[class*="title_"] { background: var(--lw-base) !important; }
+/* the dotted content: chat + settings pages */
+[class*="chatContent_"],
+[class*="contentRegion_"],
+[class*="pageBody_"] { background: var(--lw-dots) !important; }
+/* user panel + message box: solid mantle plates with a 1 px line */
+section[class*="panels_"] {
+  background: var(--lw-mantle) !important;
+  border: 1px solid var(--lw-line) !important;
+  border-radius: var(--lw-r-card) !important;
+}
+[class*="channelTextArea_"] {
+  background: var(--lw-mantle) !important;
+  box-shadow: inset 0 0 0 1px var(--lw-line) !important;
+  border-radius: var(--lw-r-card) !important;
+}
+[class*="channelTextArea_"] [class*="scrollableContainer_"] { background: transparent !important; }
+/* menus, popouts: solid mantle with a 1 px line */
+[class*="menu_"][role="menu"],
+[class*="popout_"] { background: var(--lw-mantle) !important; border: 1px solid var(--lw-line); }
+
+/* ---- type like the shell: Inter for text, Martian Mono caps for captions / counters, Handjet for big titles ---- */
+[data-text-variant^="eyebrow"],
+h2[class*="sectionTitle"],
+[class*="membersGroup_"] {
+  font-family: var(--lw-mono) !important;
+  font-weight: 300 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px !important;
+}
+[data-text-variant^="heading-xxl"],
+[data-text-variant^="heading-xl"],
+[data-text-variant^="display"] {
+  font-family: var(--lw-dot) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+}
+[class*="numberBadge_"],
+[class*="textBadge_"],
+[class*="count_"],
+[data-text-variant^="code"] { font-family: var(--lw-mono) !important; font-weight: 400; }

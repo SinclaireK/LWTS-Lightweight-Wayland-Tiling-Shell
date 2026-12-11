@@ -1,0 +1,118 @@
+/* LWTS look for Qt 5 / Qt 6 (qt6ct / qt5ct, style Fusion). Rendered by ~/.config/themes/render.lua from templates/lwts-qt.qss
+   into qt6ct/qss/lwts.qss and qt5ct/qss/lwts.qss: edit the template, not the output.
+   Colours: the LWTS palette (also in lwts-qt-colors.conf). QSS has no alpha tokens here: solid ramp steps only.
+   Not styled on purpose (Fusion draws them from the palette): QCheckBox/QRadioButton indicators, QComboBox drop-down,
+   QSpinBox up/down buttons, QScrollBar parts. No bold, no font family/size (theme.py owns the fonts). */
+
+/* ---- buttons = UiButton: fill + 1 px edge, ghost when flat, inverted when default ---- */
+QPushButton {
+  background: #1b1b1a;
+  color: #d9d8d2;
+  border: 1px solid #333330;
+  border-radius: 5px;
+  padding: 4px 14px;
+}
+QPushButton:hover { background: #252523; border-color: #4e4e4a; }
+QPushButton:pressed, QPushButton:checked { background: #2b2b28; color: #f1f0ec; }
+QPushButton:disabled { color: #4e4e4a; border-color: #252523; }
+QPushButton:default {
+  background: #f1f0ec;
+  color: #10100f;
+  border-color: #f1f0ec;
+}
+QPushButton:default:hover { background: #d9d8d2; border-color: #d9d8d2; }
+QPushButton:flat, QToolButton {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+QToolButton:hover, QPushButton:flat:hover { background: #252523; border-color: transparent; }
+QToolButton:checked, QToolButton:pressed { background: #2b2b28; color: #f1f0ec; }
+
+/* ---- fields = UiField: base fill, 1 px overlay0, focus overlay1 ---- */
+QLineEdit, QSpinBox, QDoubleSpinBox, QTextEdit, QPlainTextEdit, QComboBox {
+  background: #10100f;
+  color: #d9d8d2;
+  border: 1px solid #333330;
+  border-radius: 5px;
+  selection-background-color: #2b2b28;
+  selection-color: #f1f0ec;
+}
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QTextEdit:hover, QPlainTextEdit:hover, QComboBox:hover { border-color: #4e4e4a; }
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus { border-color: #878680; }
+QLineEdit:disabled, QSpinBox:disabled, QTextEdit:disabled, QPlainTextEdit:disabled, QComboBox:disabled { color: #4e4e4a; }
+QComboBox QAbstractItemView, QAbstractItemView {
+  background: #10100f;
+  color: #d9d8d2;
+  selection-background-color: #2b2b28;
+  selection-color: #f1f0ec;
+  border: 1px solid #252523;
+  outline: 0;
+}
+QHeaderView::section {
+  background: #10100f;
+  color: #878680;
+  border: none;
+  border-bottom: 1px solid #252523;
+  padding: 4px 8px;
+  font-family: "Martian Mono", "Martian Mono", monospace;
+  font-size: 10px;
+  font-weight: 300;
+}
+
+/* ---- menus, tooltips, popups: solid mantle, 1 px line, window radius ---- */
+QMenu, QToolTip {
+  background: #161615;
+  color: #d9d8d2;
+  border: 1px solid #252523;
+  border-radius: 5px;
+  padding: 4px;
+}
+QMenu::item { padding: 4px 14px; border-radius: 5px; background: transparent; }
+QMenu::item:selected { background: #2b2b28; color: #f1f0ec; }
+QMenu::separator { height: 1px; background: #252523; margin: 4px 8px; }
+
+/* ---- tabs: ghost, selected = tint ---- */
+QTabBar::tab {
+  background: transparent;
+  color: #878680;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 4px 12px;
+  margin: 2px;
+}
+QTabBar::tab:hover { background: #252523; color: #d9d8d2; }
+QTabBar::tab:selected { background: #2b2b28; color: #f1f0ec; }
+QTabWidget::pane { border: 1px solid #252523; border-radius: 5px; }
+
+/* ---- group boxes: caption as Martian Mono ---- */
+QGroupBox {
+  border: 1px solid #252523;
+  border-radius: 5px;
+  margin-top: 12px;
+  padding-top: 6px;
+}
+QGroupBox::title {
+  subcontrol-origin: margin;
+  subcontrol-position: top left;
+  left: 10px;
+  padding: 0 4px;
+  color: #878680;
+  font-family: "Martian Mono", "Martian Mono", monospace;
+  font-size: 10px;
+  font-weight: 300;
+}
+
+/* ---- progress and sliders: text on a line ---- */
+QProgressBar {
+  background: #252523;
+  border: none;
+  border-radius: 999px;
+  text-align: center;
+  color: #d9d8d2;
+  min-height: 6px;
+}
+QProgressBar::chunk { background: #f1f0ec; border-radius: 999px; }
+QSlider::groove:horizontal { height: 4px; background: #252523; border-radius: 999px; }
+QSlider::handle:horizontal { width: 12px; margin: -5px 0; background: #f1f0ec; border-radius: 999px; }
+QSlider::sub-page:horizontal { background: #f1f0ec; border-radius: 999px; }

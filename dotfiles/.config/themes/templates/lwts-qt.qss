@@ -1,0 +1,118 @@
+/* LWTS look for Qt 5 / Qt 6 (qt6ct / qt5ct, style Fusion). Rendered by ~/.config/themes/render.lua from templates/lwts-qt.qss
+   into qt6ct/qss/lwts.qss and qt5ct/qss/lwts.qss: edit the template, not the output.
+   Colours: the LWTS palette (also in lwts-qt-colors.conf). QSS has no alpha tokens here: solid ramp steps only.
+   Not styled on purpose (Fusion draws them from the palette): QCheckBox/QRadioButton indicators, QComboBox drop-down,
+   QSpinBox up/down buttons, QScrollBar parts. No bold, no font family/size (theme.py owns the fonts). */
+
+/* ---- buttons = UiButton: fill + 1 px edge, ghost when flat, inverted when default ---- */
+QPushButton {
+  background: {{ colors.lw_surface0.default.hex }};
+  color: {{ colors.lw_text_body.default.hex }};
+  border: 1px solid {{ colors.lw_overlay0.default.hex }};
+  border-radius: {{ lwts.radius_ctl }};
+  padding: 4px 14px;
+}
+QPushButton:hover { background: {{ colors.lw_surface1.default.hex }}; border-color: {{ colors.lw_overlay1.default.hex }}; }
+QPushButton:pressed, QPushButton:checked { background: {{ colors.lw_surface2.default.hex }}; color: {{ colors.lw_text.default.hex }}; }
+QPushButton:disabled { color: {{ colors.lw_overlay1.default.hex }}; border-color: {{ colors.lw_surface1.default.hex }}; }
+QPushButton:default {
+  background: {{ colors.lw_text.default.hex }};
+  color: {{ colors.lw_base.default.hex }};
+  border-color: {{ colors.lw_text.default.hex }};
+}
+QPushButton:default:hover { background: {{ colors.lw_text_body.default.hex }}; border-color: {{ colors.lw_text_body.default.hex }}; }
+QPushButton:flat, QToolButton {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: {{ lwts.radius_ctl }};
+}
+QToolButton:hover, QPushButton:flat:hover { background: {{ colors.lw_surface1.default.hex }}; border-color: transparent; }
+QToolButton:checked, QToolButton:pressed { background: {{ colors.lw_surface2.default.hex }}; color: {{ colors.lw_text.default.hex }}; }
+
+/* ---- fields = UiField: base fill, 1 px overlay0, focus overlay1 ---- */
+QLineEdit, QSpinBox, QDoubleSpinBox, QTextEdit, QPlainTextEdit, QComboBox {
+  background: {{ colors.lw_base.default.hex }};
+  color: {{ colors.lw_text_body.default.hex }};
+  border: 1px solid {{ colors.lw_overlay0.default.hex }};
+  border-radius: {{ lwts.radius_ctl }};
+  selection-background-color: {{ colors.lw_surface2.default.hex }};
+  selection-color: {{ colors.lw_text.default.hex }};
+}
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QTextEdit:hover, QPlainTextEdit:hover, QComboBox:hover { border-color: {{ colors.lw_overlay1.default.hex }}; }
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus { border-color: {{ colors.lw_subtext0.default.hex }}; }
+QLineEdit:disabled, QSpinBox:disabled, QTextEdit:disabled, QPlainTextEdit:disabled, QComboBox:disabled { color: {{ colors.lw_overlay1.default.hex }}; }
+QComboBox QAbstractItemView, QAbstractItemView {
+  background: {{ colors.lw_base.default.hex }};
+  color: {{ colors.lw_text_body.default.hex }};
+  selection-background-color: {{ colors.lw_surface2.default.hex }};
+  selection-color: {{ colors.lw_text.default.hex }};
+  border: 1px solid {{ colors.lw_surface1.default.hex }};
+  outline: 0;
+}
+QHeaderView::section {
+  background: {{ colors.lw_base.default.hex }};
+  color: {{ colors.lw_subtext0.default.hex }};
+  border: none;
+  border-bottom: 1px solid {{ colors.lw_surface1.default.hex }};
+  padding: 4px 8px;
+  font-family: "{{ ui.mono }}", "Martian Mono", monospace;
+  font-size: 10px;
+  font-weight: 300;
+}
+
+/* ---- menus, tooltips, popups: solid mantle, 1 px line, window radius ---- */
+QMenu, QToolTip {
+  background: {{ colors.lw_mantle.default.hex }};
+  color: {{ colors.lw_text_body.default.hex }};
+  border: 1px solid {{ colors.lw_surface1.default.hex }};
+  border-radius: {{ lwts.radius_window }};
+  padding: 4px;
+}
+QMenu::item { padding: 4px 14px; border-radius: {{ lwts.radius_ctl }}; background: transparent; }
+QMenu::item:selected { background: {{ colors.lw_surface2.default.hex }}; color: {{ colors.lw_text.default.hex }}; }
+QMenu::separator { height: 1px; background: {{ colors.lw_surface1.default.hex }}; margin: 4px 8px; }
+
+/* ---- tabs: ghost, selected = tint ---- */
+QTabBar::tab {
+  background: transparent;
+  color: {{ colors.lw_subtext0.default.hex }};
+  border: 1px solid transparent;
+  border-radius: {{ lwts.radius_ctl }};
+  padding: 4px 12px;
+  margin: 2px;
+}
+QTabBar::tab:hover { background: {{ colors.lw_surface1.default.hex }}; color: {{ colors.lw_text_body.default.hex }}; }
+QTabBar::tab:selected { background: {{ colors.lw_surface2.default.hex }}; color: {{ colors.lw_text.default.hex }}; }
+QTabWidget::pane { border: 1px solid {{ colors.lw_surface1.default.hex }}; border-radius: {{ lwts.radius_card }}; }
+
+/* ---- group boxes: caption as Martian Mono ---- */
+QGroupBox {
+  border: 1px solid {{ colors.lw_surface1.default.hex }};
+  border-radius: {{ lwts.radius_card }};
+  margin-top: 12px;
+  padding-top: 6px;
+}
+QGroupBox::title {
+  subcontrol-origin: margin;
+  subcontrol-position: top left;
+  left: 10px;
+  padding: 0 4px;
+  color: {{ colors.lw_subtext0.default.hex }};
+  font-family: "{{ ui.mono }}", "Martian Mono", monospace;
+  font-size: 10px;
+  font-weight: 300;
+}
+
+/* ---- progress and sliders: text on a line ---- */
+QProgressBar {
+  background: {{ colors.lw_surface1.default.hex }};
+  border: none;
+  border-radius: {{ lwts.radius_pill }};
+  text-align: center;
+  color: {{ colors.lw_text_body.default.hex }};
+  min-height: 6px;
+}
+QProgressBar::chunk { background: {{ colors.lw_text.default.hex }}; border-radius: {{ lwts.radius_pill }}; }
+QSlider::groove:horizontal { height: 4px; background: {{ colors.lw_surface1.default.hex }}; border-radius: {{ lwts.radius_pill }}; }
+QSlider::handle:horizontal { width: 12px; margin: -5px 0; background: {{ colors.lw_text.default.hex }}; border-radius: {{ lwts.radius_pill }}; }
+QSlider::sub-page:horizontal { background: {{ colors.lw_text.default.hex }}; border-radius: {{ lwts.radius_pill }}; }

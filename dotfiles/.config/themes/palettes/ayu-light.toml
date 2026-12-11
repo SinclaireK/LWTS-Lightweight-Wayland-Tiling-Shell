@@ -1,0 +1,33 @@
+# LWTS palette Ayu Light (Claude, 2026-12-10): coder palette, colours from the upstream scheme (ramp derived from background/foreground); the [roles] table is the LWTS ramp (Theme.crust ... Theme.accentFg).
+name = "Ayu Light"
+mode = "light"
+
+background = "#fcfcfc"
+foreground = "#5c6166"
+accent = "#d07634"
+tertiary = "#399ee6"
+selection = "#e7eaed"
+
+ansi = ["#5c6166", "#f07171", "#86b300", "#f2ae49", "#399ee6", "#a37acc", "#4cbf99", "#abb0b6"]
+ansi_bright = ["#828c99", "#f07171", "#86b300", "#f2ae49", "#399ee6", "#a37acc", "#4cbf99", "#d1d5db"]
+
+[roles]
+crust = "#eceded"
+mantle = "#f6f6f6"
+mantle_hi = "#f2f3f3"
+base = "#fcfcfc"
+surface0 = "#fefefe"
+surface1 = "#f1f1f2"
+surface2 = "#e9e9ea"
+overlay0 = "#d9dadb"
+overlay1 = "#bfc1c3"
+overlay2 = "#a4a7aa"
+subtext0 = "#6e7276"
+subtext1 = "#666a6f"
+text_body = "#60656a"
+text = "#5c6166"
+accent = "#d07634"
+accent_fg = "#000000"
+success = "#86b300"
+warning = "#f2ae49"
+error = "#f07171"

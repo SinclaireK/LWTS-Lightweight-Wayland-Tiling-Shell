@@ -1,0 +1,4 @@
+// Written by LWTS (services/FloatMode.qml): focus follows the mouse in the scrolling layout; float mode replaces this with click-to-focus.
+input {
+    focus-follows-mouse max-scroll-amount="10%"
+}

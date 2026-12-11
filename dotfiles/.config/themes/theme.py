@@ -8,9 +8,13 @@ Material roles the app templates expect, then render.lua (luajit) fills the temp
   theme menu            pick a theme in rofi (grid with previews)
   theme set <id|name>   apply a theme
   theme current         print current id
-  theme wallpaper-set <file>  niri: put a wallpaper on screen (LWTS Wallpaper)
+  theme wallpaper-set <file> [--output NAME | --all]  niri: put a wallpaper on screen (LWTS Wallpaper); --output = that monitor only,
+                               --all = every monitor (drops the per-monitor ones); plain = the shared one, per-monitor ones stay
+  theme wallpaper-unset --output NAME  that monitor shows the shared wallpaper again
   theme personalize     rofi menu: theme, wallpaper, wallpaper recolour, opacity
   theme display <img>   path to show for a wallpaper (recoloured copy when "recolor" is on)
+  theme warm            render every wallpaper for the current settings into the cache (low priority)
+  theme prune [--yes]   list (or with --yes delete) old cache combinations, keeping the current + 4 most recent
 
 Settings (~/.config/themes/settings.toml): opacity, recolor = "off" | "soft" | "full", font, mono,
 bar_font / bar_opacity (waybar only; empty = same as font / opacity).
@@ -36,7 +40,7 @@ WALL_WANT = HOME / ".cache/themes/wall.want"     # the newest `wallpaper-set` re
 APPLY_WANT = HOME / ".cache/themes/apply.want"   # the newest `apply` request (pid + theme)
 SETTINGS = HOME / ".config/themes/settings.toml"
 RENDERER = HOME / ".config/themes/render.lua"   # fills the app templates from RENDER_JSON (replaced matugen)
-FALLBACK_THEME = "garnet-dark"                 # when the saved theme is gone (the removed "material" one)
+FALLBACK_THEME = "moonstone-dark"                 # when the saved theme is gone (the removed "material" one)
 LUTGEN = shutil.which("lutgen") or str(HOME / ".cargo/bin/lutgen")
 WALLS = HOME / "Pictures/Wallpapers"
 RECOLOR = HOME / ".cache/wallpaper-recolor"
@@ -46,6 +50,7 @@ WALL_SETTER = SCRIPTS / "next-wallpaper.sh"
 STATE_DIR = HOME / ".local/state"
 WALL_ORIG = STATE_DIR / "lwts-wallpaper"           # the original (not recoloured) wallpaper
 WALL_SHOWN = STATE_DIR / "lwts-wallpaper-shown"    # what is on screen: the original or its recoloured copy
+WALL_OUTS = STATE_DIR / "lwts-wallpaper-outputs.json"   # per-monitor wallpapers: {"DP-2": {"orig": ..., "shown": ...}}; a monitor not in it shows the shared one
 
 
 def on_hyprland():
@@ -57,12 +62,35 @@ def on_hyprland():
     return subprocess.run(["pgrep", "-x", "hyprpaper"], capture_output=True).returncode == 0
 
 
-def set_wallpaper(orig):
-    """Put a wallpaper on screen. Hyprland: next-wallpaper.sh (hyprpaper). Anything else (niri): the state files."""
+def wall_outs():
+    try:
+        d = json.loads(WALL_OUTS.read_text())
+        return {k: v for k, v in d.items() if isinstance(v, dict) and v.get("orig")} if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_outs(d):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = WALL_OUTS.with_name(f".{WALL_OUTS.name}.{os.getpid()}")
+    tmp.write_text(json.dumps(d, indent=1))
+    os.replace(tmp, WALL_OUTS)   # atomic, like the two state files
+
+
+def set_wallpaper(orig, output=None, every=False):
+    """Put a wallpaper on screen. Hyprland: next-wallpaper.sh (hyprpaper). Anything else (niri): the state files.
+    output: that monitor only (lwts-wallpaper-outputs.json); every: the shared one AND no per-monitor ones left."""
     if on_hyprland():
         subprocess.run(["bash", str(WALL_SETTER), "set", orig],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
+    if output:
+        d = wall_outs()
+        d[output] = {"orig": orig, "shown": display(orig)}
+        write_outs(d)
+        return
+    if every and WALL_OUTS.exists():
+        write_outs({})
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     tmp_o = WALL_ORIG.with_name(f".{WALL_ORIG.name}.{os.getpid()}")
     tmp_o.write_text(orig)
@@ -73,15 +101,10 @@ def set_wallpaper(orig):
     os.replace(tmp, WALL_SHOWN)
 RECOLOR_MODES = ("off", "soft", "full")
 WALL_DIMS = {"off": 0.0, "light": 0.25, "strong": 0.45}   # settings.toml wall_dim: how much darker the wallpaper is drawn
-# popular rice fonts (installed into ~/.local/share/fonts/rice; terminal ones are Nerd Font builds)
-FONTS_UI = ("Space Grotesk", "Adwaita Sans", "Inter", "Geist", "Rubik", "IBM Plex Sans",
-            "JetBrainsMono Nerd Font", "Terminess Nerd Font")
-FONTS_MONO = ("Adwaita Mono", "JetBrainsMono Nerd Font", "FiraCode Nerd Font", "CaskaydiaCove Nerd Font",
-              "Maple Mono NF", "Terminess Nerd Font")
-# pixel fonts are only sharp at their native pixel sizes (multiples of their grid)
-# Terminess (Terminus) has many native sizes -> sharp and normal-sized (14 px UI, 18 px terminal).
-# Departure Mono / Cozette were removed: sharp only at 11/13 px (too small) or double (too big).
-PIXEL_FONTS = {"Terminess Nerd Font": (12, 14, 16, 18, 20, 22, 24, 28, 32)}
+# fixed font stack (user 2026-12-09, no font choice): Inter UI, Martian Mono mono, Handjet numerals, Tiny5 pixel badges (~/.local/share/fonts/nothing)
+FONTS_UI = ("Inter",)
+FONTS_MONO = ("Martian Mono",)
+PIXEL_FONTS = {}   # pixel-font sharpness rules: none while no pixel font is selectable
 # sizes (pt for GTK/Qt/rofi/terminal; waybar px = UI px * 14/14.67); 96 dpi -> px = pt * 4/3
 BASE_UI_PT, BASE_MONO_PT, BASE_BAR_PX = 11, 14, 14
 BORDER_STEPS = ("0.00", "0.10", "0.19", "0.30", "0.45", "0.60", "0.80", "1.00")  # 0.19 = the old fixed 0x30
@@ -153,6 +176,14 @@ def roles(p):
         "on_error_container": mix(red, fg, 0.45),
     }
     r |= tonal(acc, "primary") | tonal(sec, "secondary") | tonal(ter, "tertiary")
+    # LWTS ramp (crust ... accent_fg, success/warning/error) from an optional [roles] table: exported as lw_<role> for Theme.qml;
+    # the Material container roles then follow the ramp so old screens already sit inside the palette.
+    lw = p.get("roles") or {}
+    for k, v in lw.items():
+        r["lw_" + k] = v
+    if "surface0" in lw and "surface1" in lw:
+        r["surface_container"] = lw["surface0"]
+        r["surface_container_high"] = lw["surface1"]
     return r
 
 
@@ -246,7 +277,7 @@ def settings():
     wd = str(cfg.get("wall_dim", "off"))
     return {"opacity": op, "recolor": rc if rc in RECOLOR_MODES else "off", "wall_dim": WALL_DIMS.get(wd, 0.0),
             "wallpaper_dots": bool(cfg.get("wallpaper_dots", True)),   # Nothing style: dot grid baked into the shown wallpaper
-            "font": str(cfg.get("font") or "Adwaita Sans"), "mono": str(cfg.get("mono") or "Adwaita Mono"),   # "" = Settings → Font → Theme
+            "font": str(cfg.get("font") or "Inter"), "mono": str(cfg.get("mono") or "Martian Mono"),   # "" = Settings → Font → Theme
             "bar_font": str(cfg.get("bar_font", "")), "bar_opacity": bar_op,
             "border_opacity": _float(cfg.get("border_opacity"), 0.19),
             "size": BASE_UI_PT * _scale(cfg), "mono_size": BASE_MONO_PT * _scale(cfg)}
@@ -327,15 +358,60 @@ def add_dots(im, tid):
     ink = np.array([int(fg[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
     xs = (np.arange(w, dtype=np.float32) + 0.5) % step - step / 2
     ys = (np.arange(h, dtype=np.float32) + 0.5) % step - step / 2
-    d = np.sqrt(xs[None, :] ** 2 + ys[:, None] ** 2)
-    a = np.clip(rad + 0.5 * max(1.0, 1 / k) - d, 0, 1) * 0.13   # anti-aliased dot edge, 13% like the old overlay
-    base = np.asarray(im.convert("RGB"), np.float32)
-    out = base * (1 - a[..., None]) + ink * a[..., None]
-    return Image.fromarray(out.astype(np.uint8))
+    reach = rad + 0.5 * max(1.0, 1 / k)   # a dot pixel is visible only where the distance to the dot centre is below this
+    # sparse: only the few columns / rows near a dot centre can be inside a dot, so the mask is built on that sub-grid and only
+    # those pixels are blended (the old version made 4 full-frame float32 arrays: ~0.5 GB peak, 100-300 ms per picture)
+    cx, cy = np.flatnonzero(np.abs(xs) < reach), np.flatnonzero(np.abs(ys) < reach)
+    d = np.sqrt(xs[cx][None, :] ** 2 + ys[cy][:, None] ** 2)
+    a = np.clip(reach - d, 0, 1) * 0.13   # anti-aliased dot edge, 13% like the old overlay
+    iy, ix = np.nonzero(a)
+    a = a[iy, ix][:, None]
+    iy, ix = cy[iy], cx[ix]
+    out = np.array(im.convert("RGB"))   # writable uint8 copy
+    out[iy, ix] = (out[iy, ix].astype(np.float32) * (1 - a) + ink * a).astype(np.uint8)
+    return Image.fromarray(out)
+
+
+def cache_tag(t, dim, dots):
+    """Cache folder name: one folder per tint + dim + dots combination (t = recolor_target())."""
+    return (f"{t[0]}-{t[1]}" if t else "plain") + (f"-dim{round(dim * 100)}" if dim else "") + (f"-dots-{current_theme() or 'x'}" if dots else "")
+
+
+def _display_default(src, dim, dots):
+    """A default wallpaper (wallgen.py: a smooth, already dithered gradient in the theme colours): no tint (it is the theme), Dim is done in floating
+    point and dithered again before rounding to 8 bit, the cache copy is lossless PNG. (Dimming the 8-bit picture and saving a JPEG brought the steps
+    of a dark gradient back: runs of 350-470 px of one colour.) Without Dim and Dots the file itself goes to the screen."""
+    if not dim and not dots:
+        return str(src)
+    tag = "def" + (f"-dim{round(dim * 100)}" if dim else "") + (f"-dots-{current_theme() or 'x'}" if dots else "")
+    out = RECOLOR / tag / src.name
+    try:
+        os.utime(RECOLOR / tag)   # "last used" for `prune`
+    except OSError:
+        pass
+    if not out.exists() or out.stat().st_mtime < max(src.stat().st_mtime, Path(__file__).stat().st_mtime):
+        import numpy as np
+        from PIL import Image
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(src) as im:
+            a = np.asarray(im.convert("RGB"), np.float32)
+        if dim:
+            a = a * (1.0 - dim)
+        rng = np.random.default_rng(7)
+        n = (rng.random(a.shape[:2], dtype=np.float32) + rng.random(a.shape[:2], dtype=np.float32) - 1.0) * 1.4   # triangular, ~+-1.4 levels: survives the screen scaling
+        im2 = Image.fromarray(np.clip(np.floor(a + 0.5 + n[..., None]), 0, 255).astype(np.uint8))
+        if dots:
+            im2 = add_dots(im2, current_theme())
+        tmp = out.with_name(f".{out.name}.{os.getpid()}.tmp")
+        im2.save(tmp, format="PNG", compress_level=3)
+        os.replace(tmp, out)
+    return str(out)
 
 
 def display(image):
     """Path to put on screen for an original wallpaper: itself, or a cached recoloured copy."""
+    if image and Path(image).exists() and is_default_wallpaper(image):
+        return _display_default(Path(image), settings()["wall_dim"], settings()["wallpaper_dots"])
     t = recolor_target()
     dim = settings()["wall_dim"]
     dots = settings()["wallpaper_dots"]
@@ -346,13 +422,18 @@ def display(image):
         rel = src.resolve().relative_to(WALLS.resolve()).with_suffix(".jpg")
     except ValueError:
         rel = Path(src.stem + ".jpg")
-    tag = (f"{t[0]}-{t[1]}" if t else "plain") + (f"-dim{round(dim * 100)}" if dim else "") + (f"-dots-{current_theme() or 'x'}" if dots else "")   # one cache folder per tint + dim + dots combination
+    tag = cache_tag(t, dim, dots)
     out = RECOLOR / tag / rel
+    try:
+        os.utime(RECOLOR / tag)   # "last used" for `prune` (a hit does not write the folder otherwise)
+    except OSError:
+        pass
     newest = max(src.stat().st_mtime, palette_mtime(t[0]) if t else Path(__file__).stat().st_mtime)
     if not out.exists() or out.stat().st_mtime < newest:
         from PIL import Image, ImageEnhance
         out.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(src) as im:
+            im.draft("RGB", (2560, 1440))   # a big JPEG is decoded already halved / quartered (the screens are 2560 wide at most): 3-4x faster, same look
             im = recolor_image(im, t[0], t[1]) if t else im.convert("RGB")
             if dim:
                 im = ImageEnhance.Brightness(im).enhance(1.0 - dim)
@@ -363,6 +444,107 @@ def display(image):
             im.save(tmp, format="JPEG", quality=94)
             os.replace(tmp, out)
     return str(out)
+
+
+def _warm_one(f):
+    try:
+        display(f)
+    except Exception:
+        pass
+
+
+def warm():
+    """Render the recoloured / dimmed / dotted copy of every wallpaper for the current settings into the cache, at low priority, so a live
+    preview in the picker is a cache hit (a miss costs 0.1-0.6 s). Starts at the wallpaper on screen and works outwards (the ones the user
+    scrolls to first are ready first), three renders at a time. One run at a time; a second `warm` just exits."""
+    try:
+        os.nice(10)
+    except OSError:
+        pass
+    with open(APPLY_LOCK.with_name("warm.lock"), "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return
+        files = [str(f) for f in sorted(WALLS.glob("*")) if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")]
+        try:
+            cur = files.index(current_wallpaper())
+        except ValueError:
+            cur = 0
+        order = sorted(range(len(files)), key=lambda i: (min((i - cur) % len(files), (cur - i) % len(files)), (i - cur) % len(files)))
+        todo = [files[i] for i in order]
+        if len(todo) < 2:
+            for f in todo:
+                _warm_one(f)
+            return
+        kids = []
+        for n in range(3):   # plain fork, no pickling: worker n takes every third file, so the order of `todo` still holds
+            pid = os.fork()
+            if pid == 0:
+                try:
+                    for f in todo[n::3]:
+                        _warm_one(f)
+                finally:
+                    os._exit(0)
+            kids.append(pid)
+        for pid in kids:
+            os.waitpid(pid, 0)
+
+
+def _combo_dirs():
+    """[(folder, bytes, last used)] of the cache combinations, newest first."""
+    rows = []
+    for d in RECOLOR.glob("*"):
+        try:
+            if d.is_dir() and not d.is_symlink():
+                size = 0
+                for f in d.rglob("*"):
+                    try:   # a render (warm / a picker preview) renames files while we count: a vanished one is just skipped
+                        size += f.stat().st_size if f.is_file() else 0
+                    except OSError:
+                        pass
+                rows.append((d, size, d.stat().st_mtime))
+        except OSError:
+            pass
+    return sorted(rows, key=lambda r: -r[2])
+
+
+def _shown_combos():
+    """Cache folders that the wallpaper state files point to: what is on screen must never be deleted from under the shell."""
+    out = set()
+    for f in (WALL_SHOWN, HOME / ".config/hypr/hyprpaper.conf", WALL_OUTS):
+        try:
+            txt = f.read_text()
+            if f == WALL_OUTS:
+                txt = "\n".join(v.get("shown", "") for v in wall_outs().values())
+        except OSError:
+            continue
+        for line in txt.splitlines():
+            val = line.split("=", 1)[1].strip() if f.suffix == ".conf" and "=" in line else line.strip()
+            try:
+                out.add(RECOLOR / Path(val).resolve().relative_to(RECOLOR.resolve()).parts[0])
+            except (ValueError, IndexError, OSError):
+                pass
+    return out
+
+
+def prune(keep=5, really=False):
+    """Cache folders of old tint / dim / dots / theme combinations: each costs ~35 MB and nothing removes it. Keeps the current
+    combination plus the most recently used ones (`keep` in all). Lists what would go; deletes only with `prune --yes`."""
+    t, dim, dots = recolor_target(), settings()["wall_dim"], settings()["wallpaper_dots"]
+    now = RECOLOR / cache_tag(t, dim, dots)
+    rows = _combo_dirs()
+    pinned = _shown_combos() | {now}   # the current combination and the one on screen are never deleted, whatever their age
+    kept = [r for r in rows if r[0] in pinned] + [r for r in rows if r[0] not in pinned]
+    keep = max(keep, len([r for r in rows if r[0] in pinned]))
+    kept, gone = kept[:keep], kept[keep:]
+    for d, size, mt in kept:
+        print(f"keep    {size / 1e6:7.1f} MB  {d.name}")
+    for d, size, mt in gone:
+        print(f"delete  {size / 1e6:7.1f} MB  {d.name}")
+        if really:
+            shutil.rmtree(d, ignore_errors=True)   # a render may still write into it: leave the rest for the next run
+    print(f"{'deleted' if really else 'would delete'} {len(gone)} folders, {sum(r[1] for r in gone) / 1e6:.0f} MB; keeping {len(kept)}, {sum(r[1] for r in kept) / 1e6:.0f} MB")
 
 
 def refresh_wallpaper():
@@ -383,6 +565,13 @@ def refresh_wallpaper():
         pass
     if display(orig) != shown:
         set_wallpaper(orig)
+    d, changed = wall_outs(), False   # the per-monitor ones follow tint / dim / dots / theme too
+    for k, v in d.items():
+        s = display(v["orig"])
+        if s != v.get("shown"):
+            v["shown"], changed = s, True
+    if changed:
+        write_outs(d)
 
 
 def preview(tid):
@@ -547,7 +736,7 @@ def font_sizes(font, mono, size=BASE_UI_PT, mono_size=BASE_MONO_PT, bar_font=Non
 
 def ui_settings():
     cfg = settings()
-    op = cfg["opacity"]
+    op = 1.0 if LITE.exists() else cfg["opacity"]   # a re-render during Lite keeps it opaque
     bar_op = op if cfg["bar_opacity"] is None else cfg["bar_opacity"]
     bar_font = cfg["bar_font"] or cfg["font"]
     return {"opacity": f"{op:.2f}", "alpha_hex": f"{round(op * 255):02x}", "bar_opacity": f"{bar_op:.2f}",
@@ -607,11 +796,30 @@ def set_desktop_mode(dark):
         except (OSError, KeyError, ValueError, subprocess.CalledProcessError):
             pass
         gsettings("icon-theme", "")   # re-set via "" so apps notice the new colours under the same name
+    if icon == "LWTS-Squircle":   # Breeze + app icons on one squircle plate, palette tones (icons-squircle.py, reads current.json)
+        try:
+            subprocess.run([str(HOME / ".config/themes/icons-squircle.py"), str(HOME / ".local/share/icons/LWTS-Squircle")],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["gtk-update-icon-cache", "-q", str(HOME / ".local/share/icons/LWTS-Squircle")],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError):
+            pass
+        gsettings("icon-theme", "")   # re-set via "" so apps notice the new colours under the same name
+    mono = {"YAMIS-LWTS": "yamis", "FrostedGlass-LWTS": "frostedglass"}   # palette-recoloured sets: source in ~/.local/share/lwts/icon-src/<src>
+    if icon in mono:   # icons-mono.lua recolours the set to the current palette (lw_base -> lw_text ramp)
+        try:
+            pal = json.loads(RENDER_JSON.read_text())["colors"]
+            subprocess.run([str(HOME / ".config/themes/icons-mono.lua"), str(HOME / ".local/share/lwts/icon-src" / mono[icon]),
+                            str(HOME / ".local/share/icons" / icon), pal["lw_base"]["default"]["color"], pal["lw_text"]["default"]["color"]],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, KeyError, ValueError, subprocess.CalledProcessError):
+            pass
+        gsettings("icon-theme", "")   # re-set via "" so apps notice the new colours under the same name
     gsettings("icon-theme", icon)
     for conf in (HOME / ".config/qt6ct/qt6ct.conf", HOME / ".config/qt5ct/qt5ct.conf"):
         if conf.exists():
             lines = conf.read_text().splitlines()
-            pal = f"color_scheme_path={conf.parent}/colors/Adwaita-{'Dark' if dark else 'Light'}.conf"   # stock Adwaita palette, not the theme's
+            pal = f"color_scheme_path={conf.parent}/colors/LWTS.conf"   # LWTS palette (render.lua from templates/lwts-qt*-colors.conf; dark/light follows the palette)
             lines = [f"icon_theme={icon}" if l.startswith("icon_theme=") else pal if l.startswith("color_scheme_path=") else l
                      for l in lines]
             conf.write_text("\n".join(lines) + "\n")
@@ -635,10 +843,10 @@ def write_fontconfig(font, mono):
     FONTCONFIG.parent.mkdir(parents=True, exist_ok=True)
     FONTCONFIG.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n'
                           "<!-- generated by ~/.config/themes/theme.py (Personalization -> Font) -->\n<fontconfig>\n"
-                          + alias("sans-serif", font, "Adwaita Sans", "Noto Sans", "Noto Color Emoji")
-                          + alias("system-ui", font, "Adwaita Sans", "Noto Sans")
+                          + alias("sans-serif", font, "Noto Sans", "Noto Color Emoji")
+                          + alias("system-ui", font, "Noto Sans")
                           + alias("serif", "Noto Serif", "DejaVu Serif")
-                          + alias("monospace", mono, "Adwaita Mono", "Noto Sans Mono", "Symbols Nerd Font Mono")
+                          + alias("monospace", mono, "Noto Sans Mono", "Symbols Nerd Font Mono")
                           + "".join(f"""  <!-- pixel font: hard edges, no smoothing (sharp at its native sizes) -->
   <match target="font">
     <test name="family"><string>{f}</string></test>
@@ -667,6 +875,39 @@ def set_desktop_fonts(font, mono, size, mono_size):
 
 MANGO = Path.home() / ".config/MangoHud/MangoHud.conf"
 MANGO_FULL = Path.home() / ".local/state/themes/mangohud.full.conf"   # the template render, before the settings.toml choices
+
+
+MANGO_DOT = Path.home() / ".local/share/lwts/mangohud/Ndot57Caps-mangohud.ttf"   # converted from fonts/rice/dot/Ndot57Caps-Regular.otf
+
+
+def _font_file(family):
+    """A TrueType file for a font family (fc-match), or "" (MangoHud cannot read CFF/OTF outlines)."""
+    try:
+        r = subprocess.run(["fc-match", "-f", "%{file}\n%{fontformat}", f"{family}:style=Regular"],
+                           capture_output=True, text=True, timeout=5).stdout.split("\n")
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return r[0] if len(r) > 1 and r[1] == "TrueType" and r[0].endswith(".ttf") else ""
+
+
+LITE = Path.home() / ".local/state/themes/lite"   # flag: LWTS Lite with game_transparency on -> everything opaque
+ALACRITTY_COLORS = Path.home() / ".config/alacritty/colors.toml"
+
+
+def lite(on):
+    """`theme lite on|off` (LWTS Session on Lite): opaque Alacritty + MangoHud background; off = back to settings.toml."""
+    if not on and not LITE.exists():
+        return
+    if on:
+        LITE.parent.mkdir(parents=True, exist_ok=True)
+        LITE.touch()
+    else:
+        LITE.unlink()
+    op = 1.0 if on else settings()["opacity"]
+    if ALACRITTY_COLORS.exists():   # alacritty reloads its config on change
+        t = ALACRITTY_COLORS.read_text()
+        ALACRITTY_COLORS.write_text(re.sub(r"(?m)^opacity = .*$", f"opacity = {op:.2f}", t))
+    write_mangohud()
 
 
 def write_mangohud(fresh=False):
@@ -708,7 +949,7 @@ def write_mangohud(fresh=False):
         elif k == "font_size":
             line = f"font_size={int(cfg.get('mango_font', 20))}"
         elif k == "background_alpha":
-            line = f"background_alpha={float(cfg.get('mango_alpha', 0.45))}"
+            line = f"background_alpha={float(cfg.get('mango_alpha', 0.45))}"   # user: MangoHud stays see-through in Lite too
         elif k == "fps_limit":
             rest = [x for x in line.split("=", 1)[1].split(",") if x != lim]
             line = "fps_limit=" + ",".join([lim] + rest)
@@ -721,6 +962,13 @@ def write_mangohud(fresh=False):
     if method in ("early", "late") and "fps_limit_method" not in seen:
         out.append(f"fps_limit_method={method}")
     out += [f"{k}={v}" for k, v in binds.items() if k not in seen]
+    # Nothing look: dot-matrix numerals (Ndot57Caps as TrueType: MangoHud's stb_truetype reads no CFF) + the theme's mono for text
+    out = [l for l in out if not l.startswith(("font_file=", "font_file_text="))]
+    if MANGO_DOT.exists():
+        out.append(f"font_file={MANGO_DOT}")
+    mono = _font_file(str(cfg.get("mono", "Martian Mono")))
+    if mono:
+        out.append(f"font_file_text={mono}")
     # my presets (Settings -> Gaming -> Overlay): "Name|id,id" strings; cycled in a game by toggle_preset when mango_cycle is on
     mine = [x.split("|", 1) for x in cfg.get("mango_presets", []) if isinstance(x, str) and "|" in x][:8]
     presets_conf = MANGO.parent / "presets.conf"
@@ -749,17 +997,54 @@ def apply(tid, notify=True):
         _apply(tid, notify)
 
 
-def wallpaper_latest(orig):
+def wallpaper_latest(orig, output=None, every=False):
     # same rule as apply(): previews fire many `wallpaper-set` runs, each renders a copy (slow); unserialized, the slowest
     # finished last and left an OLD wallpaper on screen. One at a time, the newest request wins.
+    # one "newest" slot per monitor: a pick on DP-2 right after one on HDMI-A-1 must not drop the first
+    want = WALL_WANT.with_name(WALL_WANT.name + (f".{output}" if output else ""))
     token = f"{os.getpid()} {orig}"
-    WALL_WANT.parent.mkdir(parents=True, exist_ok=True)
-    WALL_WANT.write_text(token)
+    want.parent.mkdir(parents=True, exist_ok=True)
+    want.write_text(token)
     with open(APPLY_LOCK, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        if WALL_WANT.read_text() != token:
+        if want.read_text() != token:
             return
-        set_wallpaper(orig)
+        set_wallpaper(orig, output, every)
+
+
+def wallpaper_unset(output):
+    with open(APPLY_LOCK, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        d = wall_outs()
+        if d.pop(output, None) is not None:
+            write_outs(d)
+
+
+DEFAULT_WALLS = HOME / ".local/share/lwts/wallpapers"   # the baked-in default wallpapers: <family>/<theme>.png, drawn by wallgen.py
+
+
+def default_wallpaper(tid):
+    f = DEFAULT_WALLS / tid.rsplit("-", 1)[0] / f"{tid}.png"
+    return str(f) if f.exists() else None
+
+
+def is_default_wallpaper(path):
+    try:
+        return DEFAULT_WALLS.resolve() in Path(path).resolve().parents
+    except (OSError, ValueError):
+        return False
+
+
+def _palette_cursor():
+    """cursor_theme = "lwts-auto": rebuild Breeze in the new palette (lwts-cursor-palette, ~0.2 s, in the background).
+    It writes ~/.cache/themes/cursor.name; the shell (Prefs.qml + Look.qml) then points niri / GTK at it."""
+    try:
+        cur = tomllib.loads(SETTINGS.read_text()).get("cursor_theme")
+    except (OSError, tomllib.TOMLDecodeError):
+        return
+    gen = HOME / ".local/bin/lwts-cursor-palette"
+    if cur == "lwts-auto" and gen.exists():
+        subprocess.Popen([str(gen)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 def _apply(tid, notify):
@@ -767,10 +1052,21 @@ def _apply(tid, notify):
     RENDER_JSON.parent.mkdir(parents=True, exist_ok=True)
     RENDER_JSON.write_text(json.dumps(data, indent=1))
     subprocess.run([str(RENDERER), str(RENDER_JSON)], stdout=subprocess.DEVNULL)
+    _palette_cursor()
     set_desktop_mode(data["is_dark_mode"])
     set_desktop_fonts(data["ui"]["font"], data["ui"]["mono"], data["ui"]["size_pt"], data["ui"]["mono_ui_pt"])
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(tid + "\n")
+    # a default wallpaper follows the theme (also a dark <-> light switch); a wallpaper the user picked himself stays
+    cur, dw = current_wallpaper(), default_wallpaper(tid)
+    if dw and cur and cur != dw and is_default_wallpaper(cur):
+        set_wallpaper(dw)
+    d = wall_outs()   # same rule per monitor
+    if dw and any(v["orig"] != dw and is_default_wallpaper(v["orig"]) for v in d.values()):
+        for v in d.values():
+            if v["orig"] != dw and is_default_wallpaper(v["orig"]):
+                v["orig"] = dw
+        write_outs(d)   # refresh_wallpaper() below renders their copies
     refresh_wallpaper()
     write_mangohud(fresh=True)
     if notify and not os.environ.get("THEME_QUIET"):   # LWTS previews themes live: no toast per step
@@ -911,7 +1207,17 @@ def main():
         print(display(sys.argv[2]))
     elif cmd == "wallpaper-set" and len(sys.argv) > 2:
         # niri: LWTS Wallpaper.set() -> here. Puts the wallpaper on screen (state files), then the theme follows it
-        wallpaper_latest(sys.argv[2])
+        a = sys.argv[3:]
+        out = a[a.index("--output") + 1] if "--output" in a and a.index("--output") + 1 < len(a) else None
+        wallpaper_latest(sys.argv[2], out, "--all" in a)
+    elif cmd == "wallpaper-unset" and "--output" in sys.argv[2:-1]:
+        wallpaper_unset(sys.argv[sys.argv.index("--output") + 1])
+    elif cmd == "warm":
+        warm()
+    elif cmd == "prune":   # lists; `prune --yes` deletes the old cache combinations (keeps current + 4 most recent)
+        prune(really="--yes" in sys.argv[2:])
+    elif cmd == "lite" and len(sys.argv) > 2 and sys.argv[2] in ("on", "off"):
+        lite(sys.argv[2] == "on")
     elif cmd == "mangohud":
         write_mangohud()  # after changing mango_* in settings.toml
     elif cmd == "set" and len(sys.argv) > 2:

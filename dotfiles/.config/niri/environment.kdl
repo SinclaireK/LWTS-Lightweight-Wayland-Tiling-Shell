@@ -1,0 +1,21 @@
+// ---- environment (from hyprland/core/env.lua; cursor theme/size are in lwts.kdl) ----
+environment {
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_QPA_PLATFORMTHEME "qt6ct"
+    GDK_BACKEND "wayland,x11,*"
+    SDL_VIDEODRIVER "wayland,x11"
+    ELECTRON_OZONE_PLATFORM_HINT "wayland"
+    GTK_USE_PORTAL "1"
+    MOZ_ENABLE_WAYLAND "1"
+    _JAVA_AWT_WM_NONREPARENTING "1"
+    MESA_VK_WSI_PRESENT_MODE "immediate"
+    MESA_SHADER_CACHE_MAX_SIZE "12G"
+    VKD3D_SWAPCHAIN_PRESENT_MODE "IMMEDIATE"
+    VKD3D_SWAPCHAIN_LATENCY_FRAMES "2"
+    DXVK_CONFIG "dxvk.latencySleep = True"
+    STEAM_COMPAT_CONFIG "dxvklowlatency,vkd3dlowlatency,lowlatencylayer,vkreflex"
+    LIBVA_DRIVER_NAME "radeonsi"
+    VDPAU_DRIVER "radeonsi"
+    ENABLE_LAYER_MESA_ANTI_LAG "1"
+    LWTS_NIRI "1"
+}
