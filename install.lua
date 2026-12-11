@@ -142,7 +142,7 @@ local execs = {}
 for _, p in ipairs(lines(cap("cd " .. q(SRC) .. " && find . -type f ! -name .uuid -perm /111 | sort"))) do execs[p:gsub("^%./", "")] = true end
 -- .uuid files are written by fc-cache in font folders (they got into git by accident): never install them
 local rels = lines(cap("cd " .. q(SRC) .. " && find . -type f ! -name .uuid | sort"))
--- the owner's dev tools only make sense with the author's own project tree: not installed for other people unless --dev
+-- the owner's dev tools only make sense with the author's ~/Projects/LWTS tree: not installed for other people unless --dev
 local HOME_FILES = { [".config/qt5ct/qt5ct.conf"] = 1, [".config/qt6ct/qt6ct.conf"] = 1,
   [".local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.lwts.service"] = 1 }
 local DEV_ONLY = { [".local/bin/lwts"] = 1, [".local/bin/lwts-sync-git"] = 1, [".local/bin/lwts-check"] = 1,
